@@ -1,0 +1,66 @@
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+  content: [
+    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        primary: "#B10806",
+        "on-primary": "#FFFFFF",
+        "primary-container": "#D52B1E",
+        "on-primary-container": "#FFF1EF",
+        secondary: "#735C00",
+        "on-secondary": "#FFFFFF",
+        "secondary-container": "#FECF2A",
+        "on-secondary-container": "#3C2F00",
+        tertiary: "#00652A",
+        "on-tertiary": "#FFFFFF",
+        "tertiary-container": "#11803A",
+        "on-tertiary-container": "#D2FFD3",
+        error: "#BA1A1A",
+        "on-error": "#FFFFFF",
+        "error-container": "#FFDAD5",
+        "on-error-container": "#930009",
+        surface: "#FFF8F6",
+        "surface-dim": "#E2D8D5",
+        "surface-bright": "#FFF8F6",
+        "surface-container-lowest": "#FFFFFF",
+        "surface-container-low": "#FDF1EE",
+        "surface-container": "#F7EBE9",
+        "surface-container-high": "#F1E6E3",
+        "surface-container-highest": "#EBE0DD",
+        "on-surface": "#1F1A19",
+        "on-surface-variant": "#5C403B",
+        outline: "#906F6A",
+        "outline-variant": "#E5BDB7",
+        "inverse-surface": "#352F2E",
+        "inverse-on-surface": "#FAEEEC",
+        "inverse-primary": "#FFB4A8",
+        scrim: "#000000",
+      },
+      borderRadius: {
+        sm: "4px",
+        DEFAULT: "8px",
+        md: "12px",
+        lg: "16px",
+        xl: "24px",
+        full: "9999px",
+      },
+      fontFamily: {
+        display: ["var(--font-space-grotesk)", "sans-serif"],
+        headline: ["var(--font-space-grotesk)", "sans-serif"],
+        title: ["var(--font-instrument-sans)", "sans-serif"],
+        body: ["var(--font-instrument-sans)", "sans-serif"],
+        label: ["var(--font-instrument-sans)", "sans-serif"],
+        mono: ["var(--font-space-mono)", "monospace"],
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;
