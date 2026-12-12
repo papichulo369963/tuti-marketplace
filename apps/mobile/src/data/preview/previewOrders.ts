@@ -7,9 +7,9 @@ import { calculateOrderAmounts } from "../../money/amounts";
 import { newDeliveryCode } from "../../config/deliveryCode";
 import { rules } from "../../config/rules";
 
-const BUYER = "@alex.rivera"; // the server's test user
-const orders: Order[] = (seed.orders as unknown as (Order & { buyer_handle: string })[])
-  .filter((o) => o.buyer_handle === BUYER)
+export const ME = "@alex.rivera"; // the server's test user: buys and sells with one account
+const orders: Order[] = (seed.orders as unknown as Order[])
+  .filter((o) => o.buyer_handle === ME || o.seller_handle === ME)
   .map((o) => ({ ...o }));
 
 function nowLabel(): string {
@@ -21,7 +21,11 @@ function nowLabel(): string {
 }
 
 export function listOrders(): Order[] {
-  return orders.map((o) => ({ ...o }));
+  return orders.filter((o) => o.buyer_handle === ME).map((o) => ({ ...o }));
+}
+
+export function listSales(): Order[] {
+  return orders.filter((o) => o.seller_handle === ME).map((o) => ({ ...o }));
 }
 
 export function getOrder(id: string): Order {
@@ -40,6 +44,7 @@ export function createOrder(product: Product, delivery: DeliveryType): Order {
     product_id: product.id,
     product_title: product.title,
     product_image: product.images[0],
+    buyer_handle: ME,
     seller_handle: product.seller.handle,
     agreed_price_bob: a.price_bob,
     delivery_type: delivery,
@@ -47,6 +52,7 @@ export function createOrder(product: Product, delivery: DeliveryType): Order {
     shipping_bob: a.shipping_bob,
     buyer_fee_bob: a.buyer_fee_bob,
     buyer_paid_bob: a.buyer_pays_bob,
+    seller_gets_bob: a.seller_gets_bob,
     state: "Esperando pago",
     delivery_code: null,
     created_at: nowLabel(),

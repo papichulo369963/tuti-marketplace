@@ -572,7 +572,7 @@
       "delivery_envio": true,
       "shipping_bob": 10,
       "accepts_offers": true,
-      "status": "Activo",
+      "status": "Reservado",
       "views": 44,
       "saves": 9,
       "published_ago": "hace 1 día",
@@ -610,6 +610,45 @@
     }
   ],
   "orders": [
+    {
+      "id": "#TT-1045",
+      "product_id": "P17",
+      "product_title": "Teclado inalámbrico Logitech K380",
+      "product_image": "/products/p17.svg",
+      "buyer_handle": "@carla.scz",
+      "seller_handle": "@alex.rivera",
+      "listed_price_bob": 190.00,
+      "agreed_price_bob": 190.00,
+      "from_offer": false,
+      "delivery_type": "en_mano",
+      "delivery_label": "Entrega en mano · Equipetrol",
+      "shipping_bob": 0.00,
+      "buyer_fee_bob": 0.95,
+      "seller_fee_bob": 0.95,
+      "buyer_paid_bob": 190.95,
+      "seller_gets_bob": 189.05,
+      "tuti_earns_bob": 1.90,
+      "state": "Pagado (retenido)",
+      "wallet_state": "Retenido",
+      "delivery_code": "3157",
+      "created_at": "11 dic 2026, 16:40",
+      "deadline_label": "Coordinar entrega en mano (5 días)",
+      "buyer_rated": false,
+      "seller_rated": false,
+      "settlement": {
+        "vault_id": "vault_tt1045",
+        "network": "solana-sim",
+        "status": "LOCKED",
+        "tx_lock": "sim_lock_1045_3c1e"
+      },
+      "timeline": [
+        {"step": "Esperando pago", "at": "11 dic 2026, 16:35", "done": true},
+        {"step": "Pagado (retenido)", "at": "11 dic 2026, 16:40", "done": true},
+        {"step": "Despachado", "at": "Pendiente", "done": false},
+        {"step": "Entregado", "at": "Pendiente", "done": false},
+        {"step": "Liberado", "at": "Pendiente", "done": false}
+      ]
+    },
     {
       "id": "#TT-1042",
       "product_id": "P1",

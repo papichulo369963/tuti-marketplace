@@ -81,6 +81,8 @@ def create_order(payload: CreateOrderRequest) -> dict:
         raise HTTPException(status_code=404, detail="Producto no encontrado")
     if p["status"] == "Vendido":
         raise HTTPException(status_code=400, detail="Este producto ya fue vendido.")
+    if p["seller_handle"] == store.get_current_user()["handle"]:
+        raise HTTPException(status_code=400, detail="No puedes comprar tu propio producto.")
 
     price = payload.agreed_price_bob if payload.agreed_price_bob is not None else p["price_bob"]
     shipping = p.get("shipping_bob", 0) if payload.delivery_type == "envio" else 0

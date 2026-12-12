@@ -3,8 +3,8 @@ import { Image } from "expo-image";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { AmountRow } from "../../components/AmountRow";
+import { BottomBar } from "../../components/BottomBar";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { ErrorState } from "../../components/ErrorState";
@@ -115,9 +115,9 @@ function CheckoutBody({ product }: { product: Product }) {
           <Txt variant="body-md" color={color.error}>{error === "offline" ? t("error.offline") : t("error.generic")}</Txt>
         )}
       </ScrollView>
-      <SafeAreaView edges={["bottom"]} style={styles.bar}>
+      <BottomBar>
         <Button label={`${t("checkout.pay")} · ${formatBsExact(a.buyer_pays_bob)}`} onPress={pay} disabled={paying} />
-      </SafeAreaView>
+      </BottomBar>
     </>
   );
 }
@@ -164,10 +164,4 @@ const styles = StyleSheet.create({
   radio: { width: 20, height: 20, borderRadius: radius.full, borderWidth: 2, borderColor: color.outline },
   radioSelected: { borderColor: color.primary, borderWidth: 6 },
   protected: { flexDirection: "row", alignItems: "center", gap: space.md, borderColor: color.tertiary },
-  bar: {
-    backgroundColor: color["surface-container-lowest"],
-    borderTopWidth: 1,
-    borderTopColor: color["outline-variant"],
-    padding: space.md,
-  },
 });

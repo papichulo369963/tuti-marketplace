@@ -1,9 +1,9 @@
 // Product page (Stitch screen 03.1): photos, price, seller, delivery and details.
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
+import { BottomBar } from "../../components/BottomBar";
 import { Button } from "../../components/Button";
 import { ActivityIndicator, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { Card } from "../../components/Card";
 import { ErrorState } from "../../components/ErrorState";
 import { Icon } from "../../components/Icon";
@@ -46,7 +46,7 @@ export default function ProductScreen() {
               {product.defects.length > 0 && <DefectsCard product={product} />}
             </View>
           </ScrollView>
-          <BottomBar product={product} />
+          <BuyBar product={product} />
         </>
       )}
     </View>
@@ -184,7 +184,7 @@ function DefectsCard({ product }: { product: Product }) {
       <Txt variant="label-md" color={color["on-surface-variant"]}>{t("product.defects")}</Txt>
       {product.defects.map((d) => (
         <View key={d.note} style={styles.defect}>
-          <Image source={api.imageUrl(d.image)} style={styles.defectImage} contentFit="cover" />
+          {d.image ? <Image source={api.imageUrl(d.image)} style={styles.defectImage} contentFit="cover" /> : null}
           <Txt variant="body-md" style={styles.flex}>{d.note}</Txt>
         </View>
       ))}
@@ -192,11 +192,11 @@ function DefectsCard({ product }: { product: Product }) {
   );
 }
 
-function BottomBar({ product }: { product: Product }) {
+function BuyBar({ product }: { product: Product }) {
   return (
-    <SafeAreaView edges={["bottom"]} style={styles.bottomBar}>
+    <BottomBar>
       <BuyRow product={product} />
-    </SafeAreaView>
+    </BottomBar>
   );
 }
 
@@ -209,9 +209,13 @@ function BuyRow({ product }: { product: Product }) {
     else router.push({ pathname: "/bienvenida", params: { next: checkout } });
   };
   const available = product.status === "Activo";
+  const me = useLoad(() => api.myHandle(), []);
+  const mine = me.data === product.seller.handle;
   return (
     <>
-      {available ? (
+      {mine ? (
+        <Txt variant="label-lg" color={color["on-surface-variant"]}>{t("product.yours")}</Txt>
+      ) : available ? (
         <View style={styles.buyRow}>
           <View style={styles.flex}>
             <Txt variant="title-lg">{formatBsExact(product.buyer_total_en_mano_bob)}</Txt>
@@ -254,12 +258,4 @@ const styles = StyleSheet.create({
   defectImage: { width: 64, height: 64, borderRadius: radius.default },
   buyRow: { flexDirection: "row", alignItems: "center", gap: space.md },
   buy: { minWidth: 140 },
-  bottomBar: {
-    backgroundColor: color["surface-container-lowest"],
-    borderTopWidth: 1,
-    borderTopColor: color["outline-variant"],
-    paddingHorizontal: space["page-margin"],
-    paddingTop: space.md,
-    paddingBottom: space.md,
-  },
 });

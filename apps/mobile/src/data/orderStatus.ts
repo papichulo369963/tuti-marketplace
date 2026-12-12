@@ -13,6 +13,14 @@ export const JOURNEY_STEPS: MessageKey[] = [
   "order.step.released",
 ];
 
+// The same 4 steps, told to the seller.
+export const SALE_STEPS: MessageKey[] = [
+  "sale.step.paid",
+  "sale.step.held",
+  "sale.step.handover",
+  "sale.step.paidOut",
+];
+
 export function orderStatus(state: OrderState): Status {
   switch (state) {
     case "Esperando pago":

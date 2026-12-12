@@ -32,6 +32,11 @@ Los recorridos paso a paso (comprar, vender, reclamo y panel del equipo) están 
 | --- | --- | --- | --- | --- |
 | V1 | Para vender hay que verificar **Carnet (CI), selfie y cuenta bancaria** antes de la primera venta. | Stitch pide la verificación (09.3) pero publicar (07.1) no dice cuándo. | Provisional | |
 | V2 | Si el producto no es lo anunciado, el comprador **no da el código** y reclama con fotos. El vendedor tiene **72 h** para responder; si no responde, se devuelve el dinero. Si no hay acuerdo, decide el equipo. Pantalla nueva con el estilo de Stitch. | Mercado Libre pide responder en 72 h; eBay da 3 días hábiles ([fuentes](investigacion-marketplaces.md#4-reclamos-respuesta-del-vendedor-y-apelaciones)). | Provisional | |
+| V3 | La app tiene una pestaña **Vender** (Descubrir, Vender, Pedidos, Ajustes). Ahí ves el dinero guardado para ti, lo que ya cobraste, tus ventas y tus anuncios. | Comprar y vender usan la misma cuenta (C7). Stitch tiene "Vender" en el menú de computadora. | Provisional | |
+| V4 | **Fotos solo desde la cámara**, de 3 a 8; la primera es la portada. Precio de Bs 20 a Bs 500. Si no es nuevo, hay que contar un defecto. No se permiten teléfonos, enlaces ni correos. | Son las mismas reglas que ya tenían el servidor y las pantallas web antiguas ("Fotos reales"). | Provisional | |
+| V5 | El vendedor **escribe el código del comprador** en la venta y recibe su pago en ese momento. | Es la otra mitad de C2. | Provisional | |
+| V6 | **No puedes comprar tu propio anuncio.** Lo ves como lo ven los compradores, sin botón de compra. | Evita ventas falsas. | Provisional | |
+| V7 | La verificación de V1 (Carnet, selfie, cuenta bancaria) **todavía no se pide** antes de publicar. | Se hará cuando haya base de datos real; hoy la cuenta de prueba ya está verificada. | Pendiente | |
 
 ## Equipo (panel de administración)
 
@@ -77,6 +82,8 @@ Los recorridos paso a paso (comprar, vender, reclamo y panel del equipo) están 
 | T10 | La **prueba en devnet** (red de prueba pública) se corre a mano en GitHub. Necesita una llave de prueba con SOL de prueba gratis, guardada como secreto de GitHub (`DEVNET_KEYPAIR`), porque devnet ya no los regala automáticamente. Es SOL sin valor, pero alguien del equipo tiene que pedirlo y guardarlo. | Sin secretos en el repositorio. | Pendiente | |
 | T11 | En modo de prueba **no se envían SMS**: cualquier código de 6 dígitos sirve para entrar, y la app lo dice en pantalla. | Los SMS reales cuestan y llegan con la base de datos real (ver T2). | Provisional | |
 | T12 | En el enlace de vista previa, **`/` abre la app nueva**; las pantallas web anteriores quedan en **`/web`** solo para lo que la app aún no tiene (vender, chat, reclamos, panel del equipo); la presentación sigue en `/conoce`; los enlaces viejos a `/app` llevan a `/`. | Un solo enlace y un solo aspecto (T1). | Provisional | |
+| T13 | En modo de prueba las **fotos quedan solo en el teléfono** y se borran al recargar. El servidor todavía no guarda fotos. | Guardar fotos necesita un almacenamiento (puede costar); llega con la base de datos real. | Pendiente | |
+| T14 | Los datos de prueba tienen una **venta de ejemplo** (#TT-1045, teclado, código 3157) para probar cómo el vendedor recibe su pago. | Sin ella no había ninguna venta en mano esperando el código. | Provisional | |
 
 ## Para más adelante (no entra en el lanzamiento)
 - Envío del vendedor (Bs 15) y envío con empresas de transporte y mensajeros (por ejemplo Yango, pantalla 05.5). Ver C3.

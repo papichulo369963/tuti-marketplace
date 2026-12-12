@@ -12,6 +12,7 @@ import { Txt } from "./Txt";
 
 const SECTIONS = [
   { href: "/", label: "tab.discover" },
+  { href: "/vender", label: "tab.sell" },
   { href: "/pedidos", label: "tab.orders" },
 ] as const;
 

@@ -144,6 +144,16 @@ def list_saved() -> dict:
     }
 
 
+@router.get("/mine/list")
+def list_my_products() -> dict:
+    """Anuncios de la persona que entró, también los vendidos (pantalla Vender)."""
+    handle = store.get_current_user()["handle"]
+    order = {"Activo": 0, "Reservado": 1, "Vendido": 2}
+    items = [p for p in store.data.get("products", []) if p["seller_handle"] == handle]
+    items.sort(key=lambda p: order.get(p["status"], 3))
+    return {"products": [_enrich_product(p) for p in items]}
+
+
 @router.get("/{product_id}")
 def get_product(product_id: str) -> dict:
     p = store.get_product(product_id)

@@ -5,7 +5,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { BottomBar } from "../../components/BottomBar";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { ErrorState } from "../../components/ErrorState";
@@ -87,14 +87,14 @@ function ConfirmBody({ order }: { order: Order }) {
         </ScrollView>
         {/* Test data mode only: a build connected to the server never shows this button. */}
         {api.kind === "preview" && (
-          <SafeAreaView edges={["bottom"]} style={styles.bar}>
+          <BottomBar>
             <Button
               label={t("code.simulateSeller")}
               variant="outline"
               disabled={busy}
               onPress={() => run(() => api.enterDeliveryCode(order.id, order.delivery_code ?? ""))}
             />
-          </SafeAreaView>
+          </BottomBar>
         )}
       </>
     );
@@ -123,13 +123,13 @@ function ConfirmBody({ order }: { order: Order }) {
         <Txt variant="body-md" color={color["on-surface-variant"]}>{t("confirm.problem")}</Txt>
         {error && <Txt variant="body-md" color={color.error}>{errorText(t, error)}</Txt>}
       </ScrollView>
-      <SafeAreaView edges={["bottom"]} style={styles.bar}>
+      <BottomBar>
         {inHand ? (
           <Button label={t("confirm.showCode")} onPress={() => setShowCode(true)} disabled={!allChecked} />
         ) : (
           <Button label={t("confirm.release")} onPress={() => run(() => api.confirmReceipt(order.id))} disabled={!allChecked || busy} />
         )}
-      </SafeAreaView>
+      </BottomBar>
     </>
   );
 }
@@ -161,10 +161,4 @@ const styles = StyleSheet.create({
   waiting: { flexDirection: "row", alignItems: "center", gap: space.sm, marginTop: space.sm },
   code: { letterSpacing: 6 },
   center: { textAlign: "center" },
-  bar: {
-    backgroundColor: color["surface-container-lowest"],
-    borderTopWidth: 1,
-    borderTopColor: color["outline-variant"],
-    padding: space.md,
-  },
 });

@@ -1,16 +1,17 @@
-// The 4 steps of a purchase, with the done ones checked in green.
+// The 4 steps of an order (buyer or seller wording), with the done ones checked in green.
 import { StyleSheet, View } from "react-native";
 import { JOURNEY_STEPS } from "../data/orderStatus";
+import type { MessageKey } from "../i18n/es";
 import { useI18n } from "../i18n/LanguageProvider";
 import { color, radius, space } from "../theme/tokens";
 import { Icon } from "./Icon";
 import { Txt } from "./Txt";
 
-export function JourneySteps({ stepsDone }: { stepsDone: number }) {
+export function JourneySteps({ stepsDone, steps = JOURNEY_STEPS }: { stepsDone: number; steps?: MessageKey[] }) {
   const { t } = useI18n();
   return (
     <View style={styles.list}>
-      {JOURNEY_STEPS.map((key, i) => {
+      {steps.map((key, i) => {
         const done = i < stepsDone;
         const current = i === stepsDone;
         return (

@@ -2,6 +2,7 @@
 // EXPO_PUBLIC_API_URL is set, otherwise it uses the test data built into the app.
 import { httpSource } from "./httpSource";
 import { previewSource } from "./preview/previewSource";
+import type { ListingDraft } from "../sell/listing";
 import type { DeliveryType, Order, Product, ProductDetail } from "./types";
 
 export type DataSource = {
@@ -14,7 +15,15 @@ export type DataSource = {
   discover(category: string | null): Promise<Product[]>;
   product(id: string): Promise<ProductDetail>;
   imageUrl(path: string): string | number;
+  // Handle of the account using the app (to tell your own listings apart).
+  myHandle(): Promise<string>;
   myOrders(): Promise<Order[]>;
+  // Selling: the same account's listings (sold ones too) and the orders where it is the seller.
+  myListings(): Promise<Product[]>;
+  mySales(): Promise<Order[]>;
+  // Publishes a listing (checked first with sell/listing.ts). Photos are kept on the
+  // device in test data mode; the server does not store photos yet.
+  publishProduct(draft: ListingDraft): Promise<Product>;
   order(id: string): Promise<Order>;
   createOrder(productId: string, delivery: DeliveryType): Promise<Order>;
   // Test only: acts as the bank telling Tuti the QR was paid.
