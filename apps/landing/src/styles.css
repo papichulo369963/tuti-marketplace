@@ -97,7 +97,6 @@ h3 { font-size: 18px; line-height: 24px; letter-spacing: -0.15px; }
   background: var(--color-surface-container-lowest); border: 1px solid var(--color-outline-variant);
   border-radius: var(--radius-md); padding: var(--space-md);
 }
-.step img { width: 100%; aspect-ratio: 6 / 5; object-fit: contain; }
 .step-n {
   display: inline-grid; place-items: center; width: 28px; height: 28px; margin: var(--space-sm) 0;
   border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary);

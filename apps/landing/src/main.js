@@ -56,8 +56,7 @@ document.documentElement.classList.add("js");
       .catch(() => {});
   }
 
-  // Entrance: cards slide in once when they reach the screen. Illustrations load only then,
-  // so their short animation plays when the person actually sees it.
+  // Entrance: cards slide in once when they reach the screen.
   const watched = document.querySelectorAll(".reveal");
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
