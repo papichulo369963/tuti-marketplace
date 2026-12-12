@@ -6,7 +6,7 @@
 
 **Tu tiendita de confianza.** Compra y venta entre personas en Bolivia, con el dinero protegido hasta que el producto llega.
 
-**[Abrir Tuti](https://tuti-marketplace.onrender.com/app/)** · [Conoce Tuti](https://tuti-marketplace.onrender.com/conoce/) · [Descargar para Android](https://github.com/papichulo369963/tuti-marketplace/releases)
+**[Abrir Tuti](https://tuti-marketplace.onrender.com/)** · [Conoce Tuti](https://tuti-marketplace.onrender.com/conoce/) · [Descargar para Android](https://github.com/papichulo369963/tuti-marketplace/releases)
 
 [Tablero de tareas](docs/tablero.md) · [Bitácora](docs/BITACORA.md) · [Diseño](docs/diseno/) · [Decisiones](docs/decisiones/) · [Cómo trabajamos](docs/como-trabajamos.md)
 
@@ -65,7 +65,7 @@ El avance de cada etapa está en el [tablero de tareas](docs/tablero.md).
 
 ## Pruébalo
 
-**Sin instalar nada:** abre [tuti-marketplace.onrender.com/app](https://tuti-marketplace.onrender.com/app/) en el celular o la computadora. Si nadie lo abrió en los últimos 15 minutos, tarda cerca de un minuto en encender. Más detalles en [`deploy/`](deploy/).
+**Sin instalar nada:** abre [tuti-marketplace.onrender.com](https://tuti-marketplace.onrender.com/) en el celular o la computadora. Si nadie lo abrió en los últimos 15 minutos, tarda cerca de un minuto en encender. Más detalles en [`deploy/`](deploy/).
 
 **En Android:** descarga `tuti.apk` desde [Releases](https://github.com/papichulo369963/tuti-marketplace/releases), ábrelo y acepta instalar apps de esta fuente.
 

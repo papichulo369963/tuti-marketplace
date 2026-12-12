@@ -76,6 +76,7 @@ Los recorridos paso a paso (comprar, vender, reclamo y panel del equipo) están 
 | T9 | **Las llaves de cada persona las guarda el servidor** (nadie ve una billetera). En la red de prueba están en un archivo del servidor que nunca se sube. Con dinero real hará falta una bóveda de llaves, que puede costar. | Es la forma de que nadie sepa que hay cripto. | Provisional | |
 | T10 | La **prueba en devnet** (red de prueba pública) se corre a mano en GitHub. Necesita una llave de prueba con SOL de prueba gratis, guardada como secreto de GitHub (`DEVNET_KEYPAIR`), porque devnet ya no los regala automáticamente. Es SOL sin valor, pero alguien del equipo tiene que pedirlo y guardarlo. | Sin secretos en el repositorio. | Pendiente | |
 | T11 | En modo de prueba **no se envían SMS**: cualquier código de 6 dígitos sirve para entrar, y la app lo dice en pantalla. | Los SMS reales cuestan y llegan con la base de datos real (ver T2). | Provisional | |
+| T12 | En el enlace de vista previa, **`/` abre la app nueva**; las pantallas web anteriores quedan en **`/web`** solo para lo que la app aún no tiene (vender, chat, reclamos, panel del equipo); la presentación sigue en `/conoce`; los enlaces viejos a `/app` llevan a `/`. | Un solo enlace y un solo aspecto (T1). | Provisional | |
 
 ## Para más adelante (no entra en el lanzamiento)
 - Envío del vendedor (Bs 15) y envío con empresas de transporte y mensajeros (por ejemplo Yango, pantalla 05.5). Ver C3.
