@@ -67,6 +67,9 @@ Los tamaños tienen nombre (`headline-lg`, `body-md`, `label-sm`, etc.) en `toke
 | `state-change` | 120 ms, ease-out | Chips, interruptores, presionar un botón |
 | `surface-enter` | 220 ms | Abrir una hoja o panel |
 | `surface-exit` | 150 ms | Cerrar una hoja o panel |
+| `snap` | 280 ms, ease-out fuerte | Ilustraciones y momentos de éxito: entran con golpe, una vez |
+
+Las ilustraciones son **rápidas y con golpe**: cada paso dura entre 180 y 280 ms, toda la secuencia termina en 700 ms o menos, se reproduce una vez y se queda quieta. La lista completa para revisarlas está en [revision-animaciones.md](revision-animaciones.md).
 
 Solo se mueve la posición, la escala y la transparencia. Nunca se animan colores, anchos ni el acomodo de la pantalla: así las animaciones van fluidas en celulares Android económicos.
 
@@ -102,15 +105,17 @@ Reglas que el generador revisa solo:
 3. Sin contorno negro en personas ni objetos. El volumen se da con un tono más oscuro del mismo color.
 4. Cada escena lleva un fondo suave detrás, una sombra en el piso y como mucho 3 destellos o puntos.
 5. Cada archivo tiene `<title>` y `<desc>` en español.
-6. Las animaciones siguen las reglas de Movimiento; con "reducir movimiento" se quedan quietas o solo se desvanecen.
+6. Las animaciones pasan la [revisión de animaciones](revision-animaciones.md) antes de mostrarse.
 7. Dónde van ilustraciones (reglas de Stitch): bienvenida (3 pantallas), pantallas vacías, Pago recibido, pago liberado, reclamo enviado. **No** en el pago, el chat, el detalle del producto, la billetera ni en los encabezados.
 
 ## Botones
 
 Degradado vertical muy suave, casi invisible (decisión de Julio, 2026-12-12).
 
-## Puntos abiertos (necesitan a Julio)
+## Fondo de página
 
-1. **Fondo de página.** El patrón de rombos se reemplaza por uno boliviano, simple y elegante. Opciones: chakana, franjas de aguayo o escalonado andino.
-2. **Estilo de las ilustraciones.** Falta una referencia (app o ilustración) del estilo que quiere Julio, y saber qué no le gusta de las animaciones actuales.
-3. **Colores de piel, pelo y cartón** en `tokens.json > illustration` son una propuesta de Claude basada en las poses de Stitch.
+Patrón de **chakana** (cruz andina escalonada) en trazo fino rojo al 9%, sobre `background-aguayo` `#FCF9F4`. Reemplaza al patrón de rombos (decisión 2026-12-12). Archivo: `packages/ui/illustrations/patterns/fondo-chakana.svg`, generado por `tools/illustrations/`.
+
+## Puntos abiertos
+
+1. **Colores de piel, pelo y cartón** en `tokens.json > illustration` son una propuesta de Claude basada en las poses de Stitch.
