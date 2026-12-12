@@ -2,14 +2,17 @@
   <title id="t">Pago protegido</title>
   <desc id="d">Un candado se cierra sobre el paquete y aparece un escudo verde: el dinero queda guardado hasta que recibes el producto.</desc>
   <style>
-    /* Tuti motion rules: animate only transform and opacity. One loop = 3.2 s. */
+    /* Tuti motion rules (docs/diseno + TOOLSET animate skill): only transform and opacity,
+       never scale(0), ease-out curve from the surface-enter token. One loop = 3.2 s. */
     .shackle { animation: close 3.2s cubic-bezier(0.2, 0, 0, 1) infinite; }
-    .badge   { transform-origin: 186px 52px; animation: pop 3.2s cubic-bezier(0.2, 0, 0, 1) infinite; }
+    .badge   { transform-origin: 186px 54px; animation: pop 3.2s cubic-bezier(0.2, 0, 0, 1) infinite; }
     @keyframes close { 0%, 25% { transform: translateY(-12px); } 40%, 90% { transform: translateY(0); } 100% { transform: translateY(-12px); } }
-    @keyframes pop   { 0%, 42% { transform: scale(0); opacity: 0; } 52% { transform: scale(1.12); opacity: 1; } 58%, 88% { transform: scale(1); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
+    @keyframes pop   { 0%, 42% { transform: scale(0.9); opacity: 0; } 52%, 88% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.9); opacity: 0; } }
+    /* Reduced motion: no movement, the shield only fades in and out. */
     @media (prefers-reduced-motion: reduce) {
       .shackle { animation: none; }
-      .badge   { animation: none; }
+      .badge   { animation: fade 3.2s ease-out infinite; }
+      @keyframes fade { 0%, 42% { opacity: 0; } 52%, 88% { opacity: 1; } 100% { opacity: 0; } }
     }
   </style>
   <!-- shadow -->

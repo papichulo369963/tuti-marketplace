@@ -66,7 +66,16 @@ Los tamaños tienen nombre (`headline-lg`, `body-md`, `label-sm`, etc.) en `toke
 | `surface-enter` | 220 ms | Abrir una hoja o panel |
 | `surface-exit` | 150 ms | Cerrar una hoja o panel |
 
-Solo se mueve la posición, la escala y la transparencia. Nunca se animan colores, anchos ni el acomodo de la pantalla: así las animaciones van fluidas en celulares Android económicos. Toda animación se detiene si el celular tiene activado "reducir movimiento".
+Solo se mueve la posición, la escala y la transparencia. Nunca se animan colores, anchos ni el acomodo de la pantalla: así las animaciones van fluidas en celulares Android económicos.
+
+Reglas que vienen de la guía `animate` del TOOLSET del equipo:
+
+- Antes de animar algo, preguntar si debe animarse. Lo que se usa muchas veces al día (cambiar de producto en Descubrir, escribir en el chat) se mueve muy poco o nada. Las animaciones más vistosas van en momentos raros: bienvenida, pago recibido, venta exitosa.
+- Nada aparece desde tamaño cero: empieza en 90 a 97% de su tamaño y transparente.
+- Nunca `ease-in` (arranca lento). Entradas y salidas con `ease-out`.
+- Animaciones de pantalla en menos de 300 ms.
+- Con "reducir movimiento" activado no se quita todo: se quita el movimiento y queda solo un desvanecido suave.
+- Botón presionado: se achica a 96% en 150 ms.
 
 ## Palabras (tono)
 
@@ -85,10 +94,10 @@ Reglas para toda ilustración e ícono de Tuti:
 2. Colores solo de `tokens.json`. Contornos en `on-surface` (`#1F1A19`), de 3 px en un dibujo de 240 px de ancho.
 3. Un dibujo por archivo en `packages/ui/illustrations/`, con nombre en minúsculas y guiones: `pago-protegido.svg`.
 4. Cada archivo lleva `<title>` y `<desc>` en español, para que los lectores de pantalla lo describan.
-5. Las animaciones siguen las reglas de Movimiento y se detienen con "reducir movimiento".
+5. Las animaciones siguen las reglas de Movimiento; con "reducir movimiento" solo se desvanecen, sin moverse.
 6. Dónde van ilustraciones (reglas de Stitch): bienvenida (3 pantallas), pantallas vacías, Pago recibido, pago liberado, reclamo enviado. **No** en el pago, el chat, el detalle del producto, la billetera ni en los encabezados.
 
-Primer ejemplo: [`pago-protegido.svg`](../../packages/ui/illustrations/pago-protegido.svg). El candado se cierra sobre el paquete y aparece un escudo verde; se repite cada 3,2 s. En la app del celular este dibujo se animará con la librería de animación de la app, porque el celular no ejecuta animaciones escritas dentro de un archivo SVG. El dibujo y los tiempos son los mismos.
+Primer ejemplo: [`pago-protegido.svg`](../../packages/ui/illustrations/pago-protegido.svg). El candado se cierra sobre el paquete y aparece un escudo verde; se repite cada 3,2 s. Con "reducir movimiento" el candado queda quieto y el escudo solo aparece y desaparece. En la app del celular este dibujo se animará con la librería de animación de la app, porque el celular no ejecuta animaciones escritas dentro de un archivo SVG. El dibujo y los tiempos son los mismos.
 
 ## Puntos abiertos (necesitan a Julio)
 
