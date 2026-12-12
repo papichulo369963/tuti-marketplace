@@ -4,6 +4,7 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
+| 2026-12-12 | Equipo | Página de presentación: motivos tejidos bolivianos (río mayu k'inku antes de las preguntas, franja de aguayo arriba del pie) | este cambio |
 | 2026-12-12 | Equipo | Pago protegido: el servidor puede usar el programa de Solana (`TUTI_SETTLEMENT=solana`), probado contra un nodo local en GitHub; prueba manual en devnet preparada | [PR #82](https://github.com/papichulo369963/tuti-marketplace/pull/82) |
 | 2026-12-12 | Equipo | Pago protegido: programa real en Solana (`chain/escrow/`), solo red de prueba, con 15 pruebas y revisión automática en GitHub | [PR #77](https://github.com/papichulo369963/tuti-marketplace/pull/77) |
 | 2026-12-12 | Equipo | Tuti en computadora: barra superior con el logo en lugar de las pestañas de abajo, Descubrir con una tarjeta centrada y Pedidos en una columna | este cambio |

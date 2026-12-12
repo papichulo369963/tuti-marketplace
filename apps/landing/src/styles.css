@@ -198,6 +198,20 @@ h3 { font-size: 20px; line-height: 26px; letter-spacing: -0.2px; }
 }
 .footer p { margin: 0; }
 
+/* Woven motifs from packages/ui/motifs, drawn on a pixel grid: shown at whole
+   multiples of their grid so the edges stay sharp. One per section at most. */
+.motif-river {
+  height: 20px; max-width: 1080px; margin: 0 auto;
+  background: url("assets/motifs/mayu-kinku.svg") repeat-x center / 32px 20px;
+  image-rendering: pixelated;
+}
+.footer { position: relative; }
+.footer::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 22px;
+  background: url("assets/motifs/franja-aguayo.svg") repeat-x left top / 16px 22px;
+  image-rendering: pixelated;
+}
+
 /* Sections slide up a little and fade in once (design guide: surface-enter, snap curve). */
 .js .reveal { opacity: 0; transform: translateY(12px); }
 .js .reveal.is-in {
