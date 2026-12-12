@@ -16,7 +16,7 @@ export function JourneySteps({ stepsDone }: { stepsDone: number }) {
         return (
           <View key={key} style={styles.row}>
             <View style={[styles.dot, done && styles.dotDone, current && styles.dotCurrent]}>
-              {done && <Icon name="check" size={14} color={color["on-tertiary"]} strokeWidth={3} />}
+              {done && <Icon name="check" size={14} color={color["on-tertiary"]} />}
             </View>
             <Txt variant={current ? "title-md" : "body-md"} color={done || current ? color["on-surface"] : color["on-surface-variant"]}>
               {t(key)}
