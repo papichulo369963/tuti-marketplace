@@ -51,6 +51,13 @@ export const previewSource: DataSource = {
   async categories() {
     return seed.categories.map((c) => c.name);
   },
+  async zones() {
+    return seed.zones_scz;
+  },
+  async sendCode() {
+    // Test mode: no SMS. Any 6-digit code works.
+  },
+  async verifyCode() {},
   async discover(category) {
     const visible = products.filter((p) => p.status === "Activo" || p.status === "Reservado");
     const first = FEED_ORDER.map((id) => visible.find((p) => p.id === id)).filter((p): p is SeedProduct => !!p);

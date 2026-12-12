@@ -6,17 +6,33 @@ import { TricolorStripe } from "../../components/TricolorStripe";
 import { Txt } from "../../components/Txt";
 import { api } from "../../data/api";
 import { useI18n, type Language } from "../../i18n/LanguageProvider";
+import { router } from "expo-router";
+import { Button } from "../../components/Button";
+import { formatPhone } from "../../session/phone";
+import { useSession } from "../../session/SessionProvider";
 import { color, radius, space } from "../../theme/tokens";
 
 const LANGUAGES: Language[] = ["es", "en"];
 
 export default function SettingsScreen() {
   const { t, language, setLanguage } = useI18n();
+  const { profile, signOut } = useSession();
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <TricolorStripe />
       <ScrollView contentContainerStyle={styles.content}>
         <Txt variant="headline-md">{t("settings.title")}</Txt>
+
+        <Txt variant="title-md" style={styles.section}>{t("settings.account")}</Txt>
+        {profile ? (
+          <View style={[styles.card, styles.account]}>
+            <Txt variant="title-md">{profile.name}</Txt>
+            <Txt variant="body-md" color={color["on-surface-variant"]}>{formatPhone(profile.phone)} · {profile.zone}</Txt>
+            <Button label={t("settings.signOut")} variant="outline" onPress={signOut} />
+          </View>
+        ) : (
+          <Button label={t("settings.signIn")} onPress={() => router.push("/ingresar")} />
+        )}
 
         <Txt variant="title-md" style={styles.section}>{t("settings.language")}</Txt>
         <View style={styles.card}>
@@ -63,5 +79,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
+  account: { padding: space.md, gap: space.sm },
   rowBorder: { borderTopWidth: 1, borderTopColor: color["outline-variant"] },
 });

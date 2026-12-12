@@ -1,6 +1,6 @@
 // Checkout (Stitch screen 04.1): choose delivery, see the total, go to the QR.
 import { Image } from "expo-image";
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -15,6 +15,7 @@ import { calculateOrderAmounts } from "../../money/amounts";
 import type { DeliveryType, Product } from "../../data/types";
 import { useLoad } from "../../data/useLoad";
 import { useI18n } from "../../i18n/LanguageProvider";
+import { useSession } from "../../session/SessionProvider";
 import { formatBsExact } from "../../money/formatBs";
 import { illustrations } from "../../theme/illustrations";
 import { color, radius, space } from "../../theme/tokens";
@@ -23,7 +24,12 @@ export default function CheckoutScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useI18n();
   const detail = useLoad(() => api.product(id), [id]);
+  const { ready, profile } = useSession();
   const product = detail.data?.product;
+
+  if (ready && !profile) {
+    return <Redirect href={{ pathname: "/ingresar", params: { next: `/comprar/${encodeURIComponent(id)}` } }} />;
+  }
 
   return (
     <View style={styles.screen}>

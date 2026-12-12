@@ -26,6 +26,16 @@ export function httpSource(base: string): DataSource {
       const res = await getJson<{ categories: { name: string }[] }>(base, "/api/products");
       return res.categories.map((c) => c.name);
     },
+    async zones() {
+      const res = await getJson<{ zones: string[] }>(base, "/api/products");
+      return res.zones;
+    },
+    async sendCode(phone) {
+      await getJson(base, "/api/auth/send-otp", { method: "POST", body: JSON.stringify({ phone }) });
+    },
+    async verifyCode(phone, code) {
+      await getJson(base, "/api/auth/verify-otp", { method: "POST", body: JSON.stringify({ phone, code }) });
+    },
     async discover(category) {
       const query = category ? `?category=${encodeURIComponent(category)}` : "";
       const res = await getJson<{ items: Product[] }>(base, `/api/products/discover${query}`);

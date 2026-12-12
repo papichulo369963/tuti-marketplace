@@ -1,4 +1,4 @@
-// Bottom tabs. Descubrir opens first (see docs/producto/revision-pendiente.md, item 4).
+// Bottom tabs. The app opens on Descubrir (docs/producto/revision-pendiente.md).
 import { Tabs } from "expo-router/js-tabs";
 import { Icon, type IconName } from "../../components/Icon";
 import { useI18n } from "../../i18n/LanguageProvider";
