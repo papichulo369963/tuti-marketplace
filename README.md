@@ -46,7 +46,7 @@ Luego abre http://localhost:3000.
 
 ## Cómo colaborar
 
-Lee [cómo trabajamos](docs/como-trabajamos.md): cada tarea es un Issue, cada cambio llega por un pull request y se anota en la bitácora.
+Mira el [tablero de tareas](docs/tablero.md) y lee [cómo trabajamos](docs/como-trabajamos.md): cada tarea es un Issue, cada cambio llega por un pull request y se anota en la bitácora.
 
 ## Seguridad
 
