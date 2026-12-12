@@ -1,10 +1,10 @@
 // Welcome (Stitch 01.1-01.3): three short slides about how Tuti protects the buyer.
 // Shown before signing in (for example when someone taps Comprar for the first time).
-import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Art } from "../components/Art";
 import { BrandMark } from "../components/BrandMark";
 import { Button } from "../components/Button";
 import { Pill } from "../components/Pill";
@@ -13,13 +13,13 @@ import { Txt } from "../components/Txt";
 import type { MessageKey } from "../i18n/es";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useSession } from "../session/SessionProvider";
-import { illustrations } from "../theme/illustrations";
+import type { IllustrationName } from "../theme/illustrations";
 import { color, radius, space } from "../theme/tokens";
 
-const SLIDES: { image: number; label: MessageKey; title: MessageKey; body: MessageKey }[] = [
-  { image: illustrations.protectedPayment, label: "welcome.1.label", title: "welcome.1.title", body: "welcome.1.body" },
-  { image: illustrations.payWithQr, label: "welcome.2.label", title: "welcome.2.title", body: "welcome.2.body" },
-  { image: illustrations.guidePackage, label: "welcome.3.label", title: "welcome.3.title", body: "welcome.3.body" },
+const SLIDES: { image: IllustrationName; label: MessageKey; title: MessageKey; body: MessageKey }[] = [
+  { image: "guideWaving", label: "welcome.1.label", title: "welcome.1.title", body: "welcome.1.body" },
+  { image: "llamaCamera", label: "welcome.2.label", title: "welcome.2.title", body: "welcome.2.body" },
+  { image: "armadilloStore", label: "welcome.3.label", title: "welcome.3.title", body: "welcome.3.body" },
 ];
 
 export default function WelcomeScreen() {
@@ -45,7 +45,7 @@ export default function WelcomeScreen() {
       <TricolorStripe />
       <View style={styles.body}>
         <BrandMark />
-        <Image source={slide.image} style={styles.art} contentFit="contain" />
+        <Art key={slide.image} name={slide.image} size={260} />
         <View style={styles.text}>
           <View style={styles.pillRow}>
             <Pill label={t(slide.label)} background={color["surface-container"]} foreground={color["on-surface-variant"]} />
@@ -79,8 +79,7 @@ export default function WelcomeScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: color["background-aguayo"] },
   body: { flex: 1, alignItems: "center", justifyContent: "center", padding: space["page-margin"], gap: space.lg },
-  art: { width: "100%", maxWidth: 320, height: 240 },
-  text: { alignItems: "center", gap: space.sm, maxWidth: 420 },
+  text: { alignItems: "center", gap: space.sm, maxWidth: 420, minHeight: 196 },
   center: { textAlign: "center" },
   pillRow: { flexDirection: "row", justifyContent: "center" },
   dots: { flexDirection: "row", gap: space.sm },
