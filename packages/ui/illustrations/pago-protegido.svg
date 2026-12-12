@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" role="img" aria-labelledby="t d">
+  <title id="t">Pago protegido</title>
+  <desc id="d">Un candado se cierra sobre el paquete y aparece un escudo verde: el dinero queda guardado hasta que recibes el producto.</desc>
+  <style>
+    /* Tuti motion rules: animate only transform and opacity. One loop = 3.2 s. */
+    .shackle { animation: close 3.2s cubic-bezier(0.2, 0, 0, 1) infinite; }
+    .badge   { transform-origin: 186px 52px; animation: pop 3.2s cubic-bezier(0.2, 0, 0, 1) infinite; }
+    @keyframes close { 0%, 25% { transform: translateY(-12px); } 40%, 90% { transform: translateY(0); } 100% { transform: translateY(-12px); } }
+    @keyframes pop   { 0%, 42% { transform: scale(0); opacity: 0; } 52% { transform: scale(1.12); opacity: 1; } 58%, 88% { transform: scale(1); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .shackle { animation: none; }
+      .badge   { animation: none; }
+    }
+  </style>
+  <!-- shadow -->
+  <ellipse cx="110" cy="182" rx="80" ry="8" fill="#F1E6E3"/>
+  <!-- package (box) -->
+  <g stroke="#1F1A19" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M44 82 L106 54 L168 82 L168 148 L106 176 L44 148 Z" fill="#F7EBE9"/>
+    <path d="M44 82 L106 110 L168 82 M106 110 L106 176" fill="none"/>
+    <path d="M75 68 L137 96" fill="none" stroke="#906F6A"/>
+  </g>
+  <!-- padlock -->
+  <g transform="translate(122 92)">
+    <path class="shackle" d="M14 26 V15 a14 14 0 0 1 28 0 V26" fill="none" stroke="#1F1A19" stroke-width="5" stroke-linecap="round"/>
+    <rect x="4" y="24" width="48" height="38" rx="8" fill="#B10806" stroke="#1F1A19" stroke-width="3"/>
+    <circle cx="28" cy="40" r="5" fill="#FFFFFF"/>
+    <rect x="25.5" y="42" width="5" height="10" rx="2.5" fill="#FFFFFF"/>
+  </g>
+  <!-- green shield badge -->
+  <g class="badge">
+    <path d="M186 30 L206 38 V54 C206 66 197 75 186 78 C175 75 166 66 166 54 V38 Z" fill="#00652A" stroke="#1F1A19" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M177 53 L184 60 L196 46" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
