@@ -24,6 +24,7 @@ Los recorridos paso a paso (comprar, vender, reclamo y panel del equipo) están 
 | C5 | El **pago con QR** todavía no está conectado a un banco. La app tiene un botón "Simular pago del banco (solo pruebas)". | Primero todo funciona con datos de prueba (ver T2). | Tú | |
 | C6 | Si el vendedor **no entrega en 5 días** desde el pago, el comprador cancela y recibe todo su dinero, sin pasar por el equipo. | Vinted cancela y devuelve el dinero a los 5 días hábiles; Shopee devuelve solo ([fuentes](investigacion-marketplaces.md#3-qué-pasa-si-el-vendedor-no-aparece)). | Provisional | |
 | C7 | **Comprador y vendedor usan la misma cuenta**, con el mismo acceso. Para vender por primera vez solo se agrega la verificación (V1). El equipo tiene su panel aparte (E1). | Tu pedido del 12 de diciembre. | Tú | |
+| C8 | **Se puede mirar sin cuenta.** La bienvenida (3 pantallas: Pago protegido, pago con QR, revisar antes de liberar) aparece la primera vez que tocas **Comprar**; luego entras con tu celular. | Ver productos no debería pedir nada; la cuenta se pide solo cuando hace falta. Stitch (01.1 a 01.3) muestra la bienvenida, pero no dice cuándo. | Provisional | |
 
 ## Vendedor
 
@@ -64,6 +65,7 @@ Los recorridos paso a paso (comprar, vender, reclamo y panel del equipo) están 
 | T4 | El **APK de Android** se instala a mano. Está firmado con una clave de prueba; para Play Store hará falta otra. Nombre interno: `bo.tuti.app`. | Basta para que el equipo lo pruebe. | Provisional | |
 | T5 | El **Pago protegido sigue simulado**. Para mover dinero real hace falta un abogado y un socio con licencia en Bolivia. No se contacta a nadie sin ti. | La ley boliviana pide licencia para custodiar dinero o cripto de terceros (ver la investigación de pagos). | Provisional | |
 | T6 | Los cambios antiguos del repositorio que mencionan herramientas de IA **no se reescriben** sin tu sí. Los nuevos ya no las mencionan. | Reescribir el historial no se puede deshacer. | Pendiente | |
+| T7 | En modo de prueba **no se envían SMS**: cualquier código de 6 dígitos sirve para entrar, y la app lo dice en pantalla. | Los SMS reales cuestan y llegan con la base de datos real (ver T2). | Provisional | |
 
 ## Para más adelante (no entra en el lanzamiento)
 - Envío del vendedor (Bs 15) y envío con empresas de transporte y mensajeros (por ejemplo Yango, pantalla 05.5). Ver C3.
