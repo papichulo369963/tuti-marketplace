@@ -4,6 +4,7 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
+| 2026-12-12 | Claude (para Julio Cesar) | Tablero reordenado: primero Tuti estático con datos de prueba (hito 1); base de datos, SMS, Google Play y dominio pasan al hito 6 | [PR #49](https://github.com/papichulo369963/tuti-marketplace/pull/49) |
 | 2026-12-12 | Claude (para Julio Cesar) | README principal rehecho al estilo de openGym: por qué Tuti, cómo funciona el Pago protegido, funciones, estado actual (primero datos de prueba, después datos reales), prueba rápida y mapa de carpetas | [PR #48](https://github.com/papichulo369963/tuti-marketplace/pull/48) |
 | 2026-12-12 | Claude (para Julio Cesar) | Limpieza del repo público: README más claro, se quita `AI_USAGE_LOG.md`, teléfonos y correo de prueba cambiados por datos claramente ficticios, `.gitignore` ampliado | [PR #42](https://github.com/papichulo369963/tuti-marketplace/pull/42) |
 | 2026-12-12 | Claude (para Julio Cesar) | Tablero de tareas: 36 tareas en Issues con etiquetas e hitos, y la página `docs/tablero.md` | [PR #41](https://github.com/papichulo369963/tuti-marketplace/pull/41) |
