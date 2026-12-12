@@ -9,6 +9,10 @@ Cada compra usa **Pago protegido**: el comprador paga con QR, el dinero queda re
 
 Plataformas: Android y navegador. iPhone más adelante.
 
+## Ver Tuti en línea
+
+El enlace de vista previa del equipo se explica en [`deploy/README.md`](deploy/README.md). Se actualiza solo después de cada cambio aprobado en `main`.
+
 ## Dónde está cada cosa
 
 | Carpeta | Qué contiene | Estado hoy |
@@ -20,6 +24,7 @@ Plataformas: Android y navegador. iPhone más adelante.
 | [`data/seed/`](data/seed/) | Datos de prueba (usuarios, productos, pedidos) | Funciona |
 | [`frontend/`](frontend/) | La primera versión web de las pantallas; queda como referencia hasta que la app la reemplace | Funciona, se quitará después |
 | [`docs/`](docs/) | Páginas de producto, diseño, decisiones y la bitácora del equipo | Empezado |
+| [`deploy/`](deploy/) | El paquete que publica el enlace de vista previa en Render | Listo, falta crear la cuenta |
 | [`.github/`](.github/) | Plantillas de tareas y de pull requests, revisiones automáticas | Funciona |
 
 Cada carpeta tiene su propio README que explica en palabras simples qué hace.
