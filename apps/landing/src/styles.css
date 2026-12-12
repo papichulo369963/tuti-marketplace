@@ -232,5 +232,10 @@ h3 { font-size: 20px; line-height: 26px; letter-spacing: -0.2px; }
   .head-art { width: 120px; }
 }
 
-/* Phones: the logo keeps the mark and "TUTI"; the slogan does not fit beside the buttons. */
-@media (max-width: 600px) { .brand-slogan { display: none; } }
+/* The slogan shows once: in the logo on wide screens, as the hero label on phones,
+   where it does not fit beside the buttons. */
+.hero-eyebrow { display: none; }
+@media (max-width: 600px) {
+  .brand-slogan { display: none; }
+  .hero-eyebrow { display: block; }
+}
