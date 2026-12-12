@@ -88,21 +88,28 @@ Reglas que vienen de la guía `animate` del TOOLSET del equipo:
 
 ## Ilustraciones SVG
 
-Reglas para toda ilustración e ícono de Tuti:
+- **Logo:** la llama con lentes.
+- **Personaje guía:** una mujer con pelo lacio castaño oscuro y polera blanca con puños tricolor. Acompaña al usuario dentro de la app.
 
-1. **Solo SVG**, nada de PNG ni JPG. Archivos chicos y nítidos en cualquier pantalla.
-2. Colores solo de `tokens.json`. Contornos en `on-surface` (`#1F1A19`), de 3 px en un dibujo de 240 px de ancho.
-3. Un dibujo por archivo en `packages/ui/illustrations/`, con nombre en minúsculas y guiones: `pago-protegido.svg`.
-4. Cada archivo lleva `<title>` y `<desc>` en español, para que los lectores de pantalla lo describan.
-5. Las animaciones siguen las reglas de Movimiento; con "reducir movimiento" solo se desvanecen, sin moverse.
-6. Dónde van ilustraciones (reglas de Stitch): bienvenida (3 pantallas), pantallas vacías, Pago recibido, pago liberado, reclamo enviado. **No** en el pago, el chat, el detalle del producto, la billetera ni en los encabezados.
+Todas las ilustraciones salen de un generador en Python: [`tools/illustrations/`](../../tools/illustrations/README.md). Cada dibujo es distinto, pero usa las mismas piezas, colores y reglas, y por eso combinan. Nadie dibuja ni edita un SVG a mano.
 
-Primer ejemplo: [`pago-protegido.svg`](../../packages/ui/illustrations/pago-protegido.svg). El candado se cierra sobre el paquete y aparece un escudo verde; se repite cada 3,2 s. Con "reducir movimiento" el candado queda quieto y el escudo solo aparece y desaparece. En la app del celular este dibujo se animará con la librería de animación de la app, porque el celular no ejecuta animaciones escritas dentro de un archivo SVG. El dibujo y los tiempos son los mismos.
+Reglas que el generador revisa solo:
+
+1. **Solo SVG**, nada de PNG ni JPG.
+2. Colores solo de `tokens.json` (incluida la sección `illustration`: piel, pelo, polera, cartón).
+3. Sin contorno negro en personas ni objetos. El volumen se da con un tono más oscuro del mismo color.
+4. Cada escena lleva un fondo suave detrás, una sombra en el piso y como mucho 3 destellos o puntos.
+5. Cada archivo tiene `<title>` y `<desc>` en español.
+6. Las animaciones siguen las reglas de Movimiento; con "reducir movimiento" se quedan quietas o solo se desvanecen.
+7. Dónde van ilustraciones (reglas de Stitch): bienvenida (3 pantallas), pantallas vacías, Pago recibido, pago liberado, reclamo enviado. **No** en el pago, el chat, el detalle del producto, la billetera ni en los encabezados.
+
+## Botones
+
+Degradado vertical muy suave, casi invisible (decisión de Julio, 2026-12-12).
 
 ## Puntos abiertos (necesitan a Julio)
 
-1. **Personaje guía.** Stitch muestra una mujer (pelo lacio castaño oscuro, polera blanca con puños tricolor, 12 poses). El código actual usa una llama con lentes en el logo y las ilustraciones. ¿Cuál es el personaje de Tuti?
-2. **Imágenes de las poses.** 10 de las 12 poses de Stitch están guardadas en un servidor de imágenes de Google que Claude no puede abrir. Hay que exportarlas como PNG a la carpeta de Stitch.
-3. **Dos fondos y dos patrones.** Stitch nombra `surface` `#FFF8F6` y el fondo de aguayo `#FCF9F4`, y dibuja el aguayo de dos formas (rombos en el código, puntos en la guía de ilustración). Elegir un patrón.
-4. **Estilo de botón.** Stitch pide un degradado suave en los botones. Un color plano es más fácil de mantener igual en celular y web. ¿Degradado o plano?
-5. **Hojas de componentes.** `tuti_design_system.md` apunta a una carpeta `components/` (botón, tarjeta, chip, ventana) que no vino en la exportación.
+1. **Fondo de página.** El patrón de rombos se reemplaza por uno boliviano, simple y elegante. Opciones: chakana, franjas de aguayo o escalonado andino.
+2. **Estilo de las ilustraciones.** Falta una referencia (app o ilustración) del estilo que quiere Julio, y saber qué no le gusta de las animaciones actuales.
+3. **Nombre escrito.** ¿Se escribe "TUTI" en mayúsculas?
+4. **Colores de piel, pelo y cartón** en `tokens.json > illustration` son una propuesta de Claude basada en las poses de Stitch.

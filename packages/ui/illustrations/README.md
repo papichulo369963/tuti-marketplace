@@ -1,7 +1,12 @@
 # Ilustraciones (packages/ui/illustrations)
 
-Dibujos SVG de Tuti, uno por archivo. Las reglas (colores, contornos, dónde se usan, animación) están en [`docs/diseno/`](../../../docs/diseno/README.md#ilustraciones-svg).
+Dibujos SVG de TUTI. **No se editan a mano**: los genera [`tools/illustrations/`](../../../tools/illustrations/README.md). Para cambiar uno, cambia su escena o sus piezas allá y vuelve a correr el generador.
 
 | Archivo | Dónde se usa |
 | --- | --- |
-| `pago-protegido.svg` | Explicar Pago protegido (bienvenida y "Cómo funciona"). Animado: el candado se cierra y aparece el escudo verde. |
+| `guide/guia-saludo.svg` | Bienvenida. La guía saluda y parpadea. |
+| `guide/guia-paquete.svg` | Pago recibido / pedido listo. La guía sostiene un paquete. |
+| `pago-protegido.svg` | Cómo funciona Pago protegido. El candado se cierra y aparece el escudo. |
+| `pago-con-qr.svg` | Pagar con QR. |
+| `busqueda-vacia.svg` | Búsqueda sin resultados. |
+| `logo/llama.svg` | Logo TUTI. |
