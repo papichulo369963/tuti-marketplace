@@ -43,7 +43,6 @@ window.TUTI_EN = {
   "claim.text": "Buyer or seller files a claim. Meanwhile the money stays held. The Tuti team reviews the case and decides whether to release the payment, return it, or make a partial refund.",
   "screens.eyebrow": "Screens",
   "screens.title": "This is Tuti.",
-  "screens.discover": "Discover: one product per screen",
   "screens.product": "Product: know what you pay",
   "screens.summary": "Summary: the total before you pay",
   "screens.orders": "Orders: where your money is",
