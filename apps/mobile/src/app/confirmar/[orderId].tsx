@@ -52,7 +52,7 @@ export default function ConfirmScreen() {
               style={styles.check}
             >
               <View style={[styles.box, checked[i] && styles.boxOn]}>
-                {checked[i] && <Icon name="check" size={16} color={color["on-tertiary"]} strokeWidth={3} />}
+                {checked[i] && <Icon name="check" size={16} color={color["on-tertiary"]} />}
               </View>
               <Txt variant="body-lg" style={styles.flex}>{t(key)}</Txt>
             </Pressable>

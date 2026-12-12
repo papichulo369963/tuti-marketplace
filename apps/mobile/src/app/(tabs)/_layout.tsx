@@ -6,7 +6,9 @@ import { textStyle } from "../../theme/fonts";
 import { color } from "../../theme/tokens";
 
 function tabIcon(name: IconName) {
-  return ({ color: tint }: { color: unknown }) => <Icon name={name} color={String(tint)} />;
+  return ({ color: tint, focused }: { color: unknown; focused: boolean }) => (
+    <Icon name={name} color={String(tint)} filled={focused} />
+  );
 }
 
 export default function TabsLayout() {

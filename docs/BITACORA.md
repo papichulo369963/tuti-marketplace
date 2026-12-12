@@ -4,6 +4,7 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
+| 2026-12-12 | Equipo | Kit visual de la app: botones con degradado suave y presión a 0,96, íconos Material Symbols, revisión automática contra colores y letras a mano, guía de pantalla ancha y revisión visual en `docs/diseno/` | este cambio |
 | 2026-12-12 | Equipo | Motivos bolivianos tejidos generados por script (`tools/motifs/`, `packages/ui/motifs/`) | [PR #78](https://github.com/papichulo369963/tuti-marketplace/pull/78) |
 | 2026-12-12 | Equipo | Logo de Stitch (cuadro rojo con escudo) en la web, la app y el ícono de Android (`packages/ui/logo/`) | [PR #76](https://github.com/papichulo369963/tuti-marketplace/pull/76) |
 | 2026-12-12 | Equipo | Página de presentación: el logo de Stitch (escudo, TUTI, lema y bandera) en el encabezado, el pie y el ícono de la pestaña | este cambio |
