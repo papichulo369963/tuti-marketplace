@@ -1,6 +1,11 @@
-// Tuti buttons. "primary" is red with a very soft gradient (Julio's pick);
-// "outline" is white with a thin border.
-import { Pressable, StyleSheet, type ViewStyle } from "react-native";
+// Tuti buttons, the same on Android and the web.
+// "primary": red with a very soft top-to-bottom gradient (Julio's pick), drawn with SVG so it
+// shows on every platform. "outline": white with a thin border.
+// Press: shrinks to 0.96 in 150 ms with ease-out and springs back (shared kit rule);
+// a disabled button never moves.
+import { useRef } from "react";
+import { Animated, Easing, Pressable, StyleSheet, type ViewStyle } from "react-native";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { color, radius, space } from "../theme/tokens";
 import { Txt } from "./Txt";
 
@@ -12,24 +17,54 @@ type Props = {
   style?: ViewStyle;
 };
 
+export const PRESS_SCALE = 0.96;
+export const PRESS_MS = 150;
+
+export function usePressScale(disabled?: boolean) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const to = (value: number) =>
+    Animated.timing(scale, { toValue: value, duration: PRESS_MS, easing: Easing.out(Easing.ease), useNativeDriver: true }).start();
+  return {
+    style: { transform: [{ scale }] },
+    onPressIn: () => { if (!disabled) to(PRESS_SCALE); },
+    onPressOut: () => to(1),
+  };
+}
+
+function SoftGradient() {
+  return (
+    <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 10 10">
+      <Defs>
+        <LinearGradient id="tutiPrimary" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={color["primary-container"]} />
+          <Stop offset="1" stopColor={color.primary} />
+        </LinearGradient>
+      </Defs>
+      <Rect width="10" height="10" fill="url(#tutiPrimary)" />
+    </Svg>
+  );
+}
+
 export function Button({ label, onPress, variant = "primary", disabled, style }: Props) {
   const primary = variant === "primary";
+  const press = usePressScale(disabled);
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      disabled={disabled}
-      style={({ pressed }) => [
-        styles.base,
-        primary ? styles.primary : styles.outline,
-        { opacity: disabled ? 0.5 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
-        style,
-      ]}
-    >
-      <Txt variant="label-lg" color={primary ? color["on-primary"] : color["on-surface"]}>
-        {label}
-      </Txt>
-    </Pressable>
+    <Animated.View style={[press.style, style]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !!disabled }}
+        onPress={onPress}
+        onPressIn={press.onPressIn}
+        onPressOut={press.onPressOut}
+        disabled={disabled}
+        style={[styles.base, primary ? styles.primary : styles.outline, { opacity: disabled ? 0.5 : 1 }]}
+      >
+        {primary && <SoftGradient />}
+        <Txt variant="label-lg" color={primary ? color["on-primary"] : color["on-surface"]}>
+          {label}
+        </Txt>
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -40,10 +75,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
   },
   primary: {
     backgroundColor: color.primary,
-    experimental_backgroundImage: `linear-gradient(180deg, ${color["primary-container"]} 0%, ${color.primary} 100%)`,
   },
   outline: {
     backgroundColor: color["surface-container-lowest"],

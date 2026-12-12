@@ -5,13 +5,14 @@ import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Art } from "../components/Art";
-import { BrandMark } from "../components/BrandMark";
+import { Logo } from "../components/Logo";
 import { Button } from "../components/Button";
 import { Pill } from "../components/Pill";
 import { TricolorStripe } from "../components/TricolorStripe";
 import { Txt } from "../components/Txt";
 import type { MessageKey } from "../i18n/es";
 import { useI18n } from "../i18n/LanguageProvider";
+import { useWide } from "../layout/useWide";
 import { useSession } from "../session/SessionProvider";
 import type { IllustrationName } from "../theme/illustrations";
 import { color, radius, space } from "../theme/tokens";
@@ -26,6 +27,8 @@ export default function WelcomeScreen() {
   const { next } = useLocalSearchParams<{ next?: string }>();
   const { t } = useI18n();
   const { markWelcomeSeen } = useSession();
+  // On wide screens the top bar already shows the logo and the stripe.
+  const wide = useWide();
   const [index, setIndex] = useState(0);
   const slide = SLIDES[index];
   const last = index === SLIDES.length - 1;
@@ -42,9 +45,9 @@ export default function WelcomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <TricolorStripe />
+      {!wide && <TricolorStripe />}
       <View style={styles.body}>
-        <BrandMark />
+        {!wide && <Logo />}
         <Art key={slide.image} name={slide.image} size={260} />
         <View style={styles.text}>
           <View style={styles.pillRow}>

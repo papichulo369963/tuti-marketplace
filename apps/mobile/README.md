@@ -39,12 +39,13 @@ npm test            # montos en Bs, textos en los dos idiomas, palabras prohibid
 ```
 
 ## Cómo está organizada
-- `src/app/`: cada archivo es una pantalla (Expo Router). `(tabs)/` son las pestañas de abajo.
-- `src/components/`: piezas visuales reutilizables (botón, tarjeta, íconos SVG).
+- `src/app/`: cada archivo es una pantalla (Expo Router). `(tabs)/` son las pestañas de abajo (en computadora se esconden y se usa la barra superior).
+- `src/components/`: el kit visual de Tuti (botón, tarjeta, íconos Material Symbols, logo, dibujos con `<Art />`). Ver `docs/diseno/README.md`. La prueba `src/theme/kit.test.ts` impide colores y letras escritos a mano.
 - `src/theme/`: colores, letras, espacios y movimiento, leídos de `packages/ui/tokens.json`. Nunca escribir un color dentro de una pantalla.
 - `src/i18n/`: todos los textos de la app, en `es.ts` y `en.ts`.
 - `src/data/`: de dónde vienen los datos (servidor o datos de prueba).
 - `src/money/`: formato de bolivianos, igual que el servidor.
+- `src/layout/`: cuándo la pantalla es ancha (computadora, desde 900 px). Ahí la barra superior (`components/TopBar.tsx`) reemplaza las pestañas. Ver `docs/diseno/pantalla-ancha.md`.
 - `scripts/make-preview-images.mjs`: vuelve a armar la lista de fotos de prueba si se agregan productos.
 
 ## Reglas

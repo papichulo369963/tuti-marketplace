@@ -48,12 +48,16 @@ Los recorridos paso a paso (comprar, vender, reclamo y panel del equipo) están 
 | A1 | Se escribe **Tuti**. | | Tú | |
 | A2 | **Ilustraciones**: tus dibujos de Stitch tal cual, con animaciones simples (aparecer, rebotar, confeti). | Elegiste "tu arte de Stitch, tal cual". | Tú | |
 | A3 | Solo hay **7 dibujos** disponibles. Los otros 12 de la guía de ilustración no se pudieron sacar de Stitch, así que se trabaja con esos 7. | Los 12 están guardados en Stitch como enlaces a los que no podemos llegar. | Provisional | |
-| A4 | **Logo**: el de Stitch (cuadro rojo con escudo, "Tuti", lema y bandera). La llama solo aparece donde tus dibujos la tienen. | Stitch usa ese logo en todas las pantallas. | Provisional | |
+| A4 | **Logo**: el de Stitch (cuadro rojo con escudo, letras "TUTI" como en Stitch, lema y bandera). La llama solo aparece donde tus dibujos la tienen. | Stitch usa ese logo en todas las pantallas. | Provisional | |
 | A5 | **Íconos**: Material Symbols (los de Stitch) en todo el producto. | Coinciden con Stitch y son de uso libre. | Provisional | |
 | A6 | Fondo **escalonado andino** y botones con **degradado muy suave**. | | Tú | |
 | A7 | Lo **consistente** va antes que lo pulido: mismos colores, textos, íconos y estilo en la app, el sitio y el panel. | Tu pedido. | Tú | |
-| A8 | El ícono de la app Android todavía es el de fábrica. | Falta el archivo del logo para el ícono. | Pendiente | |
+| A8 | El ícono de la app Android ahora es el cuadro rojo con escudo del logo de Stitch. | Antes era el ícono de fábrica. | Provisional | |
 | A9 | Las pantallas web antiguas dicen **"Mi billetera"**. Al pasarlas a la app nueva se llamará **"Mi dinero"**. | "Billetera" puede hacer pensar en billeteras digitales; el usuario no debe sospechar cómo funciona por dentro. La app nueva ya revisa en sus pruebas que no aparezcan palabras como cripto, Solana o token. | Provisional | |
+| A10 | **Página de presentación** (`/conoce/`): habla a quien compra y a quien vende con la promesa "Compra y vende en Bolivia. Los dos, seguros." Usa tus dibujos de Stitch. No muestra la comisión ni un contacto todavía. | Tu pedido del 12 de diciembre; la comisión espera al modelo de negocio. | Provisional | |
+| A11 | En la página, **Abrir Tuti** lleva al sitio web. Android dice "pronto", sin insignias de tiendas. | No prometer lo que todavía no existe. | Provisional | |
+| A12 | **Motivos bolivianos** tejidos por script (franja de aguayo, río en zigzag, estrella ch'aska, florcita t'ikita, llama) para acompañar tus dibujos en todo el producto. Muestra: `motivos-bolivianos-v1.png` en los archivos del proyecto. | Pediste algo más boliviano. Salen de tejidos reales de Tarabuco y Kalamarka. El cóndor tejido no quedó bien y se dejó fuera. | Provisional | |
+| A13 | En computadora, la **barra superior** muestra solo lo que ya existe: Descubrir, Pedidos y el ícono de cuenta (lleva a Ajustes). Inicio, Catálogo, Vender, Chat y Notificaciones se suman cuando sus pantallas estén listas. | No mostrar botones que no llevan a nada. | Provisional | |
 
 ## Configuración técnica
 

@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useI18n } from "../i18n/LanguageProvider";
+import { useWide } from "../layout/useWide";
 import { color, space } from "../theme/tokens";
 import { Icon } from "./Icon";
 import { TricolorStripe } from "./TricolorStripe";
@@ -10,10 +11,11 @@ import { Txt } from "./Txt";
 
 export function ScreenHeader({ title, onBack }: { title: string; onBack?: () => void }) {
   const { t } = useI18n();
+  const wide = useWide();
   const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace("/")));
   return (
     <SafeAreaView edges={["top"]} style={styles.wrap}>
-      <TricolorStripe />
+      {!wide && <TricolorStripe />}
       <View style={styles.row}>
         <Pressable accessibilityRole="button" accessibilityLabel={t("common.back")} onPress={back} style={styles.back} hitSlop={8}>
           <Icon name="back" color={color["on-surface-variant"]} />

@@ -32,6 +32,8 @@ document.documentElement.classList.add("js");
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       entry.target.classList.add("is-in");
+      // Drawings play their one entrance (art.css) when the person reaches them.
+      entry.target.querySelectorAll("img[data-art]").forEach((img) => img.classList.add("tuti-art"));
       observer.unobserve(entry.target);
     });
   }, { threshold: 0.15 });

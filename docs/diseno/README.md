@@ -91,26 +91,38 @@ Reglas que vienen de la guía `animate` del TOOLSET del equipo:
 - El dinero siempre en bolivianos: `Bs 280` en listas y tarjetas; `Bs 281,40` (coma, dos decimales) en totales, QR, billetera y recibos.
 - Comisión Tuti: 0,5% comprador + 0,5% vendedor sobre el precio del producto, nunca sobre el envío. Cada persona ve solo su comisión. (El modelo de negocio se revisará después.)
 
-## Ilustraciones SVG
+## Logo
 
-- **Logo:** la llama con lentes.
-- **Personaje guía:** una mujer con pelo lacio castaño oscuro y polera blanca con puños tricolor. Acompaña al usuario dentro de la app.
+El de Stitch: un cuadro rojo con un escudo blanco con visto, las letras "TUTI", el lema y la banderita. Ver [`packages/ui/logo/`](../../packages/ui/logo/README.md).
 
-Todas las ilustraciones salen de un generador en Python: [`tools/illustrations/`](../../tools/illustrations/README.md). Cada dibujo es distinto, pero usa las mismas piezas, colores y reglas, y por eso combinan. Nadie dibuja ni edita un SVG a mano.
+## Dibujos
 
-Reglas que el generador revisa solo:
+**Los dibujos de Stitch de Julio, tal como están** (decisión de Julio, 2026-12-12). Hay 7 en [`packages/ui/art/`](../../packages/ui/art/README.md), compartidos por la web, la app y la página de presentación. No se redibujan. El personaje guía es una mujer con pelo lacio castaño oscuro y polera blanca con puños tricolor.
 
-1. **Solo SVG**, nada de PNG ni JPG.
-2. Colores solo de `tokens.json` (incluida la sección `illustration`: piel, pelo, polera, cartón).
-3. Sin contorno negro en personas ni objetos. El volumen se da con un tono más oscuro del mismo color.
-4. Cada escena lleva un fondo suave detrás, una sombra en el piso y como mucho 3 destellos o puntos.
-5. Cada archivo tiene `<title>` y `<desc>` en español.
-6. Las animaciones pasan la [revisión de animaciones](revision-animaciones.md) antes de mostrarse.
-7. Dónde van ilustraciones (reglas de Stitch): bienvenida (3 pantallas), pantallas vacías, Pago recibido, pago liberado, reclamo enviado. **No** en el pago, el chat, el detalle del producto, la billetera ni en los encabezados.
+- Cada dibujo entra una sola vez en 280 ms y luego se queda quieto. Con "reducir movimiento" solo aparece. En la app se usa `<Art />` y en la web la clase `tuti-art`.
+- Dónde van (reglas de Stitch): la bienvenida (3 pantallas), las pantallas vacías, Pago recibido, el pago liberado y el reclamo enviado. **No** van en el pago, el chat, el detalle del producto, la billetera ni los encabezados.
+- Los dibujos hechos por código (`packages/ui/illustrations/`, `tools/illustrations/`) ya no se usan para dibujos nuevos. Solo quedan el fondo escalonado y la revisión de animaciones.
+
+## Motivos bolivianos
+
+Figuras tejidas que acompañan a los dibujos: franja de aguayo, río, estrella, florcita y llama. Las hace un script a partir de tejidos reales de Tarabuco y Kalamarka. Ver [`packages/ui/motifs/`](../../packages/ui/motifs/README.md). Va un motivo por sección como máximo, y nunca más grande que los dibujos.
+
+## Íconos
+
+**Google Material Symbols**, los mismos que usa Stitch. Su licencia es libre (Apache-2.0). El contorno es lo normal y el relleno marca lo activo, por ejemplo la pestaña actual. En la app se usa `<Icon name=... filled />`. Para sumar un ícono, se agrega a `apps/mobile/scripts/vendor-icons.mjs`.
 
 ## Botones
 
-Degradado vertical muy suave, casi invisible (decisión de Julio, 2026-12-12).
+- Degradado vertical muy suave, casi invisible, de `primary-container` a `primary` (decisión de Julio, 2026-12-12).
+- Al presionar, el botón se achica a 0,96 en 150 ms y vuelve. Un botón desactivado no se mueve (regla del TOOLSET).
+
+## Pantalla ancha
+
+En la computadora, Tuti usa una barra arriba en lugar de las pestañas de abajo. Ver [pantalla-ancha.md](pantalla-ancha.md).
+
+## Revisión automática
+
+`apps/mobile/src/theme/kit.test.ts` falla si una pantalla escribe un color o una letra a mano, o si usa los dibujos hechos por código. Así el aspecto no se vuelve a separar. La revisión visual del 12-12-2026 está en [auditoria-visual.md](auditoria-visual.md).
 
 ## Fondo de página
 

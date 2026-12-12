@@ -1,16 +1,21 @@
 // Bottom tabs. The app opens on Descubrir (docs/producto/revision-pendiente.md).
 import { Tabs } from "expo-router/js-tabs";
+import { Platform } from "react-native";
 import { Icon, type IconName } from "../../components/Icon";
 import { useI18n } from "../../i18n/LanguageProvider";
+import { useWide } from "../../layout/useWide";
 import { textStyle } from "../../theme/fonts";
 import { color } from "../../theme/tokens";
 
 function tabIcon(name: IconName) {
-  return ({ color: tint }: { color: unknown }) => <Icon name={name} color={String(tint)} />;
+  return ({ color: tint, focused }: { color: unknown; focused: boolean }) => (
+    <Icon name={name} color={String(tint)} filled={focused} />
+  );
 }
 
 export default function TabsLayout() {
   const { t } = useI18n();
+  const wide = useWide();
   return (
     <Tabs
       screenOptions={{
@@ -18,9 +23,12 @@ export default function TabsLayout() {
         tabBarActiveTintColor: color.primary,
         tabBarInactiveTintColor: color["on-surface-variant"],
         tabBarLabelStyle: textStyle("label-md"),
-        tabBarStyle: {
+        // On wide screens the top bar (components/TopBar) replaces these tabs.
+        tabBarStyle: wide ? { display: "none" } : {
           backgroundColor: color["surface-container-lowest"],
           borderTopColor: color["outline-variant"],
+          // Web has no safe-area inset, so give the label room or it is cut at the bottom edge.
+          ...(Platform.OS === "web" ? { height: 72, paddingTop: 6, paddingBottom: 10 } : null),
         },
       }}
     >

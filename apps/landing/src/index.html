@@ -5,20 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tuti · Tu tiendita de confianza</title>
   <meta name="description" content="Compra y vende en Bolivia con Pago protegido: pagas con QR y el dinero le llega al vendedor cuando tienes el producto en la mano.">
-  <link rel="icon" href="assets/logo/llama.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/logo/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono&display=swap">
   <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="assets/art/art.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="stripe" aria-hidden="true"></div>
 
   <header class="nav">
-    <a class="brand" href="#inicio">
-      <img src="assets/logo/llama.svg" alt="" width="36" height="36">
-      <span>Tuti</span>
+    <a class="brand" href="#inicio" aria-label="Tuti">
+      <img class="brand-mark" src="assets/logo/mark.svg" alt="" width="36" height="36">
+      <span class="brand-text">
+        <span class="brand-name">TUTI</span>
+        <span class="brand-slogan">Tu tiendita de confianza <img src="assets/logo/flag.svg" alt="" width="14" height="10"></span>
+      </span>
     </a>
     <nav aria-label="Secciones">
       <a href="#para-ti" data-i18n="nav.you">Para ti</a>
@@ -34,9 +38,9 @@
   <main>
     <section class="hero" id="inicio">
       <div class="hero-text">
-        <p class="eyebrow" data-i18n="hero.eyebrow">Tu tiendita de confianza</p>
-        <h1><span data-i18n="hero.title1">Compra y vende en Bolivia.</span> <span class="accent" data-i18n="hero.title2">Tu dinero, protegido.</span></h1>
-        <p class="lead" data-i18n="hero.lead">Pagas con QR desde tu banco. Tu dinero queda guardado hasta que tienes el producto en la mano y es como se describe. Recién ahí le llega al vendedor.</p>
+        <p class="eyebrow hero-eyebrow" data-i18n="hero.eyebrow">Tu tiendita de confianza</p>
+        <h1><span data-i18n="hero.title1">Compra y vende en Bolivia.</span> <span class="accent" data-i18n="hero.title2">Los dos, seguros.</span></h1>
+        <p class="lead" data-i18n="hero.lead">Comprarle a un desconocido da miedo. En Tuti pagas por adelantado con QR y tu dinero queda guardado: tú sabes que el producto llegará a tus manos, y el vendedor ve que el dinero ya está ahí.</p>
         <div class="actions">
           <a class="btn btn-primary" data-app-link href="/" data-i18n="hero.cta">Abrir Tuti</a>
           <a class="btn btn-outline" href="#como-funciona" data-i18n="hero.secondary">Cómo funciona</a>
@@ -44,31 +48,31 @@
         <p class="hero-note" data-i18n="hero.note">Funciona en el navegador. La app para Android llega pronto.</p>
       </div>
       <div class="hero-stage">
-        <div class="device">
-          <img src="assets/screens/descubrir.webp" width="585" height="1266" alt="Pantalla Descubrir de Tuti: un producto por pantalla, con su precio en bolivianos y la etiqueta Pago protegido.">
-        </div>
+        <img class="tuti-art hero-art" src="assets/art/guide-waving.webp" width="640" height="640" alt="La guía de Tuti te saluda.">
       </div>
     </section>
 
     <section class="section" id="para-ti">
       <div class="sec-head reveal">
         <p class="eyebrow" data-i18n="you.eyebrow">Para ti</p>
-        <h2 data-i18n="you.title">Compres o vendas, tu plata está cuidada.</h2>
+        <h2 data-i18n="you.title">Con una sola cuenta compras y vendes. Y en los dos lados estás seguro.</h2>
       </div>
       <div class="duo">
         <article class="card reveal">
+          <img class="card-art" data-art src="assets/art/guide-package.webp" width="640" height="640" alt="" loading="lazy">
           <h3 data-i18n="you.buyer.title">Si compras</h3>
           <ul class="checks">
-            <li data-i18n="you.buyer.1">Pagas con el QR de tu banco, sin efectivo.</li>
+            <li data-i18n="you.buyer.1">Pagas por adelantado con el QR de tu banco, sin efectivo.</li>
             <li data-i18n="you.buyer.2">El vendedor no recibe tu dinero hasta que confirmas que tienes el producto.</li>
             <li data-i18n="you.buyer.3">Lo revisas en tus manos antes de confirmar.</li>
             <li data-i18n="you.buyer.4">Si no es como se describe, presentas un reclamo y el equipo de Tuti decide.</li>
           </ul>
         </article>
         <article class="card reveal">
+          <img class="card-art" data-art src="assets/art/llama-camera.webp" width="640" height="640" alt="" loading="lazy">
           <h3 data-i18n="you.seller.title">Si vendes</h3>
           <ul class="checks">
-            <li data-i18n="you.seller.1">Ves que el comprador ya pagó antes de entregar.</li>
+            <li data-i18n="you.seller.1">Ves que el dinero del comprador ya está ahí antes de entregar.</li>
             <li data-i18n="you.seller.2">Cuando el comprador confirma, el pago se libera para ti.</li>
             <li data-i18n="you.seller.3">Ves cada pedido con su estado: Retenido, En reclamo o Transferido.</li>
             <li data-i18n="you.seller.4">Si hay un problema, también puedes presentar un reclamo.</li>
@@ -106,6 +110,14 @@
           <span class="pill pill-done" data-i18n="state.done">Transferido</span>
         </li>
       </ol>
+      <div class="band reveal">
+        <img class="band-art" data-art src="assets/art/condor-claim.webp" width="640" height="640" alt="" loading="lazy">
+        <div>
+          <h3 data-i18n="claim.title">¿Algo salió mal?</h3>
+          <p data-i18n="claim.text">Comprador o vendedor presenta un reclamo. Mientras tanto el dinero sigue retenido. El equipo de Tuti revisa el caso y decide si libera el pago, lo devuelve o hace un reembolso parcial.</p>
+          <span class="pill pill-claim" data-i18n="state.claim">En reclamo</span>
+        </div>
+      </div>
     </section>
 
     <section class="section" id="pantallas">
@@ -114,10 +126,6 @@
         <h2 data-i18n="screens.title">Así se ve Tuti.</h2>
       </div>
       <div class="rail reveal">
-        <figure>
-          <div class="device"><img src="assets/screens/descubrir.webp" width="585" height="1266" loading="lazy" alt="Descubrir: desliza hacia arriba para ver el siguiente producto."></div>
-          <figcaption data-i18n="screens.discover">Descubrir: un producto por pantalla</figcaption>
-        </figure>
         <figure>
           <div class="device"><img src="assets/screens/producto.webp" width="585" height="1266" loading="lazy" alt="Producto: precio, estado, vendedor y lo que pagas con Pago protegido."></div>
           <figcaption data-i18n="screens.product">Producto: sabes cuánto pagas</figcaption>
@@ -153,6 +161,10 @@
           <p data-i18n="faq.a3">Presentas un reclamo. El equipo de Tuti revisa el caso y decide si libera el pago, lo devuelve o hace un reembolso parcial.</p>
         </details>
         <details class="reveal">
+          <summary data-i18n="faq.q7">¿Necesito otra cuenta para vender?</summary>
+          <p data-i18n="faq.a7">No. Con la misma cuenta compras y vendes.</p>
+        </details>
+        <details class="reveal">
           <summary data-i18n="faq.q4">¿Tengo que instalar algo?</summary>
           <p data-i18n="faq.a4">No. Tuti funciona en el navegador de tu celular o computadora. La app para Android llega pronto.</p>
         </details>
@@ -168,9 +180,12 @@
     </section>
 
     <section class="section" id="descargar">
-      <div class="sec-head reveal">
-        <p class="eyebrow" data-i18n="get.eyebrow">Descargar</p>
-        <h2 data-i18n="get.title">Úsala donde quieras.</h2>
+      <div class="sec-head sec-head-art reveal">
+        <div>
+          <p class="eyebrow" data-i18n="get.eyebrow">Descargar</p>
+          <h2 data-i18n="get.title">Tu tiendita, donde quieras.</h2>
+        </div>
+        <img class="head-art" data-art src="assets/art/armadillo-store.webp" width="640" height="640" alt="" loading="lazy">
       </div>
       <div class="duo">
         <article class="card card-main reveal">
@@ -198,7 +213,7 @@
   </main>
 
   <footer class="footer">
-    <img src="assets/logo/llama.svg" alt="" width="40" height="40">
+    <img src="assets/logo/mark.svg" alt="" width="40" height="40">
     <p><strong>Tuti</strong> · <span data-i18n="footer.slogan">Tu tiendita de confianza</span></p>
     <p data-i18n="footer.country">Hecha para Bolivia.</p>
     <p><a href="https://github.com/papichulo369963/tuti-marketplace" data-i18n="footer.code">El código está en GitHub</a></p>
