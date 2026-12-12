@@ -1,0 +1,41 @@
+// Reads data from the Tuti server (FastAPI in services/api).
+import type { DataSource } from "./api";
+import type { Product, ProductDetail } from "./types";
+
+export class ApiError extends Error {}
+
+async function getJson<T>(base: string, path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${base}${path}`, {
+      ...init,
+      headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    });
+  } catch {
+    throw new ApiError("offline");
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(typeof body.detail === "string" ? body.detail : "generic");
+  return body as T;
+}
+
+export function httpSource(base: string): DataSource {
+  return {
+    kind: "server",
+    async categories() {
+      const res = await getJson<{ categories: { name: string }[] }>(base, "/api/products");
+      return res.categories.map((c) => c.name);
+    },
+    async discover(category) {
+      const query = category ? `?category=${encodeURIComponent(category)}` : "";
+      const res = await getJson<{ items: Product[] }>(base, `/api/products/discover${query}`);
+      return res.items;
+    },
+    product(id) {
+      return getJson<ProductDetail>(base, `/api/products/${encodeURIComponent(id)}`);
+    },
+    imageUrl(path) {
+      return `${base}${path}`;
+    },
+  };
+}
