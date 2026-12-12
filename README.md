@@ -11,7 +11,7 @@ Every purchase uses **Pago protegido**: the buyer pays, the money stays locked u
 
 | Folder | What it holds | State today |
 | --- | --- | --- |
-| [`apps/mobile/`](apps/mobile/) | The installable phone app (Expo) for Android, later iPhone and web | Not started |
+| [`apps/mobile/`](apps/mobile/) | The installable app (Expo) for Android and the browser | Not started |
 | [`services/api/`](services/api/) | The server: fees, orders, claims, wallet, chat, admin | Working, 11 tests pass |
 | [`chain/escrow/`](chain/escrow/) | The Solana program that locks and releases money | Not started; the server simulates it today |
 | [`packages/ui/`](packages/ui/) | Shared buttons, cards, SVG illustrations and animations | Not started |
