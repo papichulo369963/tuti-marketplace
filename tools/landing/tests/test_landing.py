@@ -22,6 +22,8 @@ def test_build_copies_every_illustration():
     dist = build.build()
     for rel in build.USED:
         assert (dist / "assets" / rel).exists(), rel
+    for name in build.LOGO_USED:
+        assert (dist / "assets" / "logo" / name).exists(), name
     for name in build.ART_USED:
         assert (dist / "assets" / "art" / name).exists(), name
     assert "--color-primary:" in (dist / "tokens.css").read_text(encoding="utf-8")
