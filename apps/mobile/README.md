@@ -45,6 +45,8 @@ npm test            # montos en Bs, textos en los dos idiomas, palabras prohibid
 - `src/i18n/`: todos los textos de la app, en `es.ts` y `en.ts`.
 - `src/data/`: de dónde vienen los datos (servidor o datos de prueba).
 - `src/money/`: formato de bolivianos, igual que el servidor.
+- `src/config/rules.ts`: las reglas del producto en un solo lugar (código de entrega de 4 dígitos, 3 intentos, 15 min de QR, 5 días para entregar, 72 h para reclamos y apelaciones, envío del vendedor apagado). El servidor tiene las mismas en `services/api/app/domain/rules.py`.
+- `src/session/`: tu cuenta en este teléfono (bienvenida vista, celular, nombre y zona).
 - `src/layout/`: cuándo la pantalla es ancha (computadora, desde 900 px). Ahí la barra superior (`components/TopBar.tsx`) reemplaza las pestañas. Ver `docs/diseno/pantalla-ancha.md`.
 - `scripts/make-preview-images.mjs`: vuelve a armar la lista de fotos de prueba si se agregan productos.
 

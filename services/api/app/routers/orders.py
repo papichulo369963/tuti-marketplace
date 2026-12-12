@@ -1,9 +1,10 @@
 """Rutas de checkout, QR Simple automático, pedidos, despacho y entrega."""
 
-import random
+import secrets
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from app.domain import rules
 from app.domain.money import calculate_order_amounts, format_bs_exact
 from app.domain.settlement import SettlementRefused, settlement_adapter
 from app.store import now_label, store
@@ -25,7 +26,7 @@ class DispatchRequest(BaseModel):
 
 
 class VerifyDeliveryCodeRequest(BaseModel):
-    code: str = Field(..., min_length=4, max_length=6)
+    code: str = Field(..., min_length=1, max_length=12)
 
 
 class RateOrderRequest(BaseModel):
@@ -115,7 +116,7 @@ def create_order(payload: CreateOrderRequest) -> dict:
         "wallet_state": None,
         "delivery_code": None,
         "created_at": now_label(),
-        "deadline_label": "QR válido por 15 minutos",
+        "deadline_label": f"QR válido por {rules.QR_VALID_MINUTES} minutos",
         "buyer_rated": False,
         "seller_rated": False,
         "qr_payload": f"TUTI|QR|{order_id}|{amounts['buyer_pays_bob']:.2f}|BOB",
@@ -131,6 +132,10 @@ def create_order(payload: CreateOrderRequest) -> dict:
     store.data["orders"].insert(0, new_order)
     store.save()
     return {"ok": True, "order": new_order}
+
+
+def new_delivery_code() -> str:
+    return f"{secrets.randbelow(10 ** rules.DELIVERY_CODE_DIGITS):0{rules.DELIVERY_CODE_DIGITS}d}"
 
 
 @router.post("/{order_id}/simulate-qr-webhook")
@@ -152,8 +157,8 @@ def simulate_qr_webhook(order_id: str) -> dict:
         "tx_lock": receipt["tx_id"],
     }
     if o["delivery_type"] == "en_mano":
-        o["delivery_code"] = f"{random.randint(100000, 999999)}"
-        o["deadline_label"] = "Coordinar entrega en mano (5 días)"
+        o["delivery_code"] = new_delivery_code()
+        o["deadline_label"] = f"Coordinar entrega en mano ({rules.SELLER_HANDOVER_DAYS} días)"
     else:
         o["deadline_label"] = "El vendedor tiene 48 h para despachar"
 
@@ -204,9 +209,20 @@ def verify_delivery_code(order_id: str, payload: VerifyDeliveryCodeRequest) -> d
     o = store.get_order(order_id)
     if not o:
         raise HTTPException(status_code=404, detail="Pedido no encontrado")
+    if o.get("code_locked"):
+        raise HTTPException(status_code=423, detail="El código se bloqueó por demasiados intentos. El dinero sigue guardado.")
+    if o["state"] not in ("Pagado (retenido)", "Despachado", "Entregado"):
+        raise HTTPException(status_code=409, detail="Este pedido no espera un código de entrega.")
     expected = (o.get("delivery_code") or "").replace(" ", "")
-    provided = payload.code.replace(" ", "")
-    if not expected or provided != expected:
+    provided = "".join(ch for ch in payload.code if ch.isdigit())
+    if not expected or not secrets.compare_digest(provided, expected):
+        o["code_wrong_tries"] = o.get("code_wrong_tries", 0) + 1
+        if o["code_wrong_tries"] >= rules.DELIVERY_CODE_MAX_TRIES:
+            o["code_locked"] = True
+            store.add_audit("Sistema", "Código de entrega bloqueado", o["id"], f"{o['code_wrong_tries']} intentos incorrectos")
+            store.save()
+            raise HTTPException(status_code=423, detail="El código se bloqueó por demasiados intentos. El dinero sigue guardado.")
+        store.save()
         raise HTTPException(status_code=400, detail="Código incorrecto. Pide el código al comprador después de que revise el producto.")
 
     return _release_order(o)
