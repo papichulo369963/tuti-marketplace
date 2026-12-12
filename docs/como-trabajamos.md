@@ -5,7 +5,7 @@ Tres personas (Julio Cesar, Pedro, Aaron) y Claude trabajan en este mismo repo. 
 ## 1. Cada tarea es un Issue de GitHub
 - Ábrelo en **Issues → New issue → Tarea**. Llena qué, por qué y "terminado cuando".
 - Cada issue tiene un solo responsable.
-- Todos los issues están en un tablero de GitHub Project con columnas **Por hacer, En progreso, En revisión, Hecho**.
+- Las columnas **Por hacer, En progreso, En revisión, Hecho** se leen con etiquetas e hitos. Cómo leer el tablero: [`tablero.md`](tablero.md).
 
 ## 2. Nadie edita `main` directamente
 1. Crea una rama para la tarea (por ejemplo `feat/feed-scroll` o `fix/checkout-total`).
