@@ -6,19 +6,19 @@ import { TutiLogo } from "@/components/TutiLogo";
 
 const SLIDES = [
   {
-    image: "/illustrations/bienvenida-1.png",
+    image: "/art/guide-waving.webp",
     label: "Pago protegido",
     title: "Tu pago queda retenido hasta que recibes",
     desc: "Pagas con QR Simple en bolivianos. El vendedor recibe su dinero cuando confirmas que todo llegó bien.",
   },
   {
-    image: "/illustrations/bienvenida-2.png",
+    image: "/art/llama-camera.webp",
     label: "Fotos reales",
     title: "Fotos reales, vendedores verificados",
     desc: "Cada producto se fotografía directo en la app y los vendedores validan su Carnet (CI) antes de vender.",
   },
   {
-    image: "/illustrations/bienvenida-3.png",
+    image: "/art/armadillo-store.webp",
     label: "Regateo seguro",
     title: "Regatea en el chat, paga con QR",
     desc: "Envía ofertas estructuradas desde el chat y acuerda entregas en mano o envío en Santa Cruz.",
@@ -38,9 +38,10 @@ export default function BienvenidaPage() {
       <div className="flex-1 flex flex-col items-center justify-center text-center py-6 space-y-5">
         <div className="w-full h-[320px] flex items-center justify-center">
           <img
+            key={slide.image}
             src={slide.image}
             alt={slide.title}
-            className="max-h-full max-w-full object-contain mix-blend-multiply select-none pointer-events-none"
+            className="max-h-full max-w-full object-contain tuti-art"
           />
         </div>
 

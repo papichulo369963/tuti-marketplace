@@ -22,9 +22,9 @@ export default function PagoRecibidoPage({ params }: { params: Promise<{ orderId
       ) : (
         <div className="max-w-md mx-auto bg-surface-container-lowest rounded-xl border border-outline-variant p-6 text-center space-y-5">
           <img
-            src="/illustrations/pago-recibido.png"
+            src="/art/guide-celebrating.webp"
             alt="Pago recibido y retenido en TUTI"
-            className="w-48 h-48 mx-auto object-contain mix-blend-multiply select-none pointer-events-none"
+            className="w-48 h-48 mx-auto object-contain tuti-art"
           />
 
           <div className="space-y-1.5">

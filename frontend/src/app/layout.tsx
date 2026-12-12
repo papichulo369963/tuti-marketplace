@@ -32,6 +32,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className={`${spaceGrotesk.variable} ${instrumentSans.variable} ${spaceMono.variable}`}>
+      <head>
+        <link rel="stylesheet" href="/art/art.css" />
+      </head>
       <body className="aguayo-bg min-h-screen text-on-surface antialiased">
         <div className="tricolor-stripe sticky top-0 z-50" aria-hidden="true" />
         {children}

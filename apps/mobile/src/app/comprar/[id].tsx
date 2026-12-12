@@ -8,6 +8,7 @@ import { AmountRow } from "../../components/AmountRow";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { ErrorState } from "../../components/ErrorState";
+import { Icon } from "../../components/Icon";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { Txt } from "../../components/Txt";
 import { api } from "../../data/api";
@@ -16,7 +17,6 @@ import type { DeliveryType, Product } from "../../data/types";
 import { useLoad } from "../../data/useLoad";
 import { useI18n } from "../../i18n/LanguageProvider";
 import { formatBsExact } from "../../money/formatBs";
-import { illustrations } from "../../theme/illustrations";
 import { color, radius, space } from "../../theme/tokens";
 
 export default function CheckoutScreen() {
@@ -95,7 +95,7 @@ function CheckoutBody({ product }: { product: Product }) {
         </Card>
 
         <Card style={styles.protected}>
-          <Image source={illustrations.protectedPayment} style={styles.illustration} contentFit="contain" />
+          <Icon name="shield" color={color.tertiary} />
           <Txt variant="body-md" style={styles.flex}>{t("checkout.protected")}</Txt>
         </Card>
 
@@ -149,7 +149,6 @@ const styles = StyleSheet.create({
   radio: { width: 20, height: 20, borderRadius: radius.full, borderWidth: 2, borderColor: color.outline },
   radioSelected: { borderColor: color.primary, borderWidth: 6 },
   protected: { flexDirection: "row", alignItems: "center", gap: space.md, borderColor: color.tertiary },
-  illustration: { width: 72, height: 60 },
   bar: {
     backgroundColor: color["surface-container-lowest"],
     borderTopWidth: 1,

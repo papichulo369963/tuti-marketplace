@@ -31,6 +31,8 @@ WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
+# Shared drawings, copied into public/art by scripts/sync-art.mjs during the build
+COPY packages/ui/art/ /packages/ui/art/
 COPY --from=mobile /out/ public/app/
 COPY --from=landing /src/apps/landing/dist/ public/conoce/
 # Empty = call the server on the same address (/api/...)
