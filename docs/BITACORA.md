@@ -4,7 +4,11 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
-| 2026-12-12 | Equipo | Tuti en computadora: la página de producto en dos columnas, con el precio y el botón Comprar siempre a la vista | este cambio |
+| 2026-12-12 | Equipo | Página de presentación: capturas nuevas de la app (solo entrega en mano) y pasos con el código de entrega de 4 dígitos | este cambio |
+| 2026-12-12 | Equipo | Página de presentación: motivos tejidos bolivianos (río mayu k'inku antes de las preguntas, franja de aguayo arriba del pie) | [PR #86](https://github.com/papichulo369963/tuti-marketplace/pull/86) |
+| 2026-12-12 | Equipo | Guía de diseño: cada dibujo de Stitch tiene un solo significado (qué dibujo va en qué momento) | este cambio |
+| 2026-12-12 | Equipo | Vista previa: la app nueva abre en `/`, las pantallas web anteriores pasan a `/web`, `/app` redirige a `/` (`deploy/server.mjs`) | [PR #87](https://github.com/papichulo369963/tuti-marketplace/pull/87) |
+| 2026-12-12 | Equipo | Tuti en computadora: la página de producto en dos columnas, con el precio y el botón Comprar siempre a la vista | [PR #85](https://github.com/papichulo369963/tuti-marketplace/pull/85) |
 | 2026-12-12 | Equipo | Reglas en un solo lugar (`apps/mobile/src/config/rules.ts`, `services/api/app/domain/rules.py`): código de entrega de 4 dígitos que se bloquea tras 3 intentos, el comprador revisa y luego ve el código, solo entrega en mano | [PR #84](https://github.com/papichulo369963/tuti-marketplace/pull/84) |
 | 2026-12-12 | Equipo | App: bienvenida con los dibujos de Stitch, entrar con celular (nombre y zona), "Tu cuenta" en Ajustes, no se puede comprar un producto vendido o reservado, el APK de main ya no se cancela antes de publicarse | [PR #62](https://github.com/papichulo369963/tuti-marketplace/pull/62) |
 | 2026-12-12 | Equipo | Pago protegido: el servidor puede usar el programa de Solana (`TUTI_SETTLEMENT=solana`), probado contra un nodo local en GitHub; prueba manual en devnet preparada | [PR #82](https://github.com/papichulo369963/tuti-marketplace/pull/82) |

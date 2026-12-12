@@ -74,7 +74,7 @@
           <ul class="checks">
             <li data-i18n="you.seller.1">Ves que el dinero del comprador ya está ahí antes de entregar.</li>
             <li data-i18n="you.seller.2">Cuando el comprador confirma, el pago se libera para ti.</li>
-            <li data-i18n="you.seller.3">Ves cada pedido con su estado: Retenido, En reclamo o Transferido.</li>
+            <li data-i18n="you.seller.3">Ves cada pedido con su estado: Retenido, En reclamo o Pago liberado.</li>
             <li data-i18n="you.seller.4">Si hay un problema, también puedes presentar un reclamo.</li>
           </ul>
         </article>
@@ -96,18 +96,18 @@
           <span class="step-n">2</span>
           <h3 data-i18n="how.s2.title">Tu dinero queda retenido</h3>
           <p data-i18n="how.s2.text">Tuti lo guarda. El vendedor sabe que pagaste, pero todavía no lo recibe.</p>
-          <span class="pill pill-held" data-i18n="state.held">Retenido</span>
+          <span class="pill pill-held" data-i18n="state.held">Pago protegido · Retenido</span>
         </li>
         <li class="step reveal">
           <span class="step-n">3</span>
           <h3 data-i18n="how.s3.title">Recibes y revisas</h3>
-          <p data-i18n="how.s3.text">Tienes el producto en la mano. Si algo no está bien, presentas un reclamo.</p>
+          <p data-i18n="how.s3.text">Se encuentran en persona y revisas el producto. Si algo no está bien, presentas un reclamo.</p>
         </li>
         <li class="step reveal">
           <span class="step-n">4</span>
           <h3 data-i18n="how.s4.title">El vendedor cobra</h3>
-          <p data-i18n="how.s4.text">Confirmas que todo está bien y el pago se libera al vendedor.</p>
-          <span class="pill pill-done" data-i18n="state.done">Transferido</span>
+          <p data-i18n="how.s4.text">Si todo está bien, le das al vendedor tu código de 4 dígitos y el pago se le libera.</p>
+          <span class="pill pill-done" data-i18n="state.done">Pago liberado</span>
         </li>
       </ol>
       <div class="band reveal">
@@ -142,6 +142,8 @@
       <p class="rail-hint" data-i18n="screens.hint">Las pantallas usan productos y personas de ejemplo.</p>
     </section>
 
+    <div class="motif-river" aria-hidden="true"></div>
+
     <section class="section" id="preguntas">
       <div class="sec-head reveal">
         <p class="eyebrow" data-i18n="faq.eyebrow">Preguntas</p>
@@ -154,7 +156,7 @@
         </details>
         <details class="reveal">
           <summary data-i18n="faq.q2">¿Cuándo recibe el dinero el vendedor?</summary>
-          <p data-i18n="faq.a2">Cuando confirmas que tienes el producto y es como se describe. Hasta entonces el dinero queda retenido.</p>
+          <p data-i18n="faq.a2">Cuando revisas el producto y le das tu código de entrega de 4 dígitos. Hasta entonces el dinero queda retenido.</p>
         </details>
         <details class="reveal">
           <summary data-i18n="faq.q3">¿Y si el producto no es como se describe?</summary>

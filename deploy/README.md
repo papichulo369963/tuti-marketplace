@@ -6,16 +6,17 @@ Esta carpeta, junto con el `Dockerfile` de la raíz, pone Tuti en internet con u
 
 | Dirección | Qué muestra |
 | --- | --- |
-| `/` | Las 23 pantallas web (`frontend/`), con el servidor |
-| `/app/` | La app del celular en su versión de navegador (`apps/mobile/`), con sus datos de prueba |
+| `/` | La app (`apps/mobile/`) en su versión de navegador, con sus datos de prueba |
 | `/conoce/` | La página de presentación (`apps/landing/`) |
+| `/web/` | Las pantallas web anteriores (`frontend/`), con el servidor, para lo que la app aún no tiene |
+| `/app/` | Dirección antigua: lleva a `/` |
 
 ## Qué hace
 
 - Arma **un solo paquete** con las pantallas web (`frontend/`), el servidor (`services/api/`), la app del celular para navegador y la página de presentación. El servidor queda escondido dentro del paquete; las pantallas le hablan por la misma dirección (`/api/...`).
-- `start.sh` enciende las dos partes cuando el servicio arranca.
+- `start.sh` enciende el servidor, las pantallas anteriores y `server.mjs`, la puerta de entrada que manda cada dirección a la parte correcta.
 - Se publica en **Render**, plan gratuito.
-- Cada vez que se fusiona un cambio en `main` y las revisiones automáticas pasan, `.github/workflows/deploy-preview.yml` le pide a Render que actualice el enlace.
+- Cada vez que se fusiona un cambio en `main` y las revisiones automáticas pasan, `.github/workflows/deploy-preview.yml` le pide a Render que actualice el enlace. Si el secreto `RENDER_DEPLOY_HOOK_URL` aún no existe, ese paso se salta sin fallar, y el enlace se actualiza a mano en Render: **Manual Deploy → Deploy latest commit**.
 
 ## Lo que hay que saber
 

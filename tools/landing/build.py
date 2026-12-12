@@ -2,7 +2,7 @@
 
 It copies the page files, the illustrations it uses, and writes tokens.css
 from packages/ui/tokens.json so the page never hard-codes a color or size.
-Drawings come from packages/ui/art/ (Julio's Stitch art), the logo from packages/ui/logo/,
+Drawings come from packages/ui/art/ (Julio's Stitch art), the logo from packages/ui/logo/, motifs from packages/ui/motifs/,
 and the background pattern from packages/ui/illustrations/.
 Usage: python tools/landing/build.py
 """
@@ -16,6 +16,7 @@ DIST = ROOT / "apps" / "landing" / "dist"
 ILLUSTRATIONS = ROOT / "packages" / "ui" / "illustrations"
 ART = ROOT / "packages" / "ui" / "art"
 LOGO = ROOT / "packages" / "ui" / "logo"
+MOTIFS = ROOT / "packages" / "ui" / "motifs"
 TOKENS = ROOT / "packages" / "ui" / "tokens.json"
 
 # Julio's Stitch drawings the page shows (packages/ui/art/), plus art.css (their entrance).
@@ -32,6 +33,12 @@ ART_USED = [
 LOGO_USED = [
     "mark.svg",
     "flag.svg",
+]
+
+# Woven Bolivian motifs (packages/ui/motifs/): small accents, one per section at most.
+MOTIFS_USED = [
+    "mayu-kinku.svg",
+    "franja-aguayo.svg",
 ]
 
 # Generated SVGs the page still uses (packages/ui/illustrations/).
@@ -72,6 +79,10 @@ def build() -> Path:
         target = DIST / "assets" / "logo" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(LOGO / name, target)
+    for name in MOTIFS_USED:
+        target = DIST / "assets" / "motifs" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(MOTIFS / name, target)
     for name in ART_USED:
         target = DIST / "assets" / "art" / name
         target.parent.mkdir(parents=True, exist_ok=True)
