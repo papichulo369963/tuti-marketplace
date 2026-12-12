@@ -60,7 +60,7 @@ export const es = {
   "order.step.released": "Pago liberado al vendedor",
   "order.state.waiting": "Esperando pago",
   "order.state.held": "Pago protegido · Retenido",
-  "order.state.onTheWay": "En camino",
+  "order.state.onTheWay": "Por entregar",
   "order.state.delivered": "Entregado",
   "order.state.released": "Pago liberado",
   "order.state.claim": "En reclamo",

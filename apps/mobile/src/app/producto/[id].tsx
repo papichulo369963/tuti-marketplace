@@ -1,9 +1,9 @@
 // Product page (Stitch screen 03.1): photos, price, seller, delivery and details.
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
+import { BottomBar } from "../../components/BottomBar";
 import { Button } from "../../components/Button";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { Card } from "../../components/Card";
 import { ErrorState } from "../../components/ErrorState";
 import { Icon } from "../../components/Icon";
@@ -43,7 +43,7 @@ export default function ProductScreen() {
               {product.defects.length > 0 && <DefectsCard product={product} />}
             </View>
           </ScrollView>
-          <BottomBar product={product} />
+          <BuyBar product={product} />
         </>
       )}
     </View>
@@ -158,7 +158,7 @@ function DefectsCard({ product }: { product: Product }) {
   );
 }
 
-function BottomBar({ product }: { product: Product }) {
+function BuyBar({ product }: { product: Product }) {
   const { t } = useI18n();
   const { profile } = useSession();
   const buy = () => {
@@ -170,7 +170,7 @@ function BottomBar({ product }: { product: Product }) {
   const me = useLoad(() => api.myHandle(), []);
   const mine = me.data === product.seller.handle;
   return (
-    <SafeAreaView edges={["bottom"]} style={styles.bottomBar}>
+    <BottomBar>
       {mine ? (
         <Txt variant="label-lg" color={color["on-surface-variant"]}>{t("product.yours")}</Txt>
       ) : available ? (
@@ -188,7 +188,7 @@ function BottomBar({ product }: { product: Product }) {
       ) : (
         <Txt variant="label-lg" color={color["on-surface-variant"]}>{t("product.unavailable")}</Txt>
       )}
-    </SafeAreaView>
+    </BottomBar>
   );
 }
 
@@ -211,12 +211,4 @@ const styles = StyleSheet.create({
   defectImage: { width: 64, height: 64, borderRadius: radius.default },
   buyRow: { flexDirection: "row", alignItems: "center", gap: space.md },
   buy: { minWidth: 140 },
-  bottomBar: {
-    backgroundColor: color["surface-container-lowest"],
-    borderTopWidth: 1,
-    borderTopColor: color["outline-variant"],
-    paddingHorizontal: space["page-margin"],
-    paddingTop: space.md,
-    paddingBottom: space.md,
-  },
 });

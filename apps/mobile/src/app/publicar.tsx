@@ -5,7 +5,7 @@ import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { BottomBar } from "../components/BottomBar";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { ChoiceChips } from "../components/ChoiceChips";
@@ -197,9 +197,9 @@ function PublishForm({ categories, zones }: { categories: string[]; zones: strin
         {show("contact") && <Txt variant="body-md" color={color.error}>{show("contact")}</Txt>}
         {error && <Txt variant="body-md" color={color.error}>{error}</Txt>}
       </ScrollView>
-      <SafeAreaView edges={["bottom"]} style={styles.bar}>
+      <BottomBar>
         <Button label={t("publish.submit")} onPress={publish} disabled={busy} />
-      </SafeAreaView>
+      </BottomBar>
     </>
   );
 }
@@ -233,10 +233,4 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   description: { minHeight: 120, paddingTop: space.sm, textAlignVertical: "top" },
-  bar: {
-    backgroundColor: color["surface-container-lowest"],
-    borderTopWidth: 1,
-    borderTopColor: color["outline-variant"],
-    padding: space.md,
-  },
 });

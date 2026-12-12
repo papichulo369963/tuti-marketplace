@@ -3,7 +3,7 @@
 // shows on every platform. "outline": white with a thin border.
 // Press: shrinks to 0.96 in 150 ms with ease-out and springs back (shared kit rule);
 // a disabled button never moves.
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { Animated, Easing, Pressable, StyleSheet, type ViewStyle } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { color, radius, space } from "../theme/tokens";
@@ -32,15 +32,18 @@ export function usePressScale(disabled?: boolean) {
 }
 
 function SoftGradient() {
+  // Each button needs its own gradient id: on the web every screen stays in the page, and
+  // url(#id) picks the first match, which may sit in a hidden screen and draw nothing.
+  const id = `tutiPrimary${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 10 10">
       <Defs>
-        <LinearGradient id="tutiPrimary" x1="0" y1="0" x2="0" y2="1">
+        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={color["primary-container"]} />
           <Stop offset="1" stopColor={color.primary} />
         </LinearGradient>
       </Defs>
-      <Rect width="10" height="10" fill="url(#tutiPrimary)" />
+      <Rect width="10" height="10" fill={`url(#${id})`} />
     </Svg>
   );
 }

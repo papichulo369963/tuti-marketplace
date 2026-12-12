@@ -61,7 +61,7 @@ export const en: Record<MessageKey, string> = {
   "order.step.released": "Payment released to the seller",
   "order.state.waiting": "Waiting for payment",
   "order.state.held": "Protected payment · Held",
-  "order.state.onTheWay": "On the way",
+  "order.state.onTheWay": "To be handed over",
   "order.state.delivered": "Delivered",
   "order.state.released": "Payment released",
   "order.state.claim": "In claim",
