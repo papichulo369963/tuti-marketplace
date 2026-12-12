@@ -37,3 +37,37 @@ export type Product = {
 };
 
 export type ProductDetail = { product: Product; similar_items: Product[] };
+
+export type DeliveryType = "en_mano" | "envio";
+
+// Order states as the server names them.
+export type OrderState =
+  | "Esperando pago"
+  | "Pagado (retenido)"
+  | "Despachado"
+  | "Entregado"
+  | "Liberado"
+  | "En reclamo"
+  | "Cancelado"
+  | "Expirado"
+  | "Devuelto"
+  | "Reembolso parcial";
+
+export type Order = {
+  id: string;
+  product_id: string;
+  product_title: string;
+  product_image: string;
+  seller_handle: string;
+  agreed_price_bob: number;
+  delivery_type: DeliveryType;
+  delivery_label: string;
+  shipping_bob: number;
+  buyer_fee_bob: number;
+  buyer_paid_bob: number;
+  state: OrderState;
+  delivery_code: string | null;
+  created_at: string;
+  deadline_label: string;
+  qr_payload?: string;
+};
