@@ -16,7 +16,7 @@ export function ScreenHeader({ title, onBack }: { title: string; onBack?: () => 
   return (
     <SafeAreaView edges={["top"]} style={styles.wrap}>
       {!wide && <TricolorStripe />}
-      <View style={styles.row}>
+      <View style={[styles.row, wide && styles.rowWide]}>
         <Pressable accessibilityRole="button" accessibilityLabel={t("common.back")} onPress={back} style={styles.back} hitSlop={8}>
           <Icon name="back" color={color["on-surface-variant"]} />
         </Pressable>
@@ -29,6 +29,8 @@ export function ScreenHeader({ title, onBack }: { title: string; onBack?: () => 
 const styles = StyleSheet.create({
   wrap: { backgroundColor: color["surface-container-lowest"], borderBottomWidth: 1, borderBottomColor: color["outline-variant"] },
   row: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.md, paddingVertical: 10 },
+  // Computer layout: same 1280 px column as the top bar.
+  rowWide: { width: "100%", maxWidth: 1280, alignSelf: "center", paddingHorizontal: space.lg },
   back: { padding: 4 },
   title: { flex: 1 },
 });

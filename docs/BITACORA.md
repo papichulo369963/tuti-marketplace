@@ -5,10 +5,11 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
 | 2026-12-12 | Equipo | Vista previa: la app nueva abre en `/`, las pantallas web anteriores pasan a `/web`, `/app` redirige a `/` (`deploy/server.mjs`) | [PR #87](https://github.com/papichulo369963/tuti-marketplace/pull/87) |
+| 2026-12-12 | Equipo | Tuti en computadora: la página de producto en dos columnas, con el precio y el botón Comprar siempre a la vista | este cambio |
 | 2026-12-12 | Equipo | App: bienvenida con los dibujos de Stitch, entrar con celular (nombre y zona), "Tu cuenta" en Ajustes, no se puede comprar un producto vendido o reservado, el APK de main ya no se cancela antes de publicarse | [PR #62](https://github.com/papichulo369963/tuti-marketplace/pull/62) |
 | 2026-12-12 | Equipo | Pago protegido: el servidor puede usar el programa de Solana (`TUTI_SETTLEMENT=solana`), probado contra un nodo local en GitHub; prueba manual en devnet preparada | [PR #82](https://github.com/papichulo369963/tuti-marketplace/pull/82) |
 | 2026-12-12 | Equipo | Pago protegido: programa real en Solana (`chain/escrow/`), solo red de prueba, con 15 pruebas y revisión automática en GitHub | [PR #77](https://github.com/papichulo369963/tuti-marketplace/pull/77) |
-| 2026-12-12 | Equipo | Tuti en computadora: barra superior con el logo en lugar de las pestañas de abajo, Descubrir con una tarjeta centrada y Pedidos en una columna | este cambio |
+| 2026-12-12 | Equipo | Tuti en computadora: barra superior con el logo en lugar de las pestañas de abajo, Descubrir con una tarjeta centrada y Pedidos en una columna | [PR #81](https://github.com/papichulo369963/tuti-marketplace/pull/81) |
 | 2026-12-12 | Equipo | Kit visual de la app: botones con degradado suave y presión a 0,96, íconos Material Symbols, revisión automática contra colores y letras a mano, guía de pantalla ancha y revisión visual en `docs/diseno/` | [PR #80](https://github.com/papichulo369963/tuti-marketplace/pull/80) |
 | 2026-12-12 | Equipo | Motivos bolivianos tejidos generados por script (`tools/motifs/`, `packages/ui/motifs/`) | [PR #78](https://github.com/papichulo369963/tuti-marketplace/pull/78) |
 | 2026-12-12 | Equipo | Logo de Stitch (cuadro rojo con escudo) en la web, la app y el ícono de Android (`packages/ui/logo/`) | [PR #76](https://github.com/papichulo369963/tuti-marketplace/pull/76) |
