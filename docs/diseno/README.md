@@ -118,4 +118,4 @@ Patrón **escalonado andino**: una línea fina escalonada, como gradas que suben
 
 ## Puntos abiertos
 
-1. **Colores de piel, pelo y cartón** en `tokens.json > illustration` son una propuesta de Claude basada en las poses de Stitch.
+1. **Colores de piel, pelo y cartón** en `tokens.json > illustration` son una propuesta basada en las poses de Stitch.
