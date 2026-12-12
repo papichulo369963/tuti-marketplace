@@ -3,6 +3,12 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --font-instrument-sans: "Instrument Sans";
+    --font-space-grotesk: "Space Grotesk";
+    --font-space-mono: "Space Mono";
+  }
+
   body {
     color: #1F1A19;
     background-color: #FCF9F4;
