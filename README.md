@@ -1,44 +1,71 @@
-# TUTI — Tu tiendita de confianza
+# Tuti — Tu tiendita de confianza
 
-Marketplace local en Bolivia (lanzamiento en Santa Cruz de la Sierra) que combina el feed vertical **Descubrir** con un **Catálogo** filtrable de productos hasta Bs 500, regateo estructurado en el chat y **Pago protegido** por QR Simple con infraestructura de custodia automatizada invisible para el usuario.
+Tuti is a marketplace app for Bolivia. People browse products in two ways:
 
-## Arquitectura
+- **Catálogo**: a searchable list, like Facebook Marketplace.
+- **Descubrir**: a vertical feed where you swipe up to see the next product, like TikTok. Tuti shows product photos only; it does not host videos or live streams.
 
-- **`/data/processed/tuti_seed.json`**: Snapshot canónico de usuarios, catálogo (P1–P16 + anuncios de `@alex.rivera`), pedidos (`#TT-1042` a `#TT-1028`), hilos de chat/ofertas, reclamos y notificaciones.
-- **`/backend` (Python 3.12 + FastAPI)**:
-  - `app/domain/money.py`: Cálculo exacto de comisiones (`0,5%` comprador + `0,5%` vendedor sobre el precio del producto, `ROUND_HALF_UP`).
-  - `app/domain/settlement.py`: Adaptador de custodia (`SimulatedSolanaEscrowAdapter`) completamente desacoplado e invisible en la interfaz.
-  - `app/routers/`: Endpoints REST para auth OTP, catálogo/descubrir, chat y ofertas, checkout/QR webhook, pedidos/entrega, reclamos, billetera y panel interno `/admin`.
-- **`/frontend` (Next.js App Router + TypeScript + Tailwind CSS)**:
-  - Sistema visual **Andean Editorial Modern** (franja tricolor de 3 px, fondo `.aguayo-bg`, paleta Rojo/Amarillo/Verde Bolivia).
-  - Navegación responsiva unificada (barra inferior móvil en vistas raíz `Inicio · Descubrir · Vender · Pedidos · Perfil` y barra superior en escritorio).
+Every purchase uses **Pago protegido**: the buyer pays, the money stays locked until the buyer confirms the product is as described, then the seller is paid. The Tuti team steps in only when the buyer or seller files an appeal. The lock runs on the Solana blockchain behind Tuti's server, and users never see anything about crypto.
 
-## Cómo ejecutar en local
+## Where things are
 
-### 1. Backend (FastAPI)
+| Folder | What it holds | State today |
+| --- | --- | --- |
+| [`apps/mobile/`](apps/mobile/) | The installable phone app (Expo) for Android, later iPhone and web | Not started |
+| [`services/api/`](services/api/) | The server: fees, orders, claims, wallet, chat, admin | Working, 11 tests pass |
+| [`chain/escrow/`](chain/escrow/) | The Solana program that locks and releases money | Not started; the server simulates it today |
+| [`packages/ui/`](packages/ui/) | Shared buttons, cards, SVG illustrations and animations | Not started |
+| [`data/seed/`](data/seed/) | Demo data (users, products, orders) | Working |
+| [`frontend/`](frontend/) | The first web version of the screens, kept as a reference until the phone app replaces it | Working, will be removed later |
+| [`docs/`](docs/) | Product, design and decision pages, and the team log | Started |
+| [`.github/`](.github/) | Task and pull-request templates, automatic checks | Working |
+
+Each folder has its own README that says what it does in plain words.
+
+## How we work
+
+Read [`docs/how-we-work.md`](docs/how-we-work.md). In short: every task is a GitHub Issue, every change goes through a branch and a reviewed pull request, and every finished piece gets one line in [`docs/LOG.md`](docs/LOG.md).
+
+## Team
+
+| Person | GitHub |
+| --- | --- |
+| Julio Cesar | @JulioGB01 |
+| Pedro | (to be added) |
+| Aaron | @papichulo369963 (repo owner) |
+
+## Run it on your computer
+
+Keep the code **outside Google Drive** (for example `C:\dev\tuti`), because Drive sync and Git fight over the same files.
+
+### Server (Python 3.12)
 
 ```powershell
-cd d:\market\backend
+cd services\api
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-Tests del backend:
+Run its tests:
 
 ```powershell
-cd d:\market\backend
+cd services\api
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-### 2. Frontend (Next.js)
+### Web reference screens (Node.js LTS)
 
-En Windows PowerShell 5.1 usar `npm.cmd`:
+In Windows PowerShell 5.1 use `npm.cmd`:
 
 ```powershell
-cd d:\market\frontend
+cd frontend
 npm.cmd install
 npm.cmd run dev
 ```
 
-Abrir [http://localhost:3000](http://localhost:3000). Panel interno del equipo: [http://localhost:3000/admin](http://localhost:3000/admin).
+Open http://localhost:3000. The team panel is at http://localhost:3000/admin.
+
+## Never commit secrets
+
+This repo is public. Never commit passwords, keys, `.env` files or real user data. Copy `.env.example` to `.env` for local settings; `.env` is ignored by Git. An automatic secret scan runs on every pull request.

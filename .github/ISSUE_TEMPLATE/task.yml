@@ -1,0 +1,43 @@
+name: Task
+description: A piece of work for the board
+title: "[Task] "
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: What needs to be done, in plain words.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: Why it matters for Tuti's users or the team.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How anyone can check it is finished.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Phone app (apps/mobile)
+        - Server (services/api)
+        - Escrow (chain/escrow)
+        - Visuals (packages/ui, docs/design)
+        - Docs / product
+        - Team / setup
+    validations:
+      required: true
+  - type: textarea
+    id: needs
+    attributes:
+      label: Needs first
+      description: Other issues or answers this waits on (optional).

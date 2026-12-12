@@ -14,9 +14,10 @@ from typing import Any
 
 from app.domain.money import round_half_up
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-SEED_PATH = Path(os.getenv("TUTI_SEED_PATH", ROOT_DIR / "data" / "processed" / "tuti_seed.json"))
-STATE_PATH = Path(os.getenv("TUTI_STATE_PATH", ROOT_DIR / "data" / "processed" / "tuti_state.json"))
+# Repo root: services/api/app/store.py -> up 3 folders
+ROOT_DIR = Path(__file__).resolve().parents[3]
+SEED_PATH = Path(os.getenv("TUTI_SEED_PATH", ROOT_DIR / "data" / "seed" / "tuti_seed.json"))
+STATE_PATH = Path(os.getenv("TUTI_STATE_PATH", ROOT_DIR / "data" / "runtime" / "tuti_state.json"))
 
 PHONE_REGEX = re.compile(r"(\+?\d[\d\s\-]{6,}\d)")
 URL_REGEX = re.compile(r"(https?://|www\.|\.com|\.bo|\.net|\.org)", re.IGNORECASE)
