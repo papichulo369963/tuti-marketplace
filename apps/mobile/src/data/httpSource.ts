@@ -1,6 +1,6 @@
 // Reads data from the Tuti server (FastAPI in services/api).
 import type { DataSource } from "./api";
-import type { Product, ProductDetail } from "./types";
+import type { Order, Product, ProductDetail } from "./types";
 
 export class ApiError extends Error {}
 
@@ -36,6 +36,37 @@ export function httpSource(base: string): DataSource {
     },
     imageUrl(path) {
       return `${base}${path}`;
+    },
+    async myOrders() {
+      const lists = await Promise.all(
+        ["Activos", "En reclamo", "Finalizados"].map((status) =>
+          getJson<{ orders: Order[] }>(base, `/api/orders?role=Compras&status=${encodeURIComponent(status)}`),
+        ),
+      );
+      return lists.flatMap((l) => l.orders);
+    },
+    async order(id) {
+      const res = await getJson<{ order: Order }>(base, `/api/orders/${encodeURIComponent(id)}`);
+      return res.order;
+    },
+    async createOrder(productId, delivery) {
+      const res = await getJson<{ order: Order }>(base, "/api/orders", {
+        method: "POST",
+        body: JSON.stringify({ product_id: productId, delivery_type: delivery }),
+      });
+      return res.order;
+    },
+    async simulateBankPayment(orderId) {
+      const res = await getJson<{ order: Order }>(base, `/api/orders/${encodeURIComponent(orderId)}/simulate-qr-webhook`, {
+        method: "POST",
+      });
+      return res.order;
+    },
+    async confirmReceipt(orderId) {
+      const res = await getJson<{ order: Order }>(base, `/api/orders/${encodeURIComponent(orderId)}/confirm-receipt`, {
+        method: "POST",
+      });
+      return res.order;
     },
   };
 }

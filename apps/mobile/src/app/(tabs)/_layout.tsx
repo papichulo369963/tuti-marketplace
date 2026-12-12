@@ -25,6 +25,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: t("tab.discover"), tabBarIcon: tabIcon("discover") }} />
+      <Tabs.Screen name="pedidos" options={{ title: t("tab.orders"), tabBarIcon: tabIcon("orders") }} />
       <Tabs.Screen name="ajustes" options={{ title: t("tab.settings"), tabBarIcon: tabIcon("settings") }} />
     </Tabs>
   );
