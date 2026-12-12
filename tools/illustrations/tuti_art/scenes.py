@@ -98,9 +98,9 @@ def logo_llama():
     return document(llama.VIEW_BOX, 44, 44, "Logo Tuti", "La llama de Tuti con lentes.", llama.llama_head())
 
 
-def fondo_chakana():
-    return document("0 0 96 96", 96, 96, "Fondo chakana",
-                    "Patrón de fondo: cruces andinas escalonadas en trazo fino.", style.chakana_tile())
+def fondo_escalonado():
+    return document("0 0 64 48", 64, 48, "Fondo escalonado andino",
+                    "Patrón de fondo: una línea fina escalonada, como gradas que suben y bajan.", style.stepped_tile())
 
 
 SCENES = {
@@ -110,5 +110,5 @@ SCENES = {
     "pago-con-qr.svg": pago_con_qr,
     "busqueda-vacia.svg": busqueda_vacia,
     "logo/llama.svg": logo_llama,
-    "patterns/fondo-chakana.svg": fondo_chakana,
+    "patterns/fondo-escalonado.svg": fondo_escalonado,
 }

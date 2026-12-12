@@ -114,7 +114,7 @@ Degradado vertical muy suave, casi invisible (decisión de Julio, 2026-12-12).
 
 ## Fondo de página
 
-Patrón de **chakana** (cruz andina escalonada) en trazo fino rojo al 9%, sobre `background-aguayo` `#FCF9F4`. Reemplaza al patrón de rombos (decisión 2026-12-12). Archivo: `packages/ui/illustrations/patterns/fondo-chakana.svg`, generado por `tools/illustrations/`.
+Patrón **escalonado andino**: una línea fina escalonada, como gradas que suben y bajan, en `on-surface-variant` al 8%, sobre `background-aguayo` `#FCF9F4`. Reemplaza al patrón de rombos (elegido por Julio, 2026-12-12). Archivo: `packages/ui/illustrations/patterns/fondo-escalonado.svg` (mosaico de 64 × 48 px), generado por `tools/illustrations/`.
 
 ## Puntos abiertos
 

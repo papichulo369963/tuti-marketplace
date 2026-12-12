@@ -10,4 +10,4 @@ Dibujos SVG de Tuti. **No se editan a mano**: los genera [`tools/illustrations/`
 | `pago-con-qr.svg` | Pagar con QR. |
 | `busqueda-vacia.svg` | Búsqueda sin resultados. |
 | `logo/llama.svg` | Logo Tuti. |
-| `patterns/fondo-chakana.svg` | Fondo de página (se repite como mosaico). |
+| `patterns/fondo-escalonado.svg` | Fondo de página (se repite como mosaico). |
