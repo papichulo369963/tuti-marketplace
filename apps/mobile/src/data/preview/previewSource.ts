@@ -6,7 +6,7 @@ import type { DataSource } from "../api";
 import type { Product, Seller } from "../types";
 import { calculateOrderAmounts } from "../../money/amounts";
 import { previewImages } from "./images";
-import { confirmOrder, createOrder, getOrder, listOrders, payOrder } from "./previewOrders";
+import { checkDeliveryCode, confirmOrder, createOrder, getOrder, listOrders, payOrder } from "./previewOrders";
 
 type SeedProduct = Omit<Product, "seller" | "buyer_total_en_mano_bob"> & { seller_handle: string };
 type SeedUser = Partial<Seller> & { handle: string };
@@ -96,5 +96,9 @@ export const previewSource: DataSource = {
     const p = products.find((x) => x.id === order.product_id);
     if (p) p.status = "Vendido";
     return order;
+  },
+  async enterDeliveryCode(orderId, code) {
+    checkDeliveryCode(orderId, code);
+    return this.confirmReceipt(orderId);
   },
 };

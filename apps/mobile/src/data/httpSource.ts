@@ -2,7 +2,11 @@
 import type { DataSource } from "./api";
 import type { Order, Product, ProductDetail } from "./types";
 
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  constructor(message: string, readonly status?: number) {
+    super(message);
+  }
+}
 
 async function getJson<T>(base: string, path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -15,7 +19,7 @@ async function getJson<T>(base: string, path: string, init?: RequestInit): Promi
     throw new ApiError("offline");
   }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(typeof body.detail === "string" ? body.detail : "generic");
+  if (!res.ok) throw new ApiError(typeof body.detail === "string" ? body.detail : "generic", res.status);
   return body as T;
 }
 
@@ -77,6 +81,19 @@ export function httpSource(base: string): DataSource {
         method: "POST",
       });
       return res.order;
+    },
+    async enterDeliveryCode(orderId, code) {
+      try {
+        const res = await getJson<{ order: Order }>(base, `/api/orders/${encodeURIComponent(orderId)}/verify-delivery-code`, {
+          method: "POST",
+          body: JSON.stringify({ code }),
+        });
+        return res.order;
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 400) throw new ApiError("wrongCode", 400);
+        if (e instanceof ApiError && e.status === 423) throw new ApiError("codeLocked", 423);
+        throw e;
+      }
     },
   };
 }

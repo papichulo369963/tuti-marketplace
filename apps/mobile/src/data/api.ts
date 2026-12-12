@@ -21,6 +21,9 @@ export type DataSource = {
   simulateBankPayment(orderId: string): Promise<Order>;
   // Buyer has the product in hand and it matches: money goes to the seller.
   confirmReceipt(orderId: string): Promise<Order>;
+  // Seller types the buyer's delivery code: money goes to the seller at once.
+  // Fails with "wrongCode" or "codeLocked" (after rules.deliveryCodeMaxTries wrong tries).
+  enterDeliveryCode(orderId: string, code: string): Promise<Order>;
 };
 
 const serverUrl = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/$/, "");
