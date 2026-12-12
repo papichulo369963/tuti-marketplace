@@ -16,7 +16,6 @@ def hair_front():
         path("M84 128 C82 88 104 80 120 82 C136 80 158 88 156 128 C150 108 136 96 121 94 C106 96 92 108 84 128 Z", C["hair"]),
         path("M84 120 C82 156 80 186 78 212 L90 212 C88 176 88 146 90 122 Z", C["hair"]),
         path("M156 120 C158 156 160 186 162 212 L150 212 C152 176 152 146 150 122 Z", C["hair"]),
-        path("M104 90 C98 96 94 104 92 112", stroke=C["hair-shine"], stroke_width=2, stroke_linecap="round"),
     ])
 
 
@@ -46,10 +45,15 @@ def _cuff(points):
     return "".join(path("M" + " L".join(f"{x} {y}" for x, y in band) + " Z", col) for band, col in zip(points, colors))
 
 
-def torso():
+def torso(right_sleeve=True):
+    """Neck and tee. Without right_sleeve the right shoulder is left for a moving arm."""
+    right = "L192 256 L184 226 C178 208 162 199 142 197 Z" if right_sleeve else "C170 222 164 204 142 197 Z"
+    tee = "M98 197 C78 199 62 208 56 226 L48 250 L72 256 L74 246 V280 H166 V246 " + right
+    if not right_sleeve:
+        tee = "M98 197 C78 199 62 208 56 226 L48 250 L72 256 L74 246 V280 H166 V236 " + right
     return "".join([
         path("M109 160 H131 V196 H109 Z", C["skin-shade"]),
-        path("M98 197 C78 199 62 208 56 226 L48 250 L72 256 L74 246 V280 H166 V246 L192 256 L184 226 C178 208 162 199 142 197 Z", C["tee"]),
+        path(tee, C["tee"]),
         path("M74 246 V280 H86 V250 Z", C["tee-shade"]),
         path("M104 197 C108 207 132 207 136 197", stroke=C["tee-shade"], stroke_width=4, stroke_linecap="round"),
     ])
@@ -87,14 +91,18 @@ def open_hand(x, y):
     )
 
 
+SHOULDER_RIGHT = (160, 214)  # pivot for the raised arm: inside the sleeve, at the joint
+
+
 def arm_wave_right(cls="arm"):
-    """Raised right arm with its sleeve; animate with the 'wave' preset around 170px 210px."""
-    sleeve = path("M150 198 C168 198 184 204 192 216 L176 236 C168 228 160 222 150 220 Z", C["tee"])
-    cuff = _cuff([[(192, 216), (196, 219), (180, 239), (176, 236)],
-                  [(196, 219), (200, 222), (184, 242), (180, 239)],
-                  [(200, 222), (204, 225), (188, 245), (184, 242)]])
+    """Raised right arm WITH its sleeve, as one piece, so the sleeve moves with the arm.
+    Use with torso(right_sleeve=False). Rotate around SHOULDER_RIGHT."""
+    sleeve = path("M140 200 C160 196 180 204 190 218 L174 238 C164 228 152 224 140 226 Z", C["tee"])
+    cuff = _cuff([[(190, 218), (194, 221), (178, 241), (174, 238)],
+                  [(194, 221), (198, 224), (182, 244), (178, 241)],
+                  [(198, 224), (202, 227), (186, 247), (182, 244)]])
     return group(
-        path("M178 216 C190 200 196 180 198 158", stroke=C["skin"], stroke_width=16, stroke_linecap="round"),
+        path("M180 226 C190 204 196 182 198 158", stroke=C["skin"], stroke_width=16, stroke_linecap="round"),
         open_hand(186, 156), sleeve, cuff, class_=cls)
 
 

@@ -4,9 +4,10 @@ Dibujos SVG de Tuti. **No se editan a mano**: los genera [`tools/illustrations/`
 
 | Archivo | Dónde se usa |
 | --- | --- |
-| `guide/guia-saludo.svg` | Bienvenida. La guía saluda y parpadea. |
+| `guide/guia-saludo.svg` | Bienvenida. La guía aparece y saluda dos veces. |
 | `guide/guia-paquete.svg` | Pago recibido / pedido listo. La guía sostiene un paquete. |
 | `pago-protegido.svg` | Cómo funciona Pago protegido. El candado se cierra y aparece el escudo. |
 | `pago-con-qr.svg` | Pagar con QR. |
 | `busqueda-vacia.svg` | Búsqueda sin resultados. |
 | `logo/llama.svg` | Logo Tuti. |
+| `patterns/fondo-escalonado.svg` | Fondo de página (se repite como mosaico). |
