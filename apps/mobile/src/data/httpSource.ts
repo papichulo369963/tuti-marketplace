@@ -61,6 +61,22 @@ export function httpSource(base: string): DataSource {
     imageUrl(path) {
       return `${base}${path}`;
     },
+    async search(query) {
+      const params = new URLSearchParams({ q: query.q, sort: query.sort });
+      if (query.category) params.set("category", query.category);
+      const res = await getJson<{ products: Product[] }>(base, `/api/products?${params.toString()}`);
+      return res.products;
+    },
+    async saved() {
+      const res = await getJson<{ products: Product[] }>(base, "/api/products/saved/list");
+      return res.products;
+    },
+    async toggleSave(productId) {
+      const res = await getJson<{ saved: boolean }>(base, `/api/products/${encodeURIComponent(productId)}/toggle-save`, {
+        method: "POST",
+      });
+      return res.saved;
+    },
     async myHandle() {
       const res = await getJson<{ user: { handle: string } }>(base, "/api/auth/me");
       return res.user.handle;

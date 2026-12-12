@@ -1,5 +1,6 @@
-// Header for inner screens: tricolor stripe, back button and a title.
+// Header for inner screens: tricolor stripe, back button, a title and an optional action on the right.
 import { router } from "expo-router";
+import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useI18n } from "../i18n/LanguageProvider";
@@ -9,7 +10,7 @@ import { Icon } from "./Icon";
 import { TricolorStripe } from "./TricolorStripe";
 import { Txt } from "./Txt";
 
-export function ScreenHeader({ title, onBack }: { title: string; onBack?: () => void }) {
+export function ScreenHeader({ title, onBack, right }: { title: string; onBack?: () => void; right?: ReactNode }) {
   const { t } = useI18n();
   const wide = useWide();
   const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace("/")));
@@ -21,6 +22,7 @@ export function ScreenHeader({ title, onBack }: { title: string; onBack?: () => 
           <Icon name="back" color={color["on-surface-variant"]} />
         </Pressable>
         <Txt variant="title-lg" numberOfLines={1} style={styles.title}>{title}</Txt>
+        {right}
       </View>
     </SafeAreaView>
   );

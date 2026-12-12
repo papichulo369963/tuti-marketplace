@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 const VERSION = "0.51.0";
 const NAMES = [
-  "add_circle", "arrow_back", "chat_bubble", "check", "chevron_left", "chevron_right", "close",
+  "account_balance_wallet", "add_a_photo", "add_circle", "arrow_back", "bookmark", "chat_bubble", "check", "chevron_left", "chevron_right", "close",
   "error", "favorite", "gavel", "home", "inventory_2", "location_on", "notifications", "payments",
   "person", "photo_camera", "qr_code_2", "receipt_long", "schedule", "search", "settings", "share",
   "star", "storefront", "style", "tune", "verified_user",

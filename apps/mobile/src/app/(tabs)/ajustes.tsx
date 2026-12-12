@@ -34,6 +34,16 @@ export default function SettingsScreen() {
           <Button label={t("settings.signIn")} onPress={() => router.push("/ingresar")} />
         )}
 
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => router.push("/guardados")}
+          style={[styles.card, styles.row, styles.linkRow]}
+        >
+          <Icon name="bookmark" color={color.primary} />
+          <Txt variant="body-lg" style={styles.flex}>{t("settings.saved")}</Txt>
+          <Icon name="chevron_right" color={color["on-surface-variant"]} />
+        </Pressable>
+
         <Txt variant="title-md" style={styles.section}>{t("settings.language")}</Txt>
         <View style={styles.card}>
           {LANGUAGES.map((lang, i) => (
@@ -62,6 +72,8 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+  linkRow: { marginTop: space.md, gap: space.sm },
+  flex: { flex: 1 },
   safe: { flex: 1, backgroundColor: color["background-aguayo"] },
   content: { padding: space["page-margin"], gap: space.sm },
   section: { marginTop: space.lg },

@@ -1,9 +1,10 @@
 // Product page (Stitch screen 03.1): photos, price, seller, delivery and details.
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import { BottomBar } from "../../components/BottomBar";
 import { Button } from "../../components/Button";
-import { ActivityIndicator, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Card } from "../../components/Card";
 import { ErrorState } from "../../components/ErrorState";
 import { Icon } from "../../components/Icon";
@@ -29,7 +30,7 @@ export default function ProductScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader title={product?.title ?? t("common.loading")} />
+      <ScreenHeader title={product?.title ?? t("common.loading")} right={product ? <SaveButton productId={product.id} /> : null} />
       {detail.loading && <ActivityIndicator style={styles.loading} color={color.primary} />}
       {detail.error && <ErrorState error={detail.error} onRetry={detail.reload} />}
       {product && wide && <WideProduct product={product} />}
@@ -192,6 +193,34 @@ function DefectsCard({ product }: { product: Product }) {
   );
 }
 
+// The heart: keeps the product in Guardados.
+function SaveButton({ productId }: { productId: string }) {
+  const { t } = useI18n();
+  const saved = useLoad(() => api.saved(), []);
+  const [mine, setMine] = useState<boolean | null>(null);
+  const isSaved = mine ?? !!saved.data?.some((p) => p.id === productId);
+  const toggle = async () => {
+    setMine(!isSaved);
+    try {
+      setMine(await api.toggleSave(productId));
+    } catch {
+      setMine(isSaved);
+    }
+  };
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={isSaved ? t("product.unsave") : t("product.save")}
+      accessibilityState={{ selected: isSaved }}
+      onPress={toggle}
+      hitSlop={8}
+      style={styles.save}
+    >
+      <Icon name="bookmark" filled={isSaved} color={isSaved ? color.primary : color["on-surface-variant"]} />
+    </Pressable>
+  );
+}
+
 function BuyBar({ product }: { product: Product }) {
   return (
     <BottomBar>
@@ -236,6 +265,7 @@ function BuyRow({ product }: { product: Product }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color["background-aguayo"] },
+  save: { padding: 4 },
   loading: { marginTop: space.section },
   scroll: { paddingBottom: space.section },
   body: { padding: space["page-margin"], gap: space.md, width: "100%", maxWidth: 560, alignSelf: "center" },

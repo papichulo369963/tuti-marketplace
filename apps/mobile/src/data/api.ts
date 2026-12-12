@@ -3,6 +3,7 @@
 import { httpSource } from "./httpSource";
 import { previewSource } from "./preview/previewSource";
 import type { ListingDraft } from "../sell/listing";
+import type { SearchQuery } from "./search";
 import type { DeliveryType, Order, Product, ProductDetail } from "./types";
 
 export type DataSource = {
@@ -14,6 +15,11 @@ export type DataSource = {
   verifyCode(phone: string, code: string): Promise<void>;
   discover(category: string | null): Promise<Product[]>;
   product(id: string): Promise<ProductDetail>;
+  // Catalog: text search, category and order (sold items never show).
+  search(query: SearchQuery): Promise<Product[]>;
+  // Saved products (the heart on a product).
+  saved(): Promise<Product[]>;
+  toggleSave(productId: string): Promise<boolean>;
   imageUrl(path: string): string | number;
   // Handle of the account using the app (to tell your own listings apart).
   myHandle(): Promise<string>;

@@ -3,6 +3,7 @@
 export const es = {
   "tab.discover": "Descubrir",
   "tab.orders": "Pedidos",
+  "tab.catalog": "Catálogo",
   "tab.sell": "Vender",
   "tab.settings": "Ajustes",
 
@@ -30,6 +31,11 @@ export const es = {
   "product.buy": "Comprar",
   "product.unavailable": "Este producto ya no está disponible",
   "product.yours": "Es tu anuncio: así lo ven los compradores.",
+  "product.save": "Guardar",
+  "product.unsave": "Quitar de guardados",
+  "saved.title": "Guardados",
+  "saved.empty": "Todavía no guardaste productos. Toca el corazón en un producto para verlo aquí.",
+  "settings.saved": "Guardados",
 
   "checkout.title": "Entrega y resumen",
   "checkout.howDelivery": "¿Cómo recibes el producto?",
@@ -141,6 +147,14 @@ export const es = {
   "publish.problem.defect": "Si no es nuevo, cuenta al menos un defecto o desgaste.",
   "publish.problem.description": "La descripción debe tener al menos 10 letras.",
   "publish.problem.contact": "Por seguridad, no escribas teléfonos, enlaces ni correos. Todo se habla dentro de Tuti.",
+  "catalog.title": "Catálogo",
+  "catalog.search": "Buscar en Santa Cruz hasta {max}...",
+  "catalog.scope": "Santa Cruz de la Sierra · Hasta {max}",
+  "catalog.all": "Todas",
+  "catalog.categories": "Categoría",
+  "catalog.count": "{count} productos",
+  "catalog.countOne": "{count} producto",
+  "catalog.empty": "No encontramos productos. Prueba con otras palabras o categorías.",
 
   "orders.title": "Mis pedidos",
   "orders.empty": "Todavía no compraste nada.",

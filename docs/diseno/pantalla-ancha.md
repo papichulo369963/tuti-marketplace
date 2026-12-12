@@ -22,6 +22,8 @@ Desde **900 px** de ancho. Por debajo de eso se usa el diseño de celular, con l
 | Catálogo | Cuadrícula de **4 columnas** con las categorías al lado. |
 | Producto | **Dos columnas.** Las fotos van a la izquierda (7 de 12 partes). A la derecha (5 de 12 partes), fija al bajar, va la información, el precio, el recuadro de Pago protegido y el botón de comprar. |
 | Pedidos | Lista centrada de **768 px** como máximo. |
+| Vender | Igual que Pedidos: columna centrada de **768 px**. |
+| Formularios y detalle (Publicar, Comprar, Confirmar, Venta, Pedido) | Columna centrada de **560 px**. La barra de abajo con el botón principal (`components/BottomBar.tsx`) ocupa todo el ancho, pero su contenido queda dentro de esa misma columna de 560 px (`COLUMN_MAX`). |
 | Panel del equipo | El mismo encabezado. Una lista de reclamos a la izquierda y el detalle del reclamo a la derecha. |
 
 Los dibujos (`<Art />`), los botones, los íconos y los textos son los mismos que en el celular. Solo cambia la distribución.

@@ -6,6 +6,7 @@ import type { DataSource } from "../api";
 import type { Product, Seller } from "../types";
 import { calculateOrderAmounts } from "../../money/amounts";
 import { needsDefect, parsePrice } from "../../sell/listing";
+import { searchProducts } from "../search";
 import { previewImages } from "./images";
 import { ME, checkDeliveryCode, confirmOrder, createOrder, getOrder, listOrders, listSales, payOrder } from "./previewOrders";
 
@@ -17,6 +18,7 @@ const FEED_ORDER = ["P1", "P7", "P9", "P12", "P6", "P8", "P10", "P11", "P14", "P
 
 const products = seed.products as unknown as SeedProduct[];
 const users = seed.users as unknown as SeedUser[];
+const savedIds: string[] = [...seed.saved_product_ids];
 
 function sellerOf(p: SeedProduct): Seller {
   const u = users.find((x) => x.handle === p.seller_handle);
@@ -76,6 +78,18 @@ export const previewSource: DataSource = {
   },
   imageUrl(path) {
     return previewImages[path] ?? path;
+  },
+  async search(query) {
+    return searchProducts(products, query).map(enrich);
+  },
+  async saved() {
+    return savedIds.map((id) => products.find((p) => p.id === id)).filter((p): p is SeedProduct => !!p).map(enrich);
+  },
+  async toggleSave(productId) {
+    const at = savedIds.indexOf(productId);
+    if (at >= 0) savedIds.splice(at, 1);
+    else savedIds.push(productId);
+    return at < 0;
   },
   async myHandle() {
     return ME;

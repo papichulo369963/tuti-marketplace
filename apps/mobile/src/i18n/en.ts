@@ -4,6 +4,7 @@ import type { MessageKey } from "./es";
 export const en: Record<MessageKey, string> = {
   "tab.discover": "Discover",
   "tab.orders": "Orders",
+  "tab.catalog": "Catalog",
   "tab.sell": "Sell",
   "tab.settings": "Settings",
 
@@ -31,6 +32,11 @@ export const en: Record<MessageKey, string> = {
   "product.buy": "Buy",
   "product.unavailable": "This product is no longer available",
   "product.yours": "This is your listing: this is how buyers see it.",
+  "product.save": "Save",
+  "product.unsave": "Remove from saved",
+  "saved.title": "Saved",
+  "saved.empty": "You have not saved products yet. Tap the heart on a product to see it here.",
+  "settings.saved": "Saved",
 
   "checkout.title": "Delivery and summary",
   "checkout.howDelivery": "How do you get the product?",
@@ -142,6 +148,14 @@ export const en: Record<MessageKey, string> = {
   "publish.problem.defect": "If it is not new, describe at least one defect or wear.",
   "publish.problem.description": "The description must be at least 10 characters.",
   "publish.problem.contact": "For safety, do not write phone numbers, links or emails. Everything is talked about inside Tuti.",
+  "catalog.title": "Catalog",
+  "catalog.search": "Search in Santa Cruz up to {max}...",
+  "catalog.scope": "Santa Cruz de la Sierra · Up to {max}",
+  "catalog.all": "All",
+  "catalog.categories": "Category",
+  "catalog.count": "{count} products",
+  "catalog.countOne": "{count} product",
+  "catalog.empty": "No products found. Try other words or categories.",
 
   "orders.title": "My orders",
   "orders.empty": "You haven't bought anything yet.",
