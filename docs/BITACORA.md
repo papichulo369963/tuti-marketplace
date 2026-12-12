@@ -5,6 +5,7 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
 | 2026-12-12 | Claude (para Julio Cesar) | Limpieza del repo público: README más claro, se quita `AI_USAGE_LOG.md`, teléfonos y correo de prueba cambiados por datos claramente ficticios, `.gitignore` ampliado | [PR #42](https://github.com/papichulo369963/tuti-marketplace/pull/42) |
+| 2026-12-12 | Claude (para Julio Cesar) | Animaciones rápidas y con golpe (una vez, máx. 700 ms), brazo y manga de la guía se mueven juntos, fondo escalonado andino, lista de revisión de animaciones y revisión cuadro por cuadro | [PR #40](https://github.com/papichulo369963/tuti-marketplace/pull/40) |
 | 2026-12-12 | Claude (para Julio Cesar) | Lista de puntos pendientes de revisión detallada (`docs/producto/revision-pendiente.md`) | [PR #3](https://github.com/papichulo369963/tuti-marketplace/pull/3) |
 | 2026-12-12 | Claude (para Julio Cesar) | Guía de diseño (`docs/diseno/`), valores compartidos (`packages/ui/tokens.json`) y generador de ilustraciones SVG en Python (`tools/illustrations/`) con 6 primeras ilustraciones | [PR #2](https://github.com/papichulo369963/tuti-marketplace/pull/2) |
 | 2026-12-12 | Claude (para Julio Cesar) | Base del repo: estructura de carpetas, READMEs, reglas para Claude, bitácora, plantillas de tareas y PR, revisiones automáticas; el servidor pasa a `services/api/` | [PR #1](https://github.com/papichulo369963/tuti-marketplace/pull/1) |
