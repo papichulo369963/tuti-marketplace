@@ -1,31 +1,75 @@
-# Tuti — Tu tiendita de confianza
+<div align="center">
 
-App de compra y venta para Bolivia, con **Pago protegido**: el comprador paga con QR, el dinero queda retenido hasta que confirma que recibió lo que compró, y recién entonces se le paga al vendedor. Si hay un problema, cualquiera de los dos puede presentar un reclamo y el equipo de Tuti decide.
+<img src="packages/ui/illustrations/logo/llama.svg" alt="Tuti" width="120">
 
-- **Catálogo**: lista de productos con búsqueda y filtros.
+# Tuti
+
+**Tu tiendita de confianza.** Compra y venta entre personas en Bolivia, con el dinero protegido hasta que el producto llega.
+
+[Tablero de tareas](docs/tablero.md) · [Bitácora](docs/BITACORA.md) · [Diseño](docs/diseno/) · [Decisiones](docs/decisiones/) · [Cómo trabajamos](docs/como-trabajamos.md)
+
+</div>
+
+## Por qué Tuti
+
+Comprar a un desconocido en Bolivia hoy es un acto de fe: o pagas antes y esperas que el vendedor cumpla, o el vendedor entrega y espera que le pagues. Tuti se pone en medio. El comprador paga con QR, Tuti guarda el dinero, y el vendedor cobra cuando el comprador confirma que recibió lo que compró. Si algo sale mal, cualquiera de los dos presenta un reclamo y el equipo de Tuti decide.
+
+Para el usuario es así de simple: paga en bolivianos, recibe el producto, el vendedor cobra en bolivianos.
+
+## Cómo funciona el Pago protegido
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="packages/ui/illustrations/pago-con-qr.svg" width="140" alt=""><br><b>1. Pagas con QR</b><br>Escaneas el QR desde la app de tu banco.</td>
+<td align="center" width="33%"><img src="packages/ui/illustrations/pago-protegido.svg" width="140" alt=""><br><b>2. Tuti guarda el dinero</b><br>El dinero queda retenido; el vendedor todavía no cobra.</td>
+<td align="center" width="33%"><b>3. Confirmas y el vendedor cobra</b><br>Cuando tienes el producto y es como se describió, liberas el pago. Si no, abres un reclamo.</td>
+</tr>
+</table>
+
+## Funciones
+
+**Para comprar**
 - **Descubrir**: desliza hacia arriba para ver el siguiente producto, uno por pantalla.
-- **Plataformas**: Android y navegador.
+- **Catálogo**: busca y filtra por categoría, precio y zona.
+- **Guardados** y alertas de precio.
+- **Chat con el vendedor**, con ofertas y contraofertas. Antes de pagar, el chat bloquea teléfonos, enlaces y correos para que la compra quede protegida.
+- **Pedidos**: el estado de cada compra, paso a paso.
+- **Reclamos**: si el producto no llega o no es como se describió.
 
-## Carpetas
+**Para vender**
+- **Publicar** un producto con fotos y precio.
+- **Billetera**: lo retenido, lo que está en reclamo y lo transferido a tu banco, en bolivianos.
+- **Perfil de confianza**: verificación de identidad y reputación.
 
-| Carpeta | Qué es |
-| --- | --- |
-| [`apps/mobile/`](apps/mobile/) | La app (Android y navegador) |
-| [`services/api/`](services/api/) | El servidor: pedidos, pagos, reclamos, chat |
-| [`chain/escrow/`](chain/escrow/) | La retención del dinero del Pago protegido |
-| [`packages/ui/`](packages/ui/) | Colores, botones e ilustraciones compartidas |
-| [`tools/`](tools/) | Herramientas del equipo, como el generador de ilustraciones |
-| [`data/seed/`](data/seed/) | Datos ficticios para probar |
-| [`frontend/`](frontend/) | Primera versión web de las pantallas, como referencia |
-| [`docs/`](docs/) | Producto, diseño, decisiones y la [bitácora](docs/BITACORA.md) |
+**Para el equipo**
+- **Panel de reclamos**: el equipo revisa cada caso y decide liberar el pago, devolverlo o hacer un reembolso parcial.
 
-Cada carpeta tiene un README que explica qué hace.
+Idiomas: español (por defecto) e inglés. Plataformas: Android y navegador.
 
-## Probarlo en tu computadora
+## Estado actual
 
-Guarda el código fuera de Google Drive, por ejemplo en `C:\dev\tuti`.
+Tuti se construye por etapas: **primero funciona con datos de prueba, después con datos reales.**
 
-**Servidor** (Python 3.12):
+| Pieza | Hoy | Después |
+| --- | --- | --- |
+| Pantallas | Las 23 pantallas existen como versión web en [`frontend/`](frontend/) | App instalable para Android y navegador en [`apps/mobile/`](apps/mobile/) |
+| Datos | Usuarios y productos ficticios en [`data/seed/`](data/seed/) | Base de datos real |
+| Ingreso | Simulado | Código por SMS al teléfono |
+| Pago protegido | Simulado en el servidor | Retención real del dinero |
+| Publicación | Se prueba en la computadora | Google Play y un dominio web |
+
+El avance de cada etapa está en el [tablero de tareas](docs/tablero.md).
+
+## Pruébalo en tu computadora
+
+Necesitas [Python 3.12](https://www.python.org/downloads/) y [Node.js LTS](https://nodejs.org/). Guarda el código fuera de Google Drive, por ejemplo en `C:\dev\tuti`.
+
+```powershell
+git clone https://github.com/papichulo369963/tuti-marketplace C:\dev\tuti
+cd C:\dev\tuti
+```
+
+**1. El servidor** (en una ventana de PowerShell):
 
 ```powershell
 cd services\api
@@ -34,7 +78,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-**Pantallas web** (Node.js LTS):
+**2. Las pantallas** (en otra ventana):
 
 ```powershell
 cd frontend
@@ -42,12 +86,54 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-Luego abre http://localhost:3000.
+Abre <http://localhost:3000>. El panel del equipo está en <http://localhost:3000/admin>.
 
-## Cómo colaborar
+<details>
+<summary><b>Correr las pruebas automáticas</b></summary>
 
-Mira el [tablero de tareas](docs/tablero.md) y lee [cómo trabajamos](docs/como-trabajamos.md): cada tarea es un Issue, cada cambio llega por un pull request y se anota en la bitácora.
+```powershell
+cd services\api
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+Las mismas pruebas, más el armado de las pantallas y un escaneo de secretos, corren solas en cada pull request.
+
+</details>
+
+## Cómo está organizado
+
+```mermaid
+flowchart LR
+    U[Usuario] --> A[App<br/>Android y navegador]
+    A --> S[Servidor<br/>pedidos, pagos, reclamos]
+    S --> D[(Datos)]
+    S --> C[Pago protegido<br/>retención del dinero]
+    E[Equipo de Tuti] --> S
+```
+
+La app solo muestra; el servidor decide todo lo que tiene que ver con dinero.
+
+| Carpeta | Qué es |
+| --- | --- |
+| [`apps/mobile/`](apps/mobile/) | La app (Android y navegador) |
+| [`frontend/`](frontend/) | Primera versión web de las pantallas, como referencia |
+| [`services/api/`](services/api/) | El servidor: comisiones, pedidos, reclamos, billetera, chat |
+| [`chain/escrow/`](chain/escrow/) | La retención del dinero del Pago protegido |
+| [`packages/ui/`](packages/ui/) | Colores, botones e ilustraciones compartidas |
+| [`tools/`](tools/) | Herramientas del equipo, como el generador de ilustraciones |
+| [`data/seed/`](data/seed/) | Datos ficticios para probar |
+| [`docs/`](docs/) | Producto, diseño, decisiones y bitácora |
+
+Cada carpeta tiene un README que explica qué hace.
+
+## Colaborar
+
+1. Elige o crea una tarea en el [tablero](docs/tablero.md).
+2. Trabaja en una rama propia y abre un pull request con la plantilla.
+3. Cuando las revisiones automáticas pasan, se fusiona y se anota en la [bitácora](docs/BITACORA.md).
+
+Detalles en [cómo trabajamos](docs/como-trabajamos.md).
 
 ## Seguridad
 
-Este repositorio es público. No subas contraseñas, llaves, archivos `.env` ni datos reales de personas. La configuración local va en `.env` (copia `.env.example`), que Git ignora. Cada pull request pasa por un escaneo automático de secretos.
+Este repositorio es público. No subas contraseñas, llaves, archivos `.env` ni datos reales de personas. La configuración local va en `.env` (copia `.env.example`), que Git ignora.
