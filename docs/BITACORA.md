@@ -4,6 +4,7 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
+| 2026-12-12 | Equipo | Vista previa: la app nueva abre en `/`, las pantallas web anteriores pasan a `/web`, `/app` redirige a `/` (`deploy/server.mjs`) | [PR #87](https://github.com/papichulo369963/tuti-marketplace/pull/87) |
 | 2026-12-12 | Equipo | Tuti en computadora: la página de producto en dos columnas, con el precio y el botón Comprar siempre a la vista | este cambio |
 | 2026-12-12 | Equipo | App: bienvenida con los dibujos de Stitch, entrar con celular (nombre y zona), "Tu cuenta" en Ajustes, no se puede comprar un producto vendido o reservado, el APK de main ya no se cancela antes de publicarse | [PR #62](https://github.com/papichulo369963/tuti-marketplace/pull/62) |
 | 2026-12-12 | Equipo | Pago protegido: el servidor puede usar el programa de Solana (`TUTI_SETTLEMENT=solana`), probado contra un nodo local en GitHub; prueba manual en devnet preparada | [PR #82](https://github.com/papichulo369963/tuti-marketplace/pull/82) |
