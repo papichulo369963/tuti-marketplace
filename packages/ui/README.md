@@ -7,6 +7,7 @@ Botones, tarjetas, íconos, ilustraciones y animaciones SVG que usa la app, para
 | Archivo | Qué es |
 | --- | --- |
 | `tokens.json` | Todos los colores, letras, tamaños, espacios, esquinas y tiempos de animación. Es la única fuente: si un valor cambia, cambia aquí. |
+| `logo/` | **El logo de Stitch** (cuadro rojo con escudo). Ver [logo/README.md](logo/README.md). |
 | `art/` | **Los dibujos de Julio (Stitch)**, compartidos por la web, la app y la página de presentación. Ver [art/README.md](art/README.md). |
 | `illustrations/` | Ilustraciones SVG generadas por [`tools/illustrations/`](../../tools/illustrations/README.md). No se editan a mano. |
 

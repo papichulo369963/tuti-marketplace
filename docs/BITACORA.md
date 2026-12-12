@@ -4,6 +4,8 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
+| 2026-12-12 | Equipo | Logo de Stitch (cuadro rojo con escudo) en la web, la app y el ícono de Android (`packages/ui/logo/`) | este cambio |
+| 2026-12-12 | Equipo | Los dibujos de Stitch de Julio en la web y la app, en una sola carpeta (`packages/ui/art/`) con la misma animación de entrada | [PR #64](https://github.com/papichulo369963/tuti-marketplace/pull/64) |
 | 2026-12-12 | Equipo | Pantallas web: las fuentes se cargan en el navegador, así el armado ya no falla si la descarga de fuentes falla | [PR #71](https://github.com/papichulo369963/tuti-marketplace/pull/71) |
 | 2026-12-12 | Equipo | README: enlaces para abrir Tuti, conocerla y descargarla en Android; estado actual con la app y la vista previa | [PR #67](https://github.com/papichulo369963/tuti-marketplace/pull/67) |
 | 2026-12-12 | Equipo | Plan, recorridos (comprar, vender, reclamo, panel del equipo, con diagramas) e investigación de pagos QR y ley, ahora en `docs/producto/`; lista de revisión agrupada por comprador, vendedor, equipo, aspecto y técnica | [PR #66](https://github.com/papichulo369963/tuti-marketplace/pull/66), [PR #73](https://github.com/papichulo369963/tuti-marketplace/pull/73) |

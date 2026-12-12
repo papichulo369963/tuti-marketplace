@@ -1,40 +1,28 @@
 import React from "react";
 
+// Julio's Tuti logo, exactly as in his Stitch screens (packages/ui/logo):
+// red rounded square with the white "verified_user" shield (Google Material Symbols,
+// Apache-2.0), then "TUTI", the slogan and a small Bolivian flag.
+const SHIELD = "m436-347 228-228-42-41-183 183-101-101-44 44 142 143Zm44 266q-140-35-230-162.5T160-523v-238l320-120 320 120v238q0 152-90 279.5T480-81Zm0-62q115-38 187.5-143.5T740-523v-196l-260-98-260 98v196q0 131 72.5 236.5T480-143Zm0-337Z";
+
 export function TutiLogo({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
-      {/* Llamita cuadradita con lentes (marca única TUTI) */}
-      <svg
-        viewBox="0 0 44 44"
-        className="w-9 h-9 shrink-0"
-        aria-label="Logo TUTI"
-      >
-        {/* Orejas largas de llama */}
-        <path d="M11 4 L16 14 L9 15 Z" fill="#FFF1EF" stroke="#B10806" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M33 4 L28 14 L35 15 Z" fill="#FFF1EF" stroke="#B10806" strokeWidth="2" strokeLinejoin="round" />
-        {/* Cara cuadradita */}
-        <rect x="8" y="11" width="28" height="25" rx="8" fill="#FFFFFF" stroke="#B10806" strokeWidth="2.2" />
-        {/* Copete de lana */}
-        <path d="M14 11 Q18 6 22 10 Q26 6 30 11" fill="#FECF2A" stroke="#B10806" strokeWidth="1.8" strokeLinecap="round" />
-        {/* Lentes */}
-        <rect x="11" y="18" width="9.5" height="7" rx="2.5" fill="#FFF8F6" stroke="#1F1A19" strokeWidth="2" />
-        <rect x="23.5" y="18" width="9.5" height="7" rx="2.5" fill="#FFF8F6" stroke="#1F1A19" strokeWidth="2" />
-        <line x1="20.5" y1="21" x2="23.5" y2="21" stroke="#1F1A19" strokeWidth="2" />
-        {/* Ojos dentro de los lentes */}
-        <circle cx="15.7" cy="21.5" r="1.4" fill="#1F1A19" />
-        <circle cx="28.3" cy="21.5" r="1.4" fill="#1F1A19" />
-        {/* Boquita */}
-        <path d="M19 29 Q22 31.5 25 29" fill="none" stroke="#B10806" strokeWidth="2" strokeLinecap="round" />
-        {/* Detalle tricolor sutil */}
-        <rect x="13" y="34" width="6" height="2.5" rx="1" fill="#D52B1E" />
-        <rect x="19" y="34" width="6" height="2.5" rx="1" fill="#FECF2A" />
-        <rect x="25" y="34" width="6" height="2.5" rx="1" fill="#007934" />
-      </svg>
-      <div className="leading-tight">
-        <span className="font-display text-lg font-bold tracking-tight text-primary block">TUTI</span>
+    <div className="inline-flex items-center gap-2 select-none" role="img" aria-label="Tuti">
+      <div className="w-9 h-9 rounded bg-primary flex items-center justify-center shrink-0">
+        <svg viewBox="0 -960 960 960" className="w-[18px] h-[18px]" aria-hidden="true">
+          <path d={SHIELD} fill="#FFFFFF" />
+        </svg>
+      </div>
+      <div className="flex flex-col">
+        <span className="font-display text-lg font-bold leading-none text-on-surface">TUTI</span>
         {!compact && (
-          <span className="text-[11px] font-medium text-on-surface-variant block -mt-0.5">
+          <span className="mt-0.5 inline-flex items-center gap-1.5 text-[12px] font-semibold text-on-surface-variant">
             Tu tiendita de confianza
+            <svg viewBox="0 0 18 12" className="w-3.5 h-2.5 rounded-sm shrink-0" aria-hidden="true">
+              <rect width="18" height="4" y="0" fill="#D52B1E" />
+              <rect width="18" height="4" y="4" fill="#F9E300" />
+              <rect width="18" height="4" y="8" fill="#007934" />
+            </svg>
           </span>
         )}
       </div>

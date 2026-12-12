@@ -2,7 +2,8 @@
 
 Los dibujos de Julio Cesar, sacados tal cual de su exportación de Stitch (decisión del 12-12-2026:
 "tu arte de Stitch, tal como está"). No se redibujan ni se editan: solo se convirtieron a WebP de
-640 px para que pesen poco (11 a 25 KB cada uno en lugar de unos 640 KB).
+640 px para que pesen poco (16 a 36 KB cada uno en lugar de unos 640 KB), con el fondo blanco
+vuelto transparente para que se vean bien sobre cualquier color.
 
 La web, la app del teléfono y la página de presentación usan **estos mismos archivos**:
 
