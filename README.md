@@ -11,6 +11,7 @@ App de compra y venta para Bolivia, con **Pago protegido**: el comprador paga co
 | Carpeta | Qué es |
 | --- | --- |
 | [`apps/mobile/`](apps/mobile/) | La app (Android y navegador) |
+| [`apps/landing/`](apps/landing/) | La página de presentación de Tuti |
 | [`services/api/`](services/api/) | El servidor: pedidos, pagos, reclamos, chat |
 | [`chain/escrow/`](chain/escrow/) | La retención del dinero del Pago protegido |
 | [`packages/ui/`](packages/ui/) | Colores, botones e ilustraciones compartidas |

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tuti · Tu tiendita de confianza</title>
+  <meta name="description" content="Compra y vende en Bolivia con Pago protegido: pagas con QR y el dinero le llega al vendedor cuando tienes el producto en la mano.">
+  <link rel="icon" href="assets/logo/llama.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="stripe" aria-hidden="true"></div>
+
+  <p class="notice" data-i18n="notice">Tuti está en construcción. Lo que ves aquí usa productos y personas de ejemplo.</p>
+
+  <header class="nav">
+    <a class="brand" href="#inicio">
+      <img src="assets/logo/llama.svg" alt="" width="36" height="36">
+      <span>Tuti</span>
+    </a>
+    <nav aria-label="Secciones">
+      <a href="#como-funciona" data-i18n="nav.how">Cómo funciona</a>
+      <a href="#pruebalo" data-i18n="nav.try">Pruébalo</a>
+      <a href="#descargar" data-i18n="nav.get">Descargar</a>
+    </nav>
+    <button class="lang" type="button" data-lang-toggle aria-label="Cambiar idioma">EN</button>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-text">
+        <p class="eyebrow" data-i18n="hero.eyebrow">Tu tiendita de confianza</p>
+        <h1 data-i18n="hero.title">Compra y vende en Bolivia, con Pago protegido.</h1>
+        <p class="lead" data-i18n="hero.lead">Pagas con QR desde tu banco. Tu dinero queda guardado hasta que tienes el producto en la mano. Recién ahí le llega al vendedor.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#pruebalo" data-i18n="hero.cta">Pruébalo en el navegador</a>
+          <a class="btn btn-outline" href="#como-funciona" data-i18n="hero.secondary">Cómo funciona</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <img src="assets/guide/guia-saludo.svg" alt="La guía de Tuti saluda con la mano." width="240" height="300">
+      </div>
+    </section>
+
+    <section class="section" id="como-funciona">
+      <p class="eyebrow" data-i18n="how.eyebrow">Pago protegido</p>
+      <h2 data-i18n="how.title">Tu dinero no se mueve hasta que tienes lo que compraste.</h2>
+      <ol class="steps">
+        <li class="step reveal">
+          <img data-src="assets/pago-con-qr.svg" alt="" width="240" height="200">
+          <span class="step-n">1</span>
+          <h3 data-i18n="how.s1.title">Paga con QR</h3>
+          <p data-i18n="how.s1.text">Escaneas el QR con la app de tu banco y pagas en bolivianos.</p>
+        </li>
+        <li class="step reveal">
+          <img data-src="assets/pago-protegido.svg" alt="" width="240" height="200">
+          <span class="step-n">2</span>
+          <h3 data-i18n="how.s2.title">Tu dinero queda retenido</h3>
+          <p data-i18n="how.s2.text">Tuti lo guarda. El vendedor sabe que pagaste, pero todavía no lo recibe.</p>
+        </li>
+        <li class="step reveal">
+          <img data-src="assets/guide/guia-paquete.svg" alt="" width="240" height="300">
+          <span class="step-n">3</span>
+          <h3 data-i18n="how.s3.title">Recibe tu producto</h3>
+          <p data-i18n="how.s3.text">Lo revisas en tus manos. Si algo no está bien, presentas un reclamo y el equipo de Tuti decide.</p>
+        </li>
+        <li class="step reveal">
+          <img data-src="assets/pago-liberado.svg" alt="" width="240" height="200">
+          <span class="step-n">4</span>
+          <h3 data-i18n="how.s4.title">El vendedor cobra</h3>
+          <p data-i18n="how.s4.text">Cuando confirmas que todo está bien, el pago se libera al vendedor.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" id="funciones">
+      <p class="eyebrow" data-i18n="features.eyebrow">Qué hay en Tuti</p>
+      <h2 data-i18n="features.title">Hecha para comprar y vender con confianza.</h2>
+      <div class="cards">
+        <article class="card reveal">
+          <h3 data-i18n="features.discover.title">Descubrir</h3>
+          <p data-i18n="features.discover.text">Desliza hacia arriba y mira el siguiente producto, uno por pantalla.</p>
+        </article>
+        <article class="card reveal">
+          <h3 data-i18n="features.catalog.title">Catálogo</h3>
+          <p data-i18n="features.catalog.text">Busca lo que necesitas y filtra la lista de productos.</p>
+        </article>
+        <article class="card reveal">
+          <h3 data-i18n="features.protected.title">Pago protegido</h3>
+          <p data-i18n="features.protected.text">En cada compra el dinero queda retenido hasta que confirmas que recibiste.</p>
+        </article>
+        <article class="card reveal">
+          <h3 data-i18n="features.claims.title">Reclamos</h3>
+          <p data-i18n="features.claims.text">Si hay un problema, comprador o vendedor presenta un reclamo y el equipo de Tuti decide.</p>
+        </article>
+        <article class="card reveal">
+          <h3 data-i18n="features.bs.title">Todo en bolivianos</h3>
+          <p data-i18n="features.bs.text">Los precios y pagos se ven siempre en Bs.</p>
+        </article>
+        <article class="card reveal">
+          <h3 data-i18n="features.lang.title">Español o inglés</h3>
+          <p data-i18n="features.lang.text">En español simple, con inglés como opción en Ajustes.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="pruebalo">
+      <p class="eyebrow" data-i18n="try.eyebrow">Pruébalo aquí</p>
+      <h2 data-i18n="try.title">La app de verdad, con datos de ejemplo.</h2>
+      <p class="lead" data-i18n="try.lead">Mira las pantallas aquí mismo. Nada de lo que hagas es una compra real.</p>
+      <div class="try">
+        <div class="chips" role="tablist" aria-label="Pantallas">
+          <button class="chip" type="button" role="tab" data-screen="descubrir" aria-selected="true" data-i18n="try.tab.discover">Descubrir</button>
+          <button class="chip" type="button" role="tab" data-screen="ajustes" aria-selected="false" data-i18n="try.tab.settings">Ajustes</button>
+        </div>
+        <div class="phone">
+          <iframe title="Tuti" data-preview hidden loading="lazy"></iframe>
+          <div class="phone-empty" data-preview-empty>
+            <img src="assets/logo/llama.svg" alt="" width="56" height="56">
+            <p data-i18n="try.soon">La vista en vivo llega pronto.</p>
+          </div>
+        </div>
+        <a class="open-full" data-preview-link hidden target="_blank" rel="noopener" data-i18n="try.full">Abrir en pantalla completa</a>
+      </div>
+    </section>
+
+    <section class="section" id="descargar">
+      <p class="eyebrow" data-i18n="get.eyebrow">Descargar</p>
+      <h2 data-i18n="get.title">Dónde usar Tuti.</h2>
+      <div class="cards">
+        <article class="card">
+          <h3 data-i18n="get.web.title">Navegador</h3>
+          <p data-i18n="get.web.text">Tuti también funciona en el navegador, sin instalar nada.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="get.android.title">Android</h3>
+          <p data-i18n="get.android.text">Pronto. Todavía no está en Google Play.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="get.iphone.title">iPhone</h3>
+          <p data-i18n="get.iphone.text">Más adelante.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>Tuti</strong> · <span data-i18n="footer.slogan">Tu tiendita de confianza</span></p>
+    <p data-i18n="footer.country">Solo para Bolivia.</p>
+    <p><a href="https://github.com/papichulo369963/tuti-marketplace" data-i18n="footer.code">El código está en GitHub</a></p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

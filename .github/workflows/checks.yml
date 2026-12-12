@@ -1,5 +1,5 @@
 # Revisiones automáticas en cada pull request y en main.
-# 1. Pruebas del servidor  2. Build web de referencia  3. App  4. Escaneo de secretos
+# 1. Pruebas del servidor  2. Build web de referencia  3. App  4. Ilustraciones y página de presentación  5. Escaneo de secretos
 name: checks
 
 on:
@@ -54,6 +54,17 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npx expo export --platform web
+
+  art-and-landing:
+    name: Ilustraciones y página de presentación
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - run: python -m pytest -v tools/illustrations/tests tools/landing/tests
 
   secret-scan:
     name: Escaneo de secretos

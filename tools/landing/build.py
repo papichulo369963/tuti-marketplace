@@ -1,0 +1,63 @@
+"""Builds the landing page into apps/landing/dist/.
+
+It copies the page files, the illustrations it uses, and writes tokens.css
+from packages/ui/tokens.json so the page never hard-codes a color or size.
+Usage: python tools/landing/build.py
+"""
+import json
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "apps" / "landing" / "src"
+DIST = ROOT / "apps" / "landing" / "dist"
+ILLUSTRATIONS = ROOT / "packages" / "ui" / "illustrations"
+TOKENS = ROOT / "packages" / "ui" / "tokens.json"
+
+# Illustrations the page shows, as paths inside packages/ui/illustrations/.
+USED = [
+    "logo/llama.svg",
+    "guide/guia-saludo.svg",
+    "guide/guia-paquete.svg",
+    "pago-con-qr.svg",
+    "pago-protegido.svg",
+    "pago-liberado.svg",
+    "patterns/fondo-escalonado.svg",
+]
+
+
+def tokens_css(tokens: dict) -> str:
+    """Turns tokens.json into CSS variables: --color-*, --space-*, --radius-*, --font-*, --snap."""
+    lines = [":root {"]
+    for name, value in tokens["color"].items():
+        if not name.startswith("$"):
+            lines.append(f"  --color-{name}: {value};")
+    for name, value in tokens["space"].items():
+        lines.append(f"  --space-{name}: {value}px;")
+    for name, value in tokens["radius"].items():
+        lines.append(f"  --radius-{name}: {value}px;")
+    for name, value in tokens["font"].items():
+        lines.append(f"  --font-{name}: \"{value}\", system-ui, sans-serif;")
+    motion = tokens["motion"]
+    lines.append(f"  --snap: {motion['snap']['easing']};")
+    lines.append(f"  --surface-enter: {motion['surface-enter']['durationMs']}ms;")
+    lines.append(f"  --state-change: {motion['state-change']['durationMs']}ms;")
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+def build() -> Path:
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    shutil.copytree(SRC, DIST)
+    for rel in USED:
+        target = DIST / "assets" / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ILLUSTRATIONS / rel, target)
+    tokens = json.loads(TOKENS.read_text(encoding="utf-8"))
+    (DIST / "tokens.css").write_text(tokens_css(tokens), encoding="utf-8")
+    return DIST
+
+
+if __name__ == "__main__":
+    print(f"built {build()}")
