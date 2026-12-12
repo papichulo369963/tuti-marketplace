@@ -1,24 +1,10 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Space_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-space-grotesk",
-});
-
-const instrumentSans = Instrument_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-instrument-sans",
-});
-
-const spaceMono = Space_Mono({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-space-mono",
-});
+// Fonts load in the browser from Google Fonts. Loading them at build time
+// (next/font/google) made the build fail whenever the font download hiccupped.
+const FONTS_URL =
+  "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap";
 
 export const metadata: Metadata = {
   title: "TUTI · Tu tiendita de confianza",
@@ -31,7 +17,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${spaceGrotesk.variable} ${instrumentSans.variable} ${spaceMono.variable}`}>
+    <html lang="es">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={FONTS_URL} />
+      </head>
       <body className="aguayo-bg min-h-screen text-on-surface antialiased">
         <div className="tricolor-stripe sticky top-0 z-50" aria-hidden="true" />
         {children}

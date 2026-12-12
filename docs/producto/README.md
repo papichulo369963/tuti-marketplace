@@ -14,10 +14,13 @@ Julio Cesar está diseñando el recorrido en Google Stitch. Cuando se exporten l
 Vienen de la primera versión del código.
 
 - Rango de precio por producto: Bs 20–500
-- Ventana de revisión del comprador después de la entrega: 48 h
+- Ventana de revisión del comprador después de la entrega: 48 h (provisional: en la entrega en mano el código ya libera el pago; ver revision-pendiente.md, C2)
 - El QR de pago vence a los 15 min
 - Ciudad de lanzamiento: Santa Cruz de la Sierra
 - En el chat se bloquean teléfonos, enlaces y correos antes del pago
+
+## Cómo lo hacen otros marketplaces
+Ver [investigacion-marketplaces.md](investigacion-marketplaces.md): entrega, envío, reclamos, apelaciones, panel de administración y primera pantalla, con fuentes.
 
 ## Pendiente de revisión
 Ver [revision-pendiente.md](revision-pendiente.md): puntos que Julio Cesar revisará en detalle cuando pueda verlos en el navegador.
