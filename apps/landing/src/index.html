@@ -15,142 +15,192 @@
 <body>
   <div class="stripe" aria-hidden="true"></div>
 
-  <p class="notice" data-i18n="notice">Tuti está en construcción. Lo que ves aquí usa productos y personas de ejemplo.</p>
-
   <header class="nav">
     <a class="brand" href="#inicio">
       <img src="assets/logo/llama.svg" alt="" width="36" height="36">
       <span>Tuti</span>
     </a>
     <nav aria-label="Secciones">
+      <a href="#para-ti" data-i18n="nav.you">Para ti</a>
       <a href="#como-funciona" data-i18n="nav.how">Cómo funciona</a>
-      <a href="#pruebalo" data-i18n="nav.try">Pruébalo</a>
+      <a href="#pantallas" data-i18n="nav.screens">Pantallas</a>
+      <a href="#preguntas" data-i18n="nav.faq">Preguntas</a>
       <a href="#descargar" data-i18n="nav.get">Descargar</a>
     </nav>
-    <button class="lang" type="button" data-lang-toggle aria-label="Cambiar idioma">EN</button>
+    <button class="lang" type="button" data-lang-toggle aria-label="Switch to English">EN</button>
+    <a class="btn btn-primary btn-sm" data-app-link href="/app/" data-i18n="nav.open">Abrir Tuti</a>
   </header>
 
   <main>
     <section class="hero" id="inicio">
       <div class="hero-text">
         <p class="eyebrow" data-i18n="hero.eyebrow">Tu tiendita de confianza</p>
-        <h1 data-i18n="hero.title">Compra y vende en Bolivia, con Pago protegido.</h1>
-        <p class="lead" data-i18n="hero.lead">Pagas con QR desde tu banco. Tu dinero queda guardado hasta que tienes el producto en la mano. Recién ahí le llega al vendedor.</p>
+        <h1><span data-i18n="hero.title1">Compra y vende en Bolivia.</span> <span class="accent" data-i18n="hero.title2">Tu dinero, protegido.</span></h1>
+        <p class="lead" data-i18n="hero.lead">Pagas con QR desde tu banco. Tu dinero queda guardado hasta que tienes el producto en la mano y es como se describe. Recién ahí le llega al vendedor.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#pruebalo" data-i18n="hero.cta">Pruébalo en el navegador</a>
+          <a class="btn btn-primary" data-app-link href="/app/" data-i18n="hero.cta">Abrir Tuti</a>
           <a class="btn btn-outline" href="#como-funciona" data-i18n="hero.secondary">Cómo funciona</a>
         </div>
+        <p class="hero-note" data-i18n="hero.note">Funciona en el navegador. La app para Android llega pronto.</p>
       </div>
-      <div class="hero-art">
-        <img src="assets/guide/guia-saludo.svg" alt="La guía de Tuti saluda con la mano." width="240" height="300">
+      <div class="hero-stage">
+        <div class="device">
+          <img src="assets/screens/descubrir.webp" width="585" height="1266" alt="Pantalla Descubrir de Tuti: un producto por pantalla, con su precio en bolivianos y la etiqueta Pago protegido.">
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="para-ti">
+      <div class="sec-head reveal">
+        <p class="eyebrow" data-i18n="you.eyebrow">Para ti</p>
+        <h2 data-i18n="you.title">Compres o vendas, tu plata está cuidada.</h2>
+      </div>
+      <div class="duo">
+        <article class="card reveal">
+          <h3 data-i18n="you.buyer.title">Si compras</h3>
+          <ul class="checks">
+            <li data-i18n="you.buyer.1">Pagas con el QR de tu banco, sin efectivo.</li>
+            <li data-i18n="you.buyer.2">El vendedor no recibe tu dinero hasta que confirmas que tienes el producto.</li>
+            <li data-i18n="you.buyer.3">Lo revisas en tus manos antes de confirmar.</li>
+            <li data-i18n="you.buyer.4">Si no es como se describe, presentas un reclamo y el equipo de Tuti decide.</li>
+          </ul>
+        </article>
+        <article class="card reveal">
+          <h3 data-i18n="you.seller.title">Si vendes</h3>
+          <ul class="checks">
+            <li data-i18n="you.seller.1">Ves que el comprador ya pagó antes de entregar.</li>
+            <li data-i18n="you.seller.2">Cuando el comprador confirma, el pago se libera para ti.</li>
+            <li data-i18n="you.seller.3">Ves cada pedido con su estado: Retenido, En reclamo o Transferido.</li>
+            <li data-i18n="you.seller.4">Si hay un problema, también puedes presentar un reclamo.</li>
+          </ul>
+        </article>
       </div>
     </section>
 
     <section class="section" id="como-funciona">
-      <p class="eyebrow" data-i18n="how.eyebrow">Pago protegido</p>
-      <h2 data-i18n="how.title">Tu dinero no se mueve hasta que tienes lo que compraste.</h2>
+      <div class="sec-head reveal">
+        <p class="eyebrow" data-i18n="how.eyebrow">Pago protegido</p>
+        <h2 data-i18n="how.title">Cuatro pasos. Tu dinero siempre tiene dueño.</h2>
+      </div>
       <ol class="steps">
         <li class="step reveal">
-          <img data-src="assets/pago-con-qr.svg" alt="" width="240" height="200">
           <span class="step-n">1</span>
-          <h3 data-i18n="how.s1.title">Paga con QR</h3>
+          <h3 data-i18n="how.s1.title">Pagas con QR</h3>
           <p data-i18n="how.s1.text">Escaneas el QR con la app de tu banco y pagas en bolivianos.</p>
         </li>
         <li class="step reveal">
-          <img data-src="assets/pago-protegido.svg" alt="" width="240" height="200">
           <span class="step-n">2</span>
           <h3 data-i18n="how.s2.title">Tu dinero queda retenido</h3>
           <p data-i18n="how.s2.text">Tuti lo guarda. El vendedor sabe que pagaste, pero todavía no lo recibe.</p>
+          <span class="pill pill-held" data-i18n="state.held">Retenido</span>
         </li>
         <li class="step reveal">
-          <img data-src="assets/guide/guia-paquete.svg" alt="" width="240" height="300">
           <span class="step-n">3</span>
-          <h3 data-i18n="how.s3.title">Recibe tu producto</h3>
-          <p data-i18n="how.s3.text">Lo revisas en tus manos. Si algo no está bien, presentas un reclamo y el equipo de Tuti decide.</p>
+          <h3 data-i18n="how.s3.title">Recibes y revisas</h3>
+          <p data-i18n="how.s3.text">Tienes el producto en la mano. Si algo no está bien, presentas un reclamo.</p>
         </li>
         <li class="step reveal">
-          <img data-src="assets/pago-liberado.svg" alt="" width="240" height="200">
           <span class="step-n">4</span>
           <h3 data-i18n="how.s4.title">El vendedor cobra</h3>
-          <p data-i18n="how.s4.text">Cuando confirmas que todo está bien, el pago se libera al vendedor.</p>
+          <p data-i18n="how.s4.text">Confirmas que todo está bien y el pago se libera al vendedor.</p>
+          <span class="pill pill-done" data-i18n="state.done">Transferido</span>
         </li>
       </ol>
     </section>
 
-    <section class="section" id="funciones">
-      <p class="eyebrow" data-i18n="features.eyebrow">Qué hay en Tuti</p>
-      <h2 data-i18n="features.title">Hecha para comprar y vender con confianza.</h2>
-      <div class="cards">
-        <article class="card reveal">
-          <h3 data-i18n="features.discover.title">Descubrir</h3>
-          <p data-i18n="features.discover.text">Desliza hacia arriba y mira el siguiente producto, uno por pantalla.</p>
-        </article>
-        <article class="card reveal">
-          <h3 data-i18n="features.catalog.title">Catálogo</h3>
-          <p data-i18n="features.catalog.text">Busca lo que necesitas y filtra la lista de productos.</p>
-        </article>
-        <article class="card reveal">
-          <h3 data-i18n="features.protected.title">Pago protegido</h3>
-          <p data-i18n="features.protected.text">En cada compra el dinero queda retenido hasta que confirmas que recibiste.</p>
-        </article>
-        <article class="card reveal">
-          <h3 data-i18n="features.claims.title">Reclamos</h3>
-          <p data-i18n="features.claims.text">Si hay un problema, comprador o vendedor presenta un reclamo y el equipo de Tuti decide.</p>
-        </article>
-        <article class="card reveal">
-          <h3 data-i18n="features.bs.title">Todo en bolivianos</h3>
-          <p data-i18n="features.bs.text">Los precios y pagos se ven siempre en Bs.</p>
-        </article>
-        <article class="card reveal">
-          <h3 data-i18n="features.lang.title">Español o inglés</h3>
-          <p data-i18n="features.lang.text">En español simple, con inglés como opción en Ajustes.</p>
-        </article>
+    <section class="section" id="pantallas">
+      <div class="sec-head reveal">
+        <p class="eyebrow" data-i18n="screens.eyebrow">Pantallas</p>
+        <h2 data-i18n="screens.title">Así se ve Tuti.</h2>
       </div>
+      <div class="rail reveal">
+        <figure>
+          <div class="device"><img src="assets/screens/descubrir.webp" width="585" height="1266" loading="lazy" alt="Descubrir: desliza hacia arriba para ver el siguiente producto."></div>
+          <figcaption data-i18n="screens.discover">Descubrir: un producto por pantalla</figcaption>
+        </figure>
+        <figure>
+          <div class="device"><img src="assets/screens/producto.webp" width="585" height="1266" loading="lazy" alt="Producto: precio, estado, vendedor y lo que pagas con Pago protegido."></div>
+          <figcaption data-i18n="screens.product">Producto: sabes cuánto pagas</figcaption>
+        </figure>
+        <figure>
+          <div class="device"><img src="assets/screens/resumen.webp" width="585" height="1266" loading="lazy" alt="Entrega y resumen: eliges cómo recibes y ves el total antes de pagar con QR."></div>
+          <figcaption data-i18n="screens.summary">Resumen: el total antes de pagar</figcaption>
+        </figure>
+        <figure>
+          <div class="device"><img src="assets/screens/pedidos.webp" width="585" height="1266" loading="lazy" alt="Mis pedidos: cada compra con su estado de Pago protegido."></div>
+          <figcaption data-i18n="screens.orders">Pedidos: dónde está tu dinero</figcaption>
+        </figure>
+      </div>
+      <p class="rail-hint" data-i18n="screens.hint">Las pantallas usan productos y personas de ejemplo.</p>
     </section>
 
-    <section class="section" id="pruebalo">
-      <p class="eyebrow" data-i18n="try.eyebrow">Pruébalo aquí</p>
-      <h2 data-i18n="try.title">La app de verdad, con datos de ejemplo.</h2>
-      <p class="lead" data-i18n="try.lead">Mira las pantallas aquí mismo. Nada de lo que hagas es una compra real.</p>
-      <div class="try">
-        <div class="chips" role="tablist" aria-label="Pantallas">
-          <button class="chip" type="button" role="tab" data-screen="descubrir" aria-selected="true" data-i18n="try.tab.discover">Descubrir</button>
-          <button class="chip" type="button" role="tab" data-screen="ajustes" aria-selected="false" data-i18n="try.tab.settings">Ajustes</button>
-        </div>
-        <div class="phone">
-          <iframe title="Tuti" data-preview hidden loading="lazy"></iframe>
-          <div class="phone-empty" data-preview-empty>
-            <img src="assets/logo/llama.svg" alt="" width="56" height="56">
-            <p data-i18n="try.soon">La vista en vivo llega pronto.</p>
-          </div>
-        </div>
-        <a class="open-full" data-preview-link hidden target="_blank" rel="noopener" data-i18n="try.full">Abrir en pantalla completa</a>
+    <section class="section" id="preguntas">
+      <div class="sec-head reveal">
+        <p class="eyebrow" data-i18n="faq.eyebrow">Preguntas</p>
+        <h2 data-i18n="faq.title">Lo que todos preguntan.</h2>
+      </div>
+      <div class="faq">
+        <details class="reveal">
+          <summary data-i18n="faq.q1">¿Cómo pago?</summary>
+          <p data-i18n="faq.a1">Con un QR desde la app de tu banco, en bolivianos.</p>
+        </details>
+        <details class="reveal">
+          <summary data-i18n="faq.q2">¿Cuándo recibe el dinero el vendedor?</summary>
+          <p data-i18n="faq.a2">Cuando confirmas que tienes el producto y es como se describe. Hasta entonces el dinero queda retenido.</p>
+        </details>
+        <details class="reveal">
+          <summary data-i18n="faq.q3">¿Y si el producto no es como se describe?</summary>
+          <p data-i18n="faq.a3">Presentas un reclamo. El equipo de Tuti revisa el caso y decide si libera el pago, lo devuelve o hace un reembolso parcial.</p>
+        </details>
+        <details class="reveal">
+          <summary data-i18n="faq.q4">¿Tengo que instalar algo?</summary>
+          <p data-i18n="faq.a4">No. Tuti funciona en el navegador de tu celular o computadora. La app para Android llega pronto.</p>
+        </details>
+        <details class="reveal">
+          <summary data-i18n="faq.q5">¿Dónde funciona?</summary>
+          <p data-i18n="faq.a5">Solo en Bolivia. Los precios y pagos están siempre en bolivianos.</p>
+        </details>
+        <details class="reveal">
+          <summary data-i18n="faq.q6">¿En qué idioma está?</summary>
+          <p data-i18n="faq.a6">En español simple. Puedes cambiarla a inglés en Ajustes.</p>
+        </details>
       </div>
     </section>
 
     <section class="section" id="descargar">
-      <p class="eyebrow" data-i18n="get.eyebrow">Descargar</p>
-      <h2 data-i18n="get.title">Dónde usar Tuti.</h2>
-      <div class="cards">
-        <article class="card">
-          <h3 data-i18n="get.web.title">Navegador</h3>
-          <p data-i18n="get.web.text">Tuti también funciona en el navegador, sin instalar nada.</p>
+      <div class="sec-head reveal">
+        <p class="eyebrow" data-i18n="get.eyebrow">Descargar</p>
+        <h2 data-i18n="get.title">Úsala donde quieras.</h2>
+      </div>
+      <div class="duo">
+        <article class="card card-main reveal">
+          <h3 data-i18n="get.web.title">En el navegador</h3>
+          <p class="for" data-i18n="get.web.for">Para todos, ya mismo.</p>
+          <ul class="checks">
+            <li data-i18n="get.web.1">Nada que instalar</li>
+            <li data-i18n="get.web.2">En tu celular o en tu computadora</li>
+            <li data-i18n="get.web.3">La misma Tuti que la app</li>
+          </ul>
+          <a class="btn btn-primary" data-app-link href="/app/" data-i18n="get.web.cta">Abrir Tuti</a>
         </article>
-        <article class="card">
-          <h3 data-i18n="get.android.title">Android</h3>
-          <p data-i18n="get.android.text">Pronto. Todavía no está en Google Play.</p>
-        </article>
-        <article class="card">
-          <h3 data-i18n="get.iphone.title">iPhone</h3>
-          <p data-i18n="get.iphone.text">Más adelante.</p>
+        <article class="card reveal">
+          <h3 data-i18n="get.android.title">App para Android</h3>
+          <p class="for" data-i18n="get.android.for">Pronto.</p>
+          <ul class="checks">
+            <li data-i18n="get.android.1">Tuti en tu pantalla de inicio</li>
+            <li data-i18n="get.android.2">Se descarga como archivo desde esta página</li>
+            <li class="no" data-i18n="get.android.3">Todavía no está en Google Play</li>
+          </ul>
+          <p class="meta" data-i18n="get.iphone">¿Tienes iPhone? La app llega más adelante. Mientras tanto, usa Tuti en el navegador.</p>
         </article>
       </div>
     </section>
   </main>
 
   <footer class="footer">
+    <img src="assets/logo/llama.svg" alt="" width="40" height="40">
     <p><strong>Tuti</strong> · <span data-i18n="footer.slogan">Tu tiendita de confianza</span></p>
-    <p data-i18n="footer.country">Solo para Bolivia.</p>
+    <p data-i18n="footer.country">Hecha para Bolivia.</p>
     <p><a href="https://github.com/papichulo369963/tuti-marketplace" data-i18n="footer.code">El código está en GitHub</a></p>
   </footer>
 
