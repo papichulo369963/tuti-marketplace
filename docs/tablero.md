@@ -22,7 +22,7 @@ Las columnas se leen con etiquetas:
 Además: `bloqueado` (no puede avanzar) y `necesita a Julio` (espera una respuesta o revisión de Julio Cesar).
 
 ## Hitos (las etapas, en orden)
-Cada hito es un tramo del recorrido del usuario ([pizarra del recorrido](https://claude.ai/artifact/DYpf2MQcbvg9dAzNAwTTU4)).
+Cada hito es un tramo del recorrido del usuario.
 
 | Hito | Qué cubre |
 | --- | --- |
@@ -46,7 +46,7 @@ Orden decidido por Julio Cesar (12 dic): primero Tuti estático, para verlo y re
 3. Al fusionar: el issue se cierra solo (Hecho) y se agrega una línea en [`BITACORA.md`](BITACORA.md).
 
 ## Revisión diaria
-Claude arma la lista diaria con este tablero: lo cerrado ese día, lo que está `en revisión`, lo `bloqueado` y lo que `necesita a Julio`, más las siguientes tareas propuestas.
+La lista diaria sale de este tablero: lo cerrado ese día, lo que está `en revisión`, lo `bloqueado` y lo que `necesita a Julio`, más las siguientes tareas propuestas.
 
 ## ¿Y un tablero con columnas (GitHub Project)?
-Claude no puede crear un GitHub Project desde su acceso (GitHub no permite esa operación desde aquí). Cualquier persona del equipo puede crear uno en el navegador y agregar estos issues; las etiquetas y los hitos siguen sirviendo igual.
+Por ahora las columnas se leen con etiquetas. Cualquier persona del equipo puede crear un GitHub Project en el navegador y agregar estos issues; las etiquetas y los hitos siguen sirviendo igual.
