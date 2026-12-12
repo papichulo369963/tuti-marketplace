@@ -17,11 +17,6 @@ TOKENS = ROOT / "packages" / "ui" / "tokens.json"
 # Illustrations the page shows, as paths inside packages/ui/illustrations/.
 USED = [
     "logo/llama.svg",
-    "guide/guia-saludo.svg",
-    "guide/guia-paquete.svg",
-    "pago-con-qr.svg",
-    "pago-protegido.svg",
-    "pago-liberado.svg",
     "patterns/fondo-escalonado.svg",
 ]
 
