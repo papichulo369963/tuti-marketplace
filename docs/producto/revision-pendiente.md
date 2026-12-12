@@ -11,16 +11,19 @@ Qué significa "Quién":
 
 Las fuentes de las decisiones basadas en otros marketplaces están en [investigacion-marketplaces.md](investigacion-marketplaces.md).
 
+Los recorridos paso a paso (comprar, vender, reclamo y panel del equipo) están en [recorridos.md](recorridos.md). El plan general está en [plan.md](plan.md).
+
 ## Comprador
 
 | # | Qué se decidió | Por qué | Quién | Tu respuesta |
 | --- | --- | --- | --- | --- |
 | C1 | La app abre en **Descubrir** (el desliza-y-mira). Inicio queda como pestaña; en Ajustes se puede elegir "Iniciar en Inicio". | Facebook prueba abrir su app en video a pantalla completa, con opción de volver al feed ([fuente](investigacion-marketplaces.md#6-primera-pantalla-al-abrir-la-app)). | Provisional | |
 | C2 | **Código de entrega = confirmación.** El comprador revisa el producto, da el código y el pago se libera en ese momento, sin otras 48 h. La app pide revisar antes de mostrar el código. **4 dígitos**, bloqueo tras 3 intentos (el servidor usa 6: se cambia). | En la entrega en mano se paga después de revisar (Wallapop); Uber usa 4 dígitos; con Amazon, dar el código antes de revisar hizo perder paquetes ([fuentes](investigacion-marketplaces.md#1-cómo-se-confirma-la-entrega-código-o-botón-cuántos-dígitos)). | Provisional | |
-| C3 | **Solo entrega en mano en el lanzamiento.** "Envío del vendedor (Bs 15)" pasa a "Para más adelante". | Sin seguimiento del paquete no hay momento claro para liberar el pago; eBay solo protege envíos con seguimiento de empresas conectadas ([fuentes](investigacion-marketplaces.md#2-envío-del-vendedor-bs-15-sin-empresa-de-transporte-conectada)). | Provisional | |
+| C3 | **Solo entrega en mano en el lanzamiento.** "Envío del vendedor (Bs 15)" pasa a "Para más adelante". **Esto cambia lo que dijiste primero** ("al lanzar, se mantiene el envío del vendedor"); después dijiste que no estabas seguro. Confírmalo. | Sin seguimiento del paquete no hay momento claro para liberar el pago; eBay solo protege envíos con seguimiento de empresas conectadas ([fuentes](investigacion-marketplaces.md#2-envío-del-vendedor-bs-15-sin-empresa-de-transporte-conectada)). | Provisional | |
 | C4 | **Entrar con celular y código SMS** como única forma de entrar. Stitch también muestra correo, Google y Apple. | Menos pasos. En Stitch, el perfil pide correo y contraseña otra vez después del SMS. | Provisional | |
 | C5 | El **pago con QR** todavía no está conectado a un banco. La app tiene un botón "Simular pago del banco (solo pruebas)". | Primero todo funciona con datos de prueba (ver T2). | Tú | |
 | C6 | Si el vendedor **no entrega en 5 días** desde el pago, el comprador cancela y recibe todo su dinero, sin pasar por el equipo. | Vinted cancela y devuelve el dinero a los 5 días hábiles; Shopee devuelve solo ([fuentes](investigacion-marketplaces.md#3-qué-pasa-si-el-vendedor-no-aparece)). | Provisional | |
+| C7 | **Comprador y vendedor usan la misma cuenta**, con el mismo acceso. Para vender por primera vez solo se agrega la verificación (V1). El equipo tiene su panel aparte (E1). | Tu pedido del 12 de diciembre. | Tú | |
 
 ## Vendedor
 
@@ -49,6 +52,7 @@ Las fuentes de las decisiones basadas en otros marketplaces están en [investiga
 | A6 | Fondo **escalonado andino** y botones con **degradado muy suave**. | | Tú | |
 | A7 | Lo **consistente** va antes que lo pulido: mismos colores, textos, íconos y estilo en la app, el sitio y el panel. | Tu pedido. | Tú | |
 | A8 | El ícono de la app Android todavía es el de fábrica. | Falta el archivo del logo para el ícono. | Pendiente | |
+| A9 | Las pantallas web antiguas dicen **"Mi billetera"**. Al pasarlas a la app nueva se llamará **"Mi dinero"**. | "Billetera" puede hacer pensar en billeteras digitales; el usuario no debe sospechar cómo funciona por dentro. La app nueva ya revisa en sus pruebas que no aparezcan palabras como cripto, Solana o token. | Provisional | |
 
 ## Configuración técnica
 
