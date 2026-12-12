@@ -56,7 +56,7 @@ Tuti se construye por etapas: **primero funciona con datos de prueba, después c
 | Datos | Usuarios y productos ficticios en [`data/seed/`](data/seed/) | Base de datos real |
 | Ingreso | Simulado | Código por SMS al teléfono |
 | Pago protegido | Simulado en el servidor | Retención real del dinero |
-| Publicación | Se prueba en la computadora | Google Play y un dominio web |
+| Publicación | Enlace de vista previa del equipo en Render, gratis ([`deploy/`](deploy/)) | Google Play y un dominio web |
 
 El avance de cada etapa está en el [tablero de tareas](docs/tablero.md).
 
@@ -123,6 +123,7 @@ La app solo muestra; el servidor decide todo lo que tiene que ver con dinero.
 | [`packages/ui/`](packages/ui/) | Colores, botones e ilustraciones compartidas |
 | [`tools/`](tools/) | Herramientas del equipo, como el generador de ilustraciones |
 | [`data/seed/`](data/seed/) | Datos ficticios para probar |
+| [`deploy/`](deploy/) | Publica el enlace de vista previa en internet |
 | [`docs/`](docs/) | Producto, diseño, decisiones y bitácora |
 
 Cada carpeta tiene un README que explica qué hace.
