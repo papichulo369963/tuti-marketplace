@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { en } from "./en.ts";
 import { es } from "./es.ts";
 
-// Words users must never see (CLAUDE.md: no crypto words in any screen).
+// Words users must never see (docs/como-trabajamos.md: no crypto words in any screen).
 const FORBIDDEN = /cripto|crypto|blockchain|solana|billetera digital|wallet|token|usdc|\bgas\b|transacci[oó]n|transaction|escrow/i;
 
 test("Spanish and English have the same keys", () => {

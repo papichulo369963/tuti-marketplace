@@ -27,6 +27,5 @@ Thumbs.db
 coverage/
 .expo/
 dist/
-.claude/settings.local.json
 *.pem
 *.key
