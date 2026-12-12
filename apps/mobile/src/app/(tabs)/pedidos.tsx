@@ -13,6 +13,7 @@ import { orderStatus } from "../../data/orderStatus";
 import type { Order } from "../../data/types";
 import { useLoad } from "../../data/useLoad";
 import { useI18n } from "../../i18n/LanguageProvider";
+import { useWide } from "../../layout/useWide";
 import { formatBsExact } from "../../money/formatBs";
 import { Art } from "../../components/Art";
 import { color, radius, space } from "../../theme/tokens";
@@ -21,19 +22,20 @@ export default function OrdersScreen() {
   const { t } = useI18n();
   const orders = useLoad(() => api.myOrders(), []);
   const { reload } = orders;
+  const wide = useWide();
   useFocusEffect(useCallback(() => reload(), [reload]));
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
-      <TricolorStripe />
-      <Txt variant="headline-md" style={styles.title}>{t("orders.title")}</Txt>
+      {!wide && <TricolorStripe />}
+      <Txt variant="headline-md" style={[styles.title, wide && styles.column]}>{t("orders.title")}</Txt>
       {orders.loading && !orders.data && <ActivityIndicator color={color.primary} />}
       {orders.error && <ErrorState error={orders.error} onRetry={reload} />}
       {orders.data && (
         <FlatList
           data={orders.data}
           keyExtractor={(o) => o.id}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, wide && styles.column]}
           renderItem={({ item }) => <OrderRow order={item} />}
           ListEmptyComponent={
             <View style={styles.empty}>
@@ -70,6 +72,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: color["background-aguayo"] },
   title: { paddingHorizontal: space["page-margin"], paddingTop: space.md },
   list: { padding: space["page-margin"], gap: space.sm, width: "100%", maxWidth: 560, alignSelf: "center" },
+  // Computer layout: one centered column of 768 px (docs/diseno/pantalla-ancha.md).
+  column: { width: "100%", maxWidth: 768, alignSelf: "center", paddingHorizontal: space["page-margin"] },
   row: {
     flexDirection: "row",
     gap: space.md,

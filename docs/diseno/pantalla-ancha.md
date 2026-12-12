@@ -25,3 +25,9 @@ Desde **900 px** de ancho. Por debajo de eso se usa el diseño de celular, con l
 | Panel del equipo | El mismo encabezado. Una lista de reclamos a la izquierda y el detalle del reclamo a la derecha. |
 
 Los dibujos (`<Art />`), los botones, los íconos y los textos son los mismos que en el celular. Solo cambia la distribución.
+
+## Estado
+
+- Hecho: barra superior (`apps/mobile/src/components/TopBar.tsx`), Descubrir con una tarjeta centrada y Pedidos en una columna. Se decide con `useWide()` (`apps/mobile/src/layout/useWide.ts`).
+- En computadora, la barra superior ya trae la franja tricolor, así que las pantallas no repiten la suya.
+- Falta: Catálogo, Producto en dos columnas, panel del equipo y cambiar de producto con las flechas del teclado.

@@ -2,6 +2,7 @@
 import { Tabs } from "expo-router/js-tabs";
 import { Icon, type IconName } from "../../components/Icon";
 import { useI18n } from "../../i18n/LanguageProvider";
+import { useWide } from "../../layout/useWide";
 import { textStyle } from "../../theme/fonts";
 import { color } from "../../theme/tokens";
 
@@ -13,6 +14,7 @@ function tabIcon(name: IconName) {
 
 export default function TabsLayout() {
   const { t } = useI18n();
+  const wide = useWide();
   return (
     <Tabs
       screenOptions={{
@@ -20,7 +22,8 @@ export default function TabsLayout() {
         tabBarActiveTintColor: color.primary,
         tabBarInactiveTintColor: color["on-surface-variant"],
         tabBarLabelStyle: textStyle("label-md"),
-        tabBarStyle: {
+        // On wide screens the top bar (components/TopBar) replaces these tabs.
+        tabBarStyle: wide ? { display: "none" } : {
           backgroundColor: color["surface-container-lowest"],
           borderTopColor: color["outline-variant"],
         },

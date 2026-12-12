@@ -4,10 +4,11 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
-| 2026-12-12 | Equipo | Kit visual de la app: botones con degradado suave y presión a 0,96, íconos Material Symbols, revisión automática contra colores y letras a mano, guía de pantalla ancha y revisión visual en `docs/diseno/` | este cambio |
+| 2026-12-12 | Equipo | Tuti en computadora: barra superior con el logo en lugar de las pestañas de abajo, Descubrir con una tarjeta centrada y Pedidos en una columna | este cambio |
+| 2026-12-12 | Equipo | Kit visual de la app: botones con degradado suave y presión a 0,96, íconos Material Symbols, revisión automática contra colores y letras a mano, guía de pantalla ancha y revisión visual en `docs/diseno/` | [PR #80](https://github.com/papichulo369963/tuti-marketplace/pull/80) |
 | 2026-12-12 | Equipo | Motivos bolivianos tejidos generados por script (`tools/motifs/`, `packages/ui/motifs/`) | [PR #78](https://github.com/papichulo369963/tuti-marketplace/pull/78) |
 | 2026-12-12 | Equipo | Logo de Stitch (cuadro rojo con escudo) en la web, la app y el ícono de Android (`packages/ui/logo/`) | [PR #76](https://github.com/papichulo369963/tuti-marketplace/pull/76) |
-| 2026-12-12 | Equipo | Página de presentación: el logo de Stitch (escudo, TUTI, lema y bandera) en el encabezado, el pie y el ícono de la pestaña | este cambio |
+| 2026-12-12 | Equipo | Página de presentación: el logo de Stitch (escudo, TUTI, lema y bandera) en el encabezado, el pie y el ícono de la pestaña | [PR #79](https://github.com/papichulo369963/tuti-marketplace/pull/79) |
 | 2026-12-12 | Equipo | Página de presentación con los dibujos de Stitch (guía, llama, cóndor, armadillo) y la promesa de seguridad para quien compra y quien vende | [PR #75](https://github.com/papichulo369963/tuti-marketplace/pull/75) |
 | 2026-12-12 | Equipo | Los dibujos de Stitch de Julio en la web y la app, en una sola carpeta (`packages/ui/art/`) con la misma animación de entrada | [PR #64](https://github.com/papichulo369963/tuti-marketplace/pull/64) |
 | 2026-12-12 | Equipo | Pantallas web: las fuentes se cargan en el navegador, así el armado ya no falla si la descarga de fuentes falla | [PR #71](https://github.com/papichulo369963/tuti-marketplace/pull/71) |
