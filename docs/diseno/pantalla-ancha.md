@@ -28,6 +28,6 @@ Los dibujos (`<Art />`), los botones, los íconos y los textos son los mismos qu
 
 ## Estado
 
-- Hecho: barra superior (`apps/mobile/src/components/TopBar.tsx`), Descubrir con una tarjeta centrada y Pedidos en una columna. Se decide con `useWide()` (`apps/mobile/src/layout/useWide.ts`).
+- Hecho: barra superior (`apps/mobile/src/components/TopBar.tsx`), Descubrir con una tarjeta centrada, Pedidos en una columna y Producto en dos columnas (fotos y descripción a la izquierda; precio, botón Comprar, Pago protegido, vendedor y entrega a la derecha, siempre a la vista). Se decide con `useWide()` (`apps/mobile/src/layout/useWide.ts`).
 - En computadora, la barra superior ya trae la franja tricolor, así que las pantallas no repiten la suya.
-- Falta: Catálogo, Producto en dos columnas, panel del equipo y cambiar de producto con las flechas del teclado.
+- Falta: Catálogo y panel del equipo (todavía no existen en la app) y cambiar de producto con las flechas del teclado.
