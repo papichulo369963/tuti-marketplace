@@ -76,6 +76,24 @@ def pago_con_qr():
                     "Un celular muestra un código QR para pagar desde tu banco.", body, motion.css(uses))
 
 
+def pago_liberado():
+    # The held money reaches the seller: two banknotes land, then the green check stamps on.
+    uses = [("gnd", "fade-in", "120px 184px", 0), ("back", "snap-in", "126px 150px", 0),
+            ("front", "hop", "114px 168px", 140), ("badge", "stamp", "188px 70px", 340),
+            ("sp1", "burst", "48px 76px", 460)]
+    body = "".join([
+        style.backdrop(120, 104, 88, "surface-container-low"),
+        group(style.ground(118, 184, 70), class_="gnd"),
+        group(objects.banknote(78, 92, tone="tertiary-container", trim="surface-container-low"), class_="back"),
+        group(objects.banknote(62, 112), class_="front"),
+        objects.shield_check(188, 70),
+        group(style.accent_spark(48, 76), class_="sp1"),
+    ])
+    return document("0 0 240 200", 240, 200, "Pago liberado",
+                    "Dos billetes verdes llegan al vendedor y aparece un escudo verde: el pago se liberó.",
+                    body, motion.css(uses))
+
+
 def busqueda_vacia():
     uses = [("gnd", "fade-in", "120px 182px", 0), ("lens", "snap-in", "120px 160px", 0), ("sp1", "burst", "172px 62px", 220),
             ("sp2", "burst", "62px 134px", 280)]
@@ -108,6 +126,7 @@ SCENES = {
     "guide/guia-paquete.svg": guia_paquete,
     "pago-protegido.svg": pago_protegido,
     "pago-con-qr.svg": pago_con_qr,
+    "pago-liberado.svg": pago_liberado,
     "busqueda-vacia.svg": busqueda_vacia,
     "logo/llama.svg": logo_llama,
     "patterns/fondo-escalonado.svg": fondo_escalonado,

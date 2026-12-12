@@ -116,6 +116,7 @@ La app solo muestra; el servidor decide todo lo que tiene que ver con dinero.
 | Carpeta | Qué es |
 | --- | --- |
 | [`apps/mobile/`](apps/mobile/) | La app (Android y navegador) |
+| [`apps/landing/`](apps/landing/) | La página de presentación de Tuti |
 | [`frontend/`](frontend/) | Primera versión web de las pantallas, como referencia |
 | [`services/api/`](services/api/) | El servidor: comisiones, pedidos, reclamos, billetera, chat |
 | [`chain/escrow/`](chain/escrow/) | La retención del dinero del Pago protegido |
