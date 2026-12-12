@@ -2,7 +2,15 @@
 
 Funciones, recorrido del usuario y lista de pantallas.
 
-Julio Cesar está diseñando el recorrido en Google Stitch. Cuando se exporten las pantallas, irán aquí con una página por función.
+Empieza por aquí:
+
+- [plan.md](plan.md): qué es Tuti, qué se decidió y en qué estado está cada parte.
+- [recorridos.md](recorridos.md): comprar, vender, reclamo y panel del equipo, paso a paso y con diagramas.
+- [revision-pendiente.md](revision-pendiente.md): la única lista de puntos para que Julio Cesar confirme.
+- [investigacion-marketplaces.md](investigacion-marketplaces.md): cómo lo hacen otros marketplaces (fuentes).
+- [pagos-qr-y-legal.md](pagos-qr-y-legal.md): pagos con QR y lo que dice la ley en Bolivia (fuentes).
+
+Las pantallas de diseño están en Google Stitch (exportadas en la carpeta STITCH del Drive de Julio Cesar).
 
 ## Confirmado por Julio Cesar (2026-12-12)
 - Plataformas: Android y navegador. iPhone más adelante.
