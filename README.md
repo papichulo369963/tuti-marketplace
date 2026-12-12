@@ -6,6 +6,8 @@
 
 **Tu tiendita de confianza.** Compra y venta entre personas en Bolivia, con el dinero protegido hasta que el producto llega.
 
+**[Abrir Tuti](https://tuti-marketplace.onrender.com/app/)** · [Conoce Tuti](https://tuti-marketplace.onrender.com/conoce/) · [Descargar para Android](https://github.com/papichulo369963/tuti-marketplace/releases)
+
 [Tablero de tareas](docs/tablero.md) · [Bitácora](docs/BITACORA.md) · [Diseño](docs/diseno/) · [Decisiones](docs/decisiones/) · [Cómo trabajamos](docs/como-trabajamos.md)
 
 </div>
@@ -52,25 +54,23 @@ Tuti se construye por etapas: **primero funciona con datos de prueba, después c
 
 | Pieza | Hoy | Después |
 | --- | --- | --- |
-| Pantallas | App para Android y navegador con el recorrido de compra en [`apps/mobile/`](apps/mobile/) (mirar, comprar, pagar con QR, dinero retenido, confirmar y liberar). Las 23 pantallas web originales siguen en [`frontend/`](frontend/) | El resto de pantallas en la app |
-| Datos | Usuarios y productos ficticios en [`data/seed/`](data/seed/) | Base de datos real |
+| App ([`apps/mobile/`](apps/mobile/)) | Descubrir, producto, comprar, pagar con QR, pedido, confirmar recepción, pedidos y ajustes de idioma. Funciona en Android y en el navegador | El resto de las pantallas: vender, chat, reclamos, perfil |
+| Pantallas web ([`frontend/`](frontend/)) | Las 23 pantallas de la primera versión, como referencia | Se quitan cuando la app tenga todas |
+| Datos | Usuarios y productos ficticios ([`data/seed/`](data/seed/)); las compras de prueba se borran al reiniciar | Base de datos real |
 | Ingreso | Simulado | Código por SMS al teléfono |
-| Pago protegido | Simulado en el servidor | Retención real del dinero |
-| Publicación | Enlace de vista previa del equipo en Render, gratis ([`deploy/`](deploy/)) | Google Play y un dominio web |
+| Pago protegido | Simulado: un botón de prueba hace de banco | Pago real con QR bancario y retención real del dinero |
+| Publicación | Enlace de vista previa y `tuti.apk` para instalar directo en Android | Google Play y dominio propio |
 
 El avance de cada etapa está en el [tablero de tareas](docs/tablero.md).
 
-## Instálalo en Android
+## Pruébalo
 
-Sin Play Store por ahora. En el celular:
+**Sin instalar nada:** abre [tuti-marketplace.onrender.com/app](https://tuti-marketplace.onrender.com/app/) en el celular o la computadora. Si nadie lo abrió en los últimos 15 minutos, tarda cerca de un minuto en encender. Más detalles en [`deploy/`](deploy/).
 
-1. Abre la [última versión](https://github.com/papichulo369963/tuti-marketplace/releases/latest) y descarga **`tuti.apk`**.
-2. Ábrelo. Android pedirá permiso para instalar apps de esta fuente: acéptalo.
-3. Abre Tuti. Funciona con datos de prueba: no mueve dinero real y lo que compras se borra al cerrar la app.
+**En Android:** descarga `tuti.apk` desde [Releases](https://github.com/papichulo369963/tuti-marketplace/releases), ábrelo y acepta instalar apps de esta fuente.
 
-Cada cambio en la app que llega a `main` arma un `tuti.apk` nuevo solo ([cómo](.github/workflows/android-apk.yml)).
+### En tu computadora
 
-## Pruébalo en tu computadora
 
 Necesitas [Python 3.12](https://www.python.org/downloads/) y [Node.js LTS](https://nodejs.org/). Guarda el código fuera de Google Drive, por ejemplo en `C:\dev\tuti`.
 
@@ -126,6 +126,7 @@ La app solo muestra; el servidor decide todo lo que tiene que ver con dinero.
 | Carpeta | Qué es |
 | --- | --- |
 | [`apps/mobile/`](apps/mobile/) | La app (Android y navegador) |
+| [`apps/landing/`](apps/landing/) | La página de presentación |
 | [`apps/landing/`](apps/landing/) | La página de presentación de Tuti |
 | [`frontend/`](frontend/) | Primera versión web de las pantallas, como referencia |
 | [`services/api/`](services/api/) | El servidor: comisiones, pedidos, reclamos, billetera, chat |
@@ -133,6 +134,7 @@ La app solo muestra; el servidor decide todo lo que tiene que ver con dinero.
 | [`packages/ui/`](packages/ui/) | Colores, botones e ilustraciones compartidas |
 | [`tools/`](tools/) | Herramientas del equipo, como el generador de ilustraciones |
 | [`data/seed/`](data/seed/) | Datos ficticios para probar |
+| [`deploy/`](deploy/) | El enlace de vista previa en internet |
 | [`deploy/`](deploy/) | Publica el enlace de vista previa en internet |
 | [`docs/`](docs/) | Producto, diseño, decisiones y bitácora |
 

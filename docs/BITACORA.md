@@ -4,6 +4,10 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
+| 2026-12-12 | Equipo | Pantallas web: las fuentes se cargan en el navegador, así el armado ya no falla si la descarga de fuentes falla | [PR #71](https://github.com/papichulo369963/tuti-marketplace/pull/71) |
+| 2026-12-12 | Equipo | README: enlaces para abrir Tuti, conocerla y descargarla en Android; estado actual con la app y la vista previa | [PR #67](https://github.com/papichulo369963/tuti-marketplace/pull/67) |
+| 2026-12-12 | Equipo | Plan, recorridos (comprar, vender, reclamo, panel del equipo, con diagramas) e investigación de pagos QR y ley, ahora en `docs/producto/`; lista de revisión agrupada por comprador, vendedor, equipo, aspecto y técnica | [PR #66](https://github.com/papichulo369963/tuti-marketplace/pull/66), [PR #73](https://github.com/papichulo369963/tuti-marketplace/pull/73) |
+| 2026-12-12 | Equipo | Investigación de cómo funcionan otros marketplaces (entrega, envío, reclamos, apelaciones, panel, primera pantalla) y decisiones provisionales con fuentes en la lista de revisión | [PR #70](https://github.com/papichulo369963/tuti-marketplace/pull/70) |
 | 2026-12-12 | Equipo | Página de presentación centrada en el usuario: si compras / si vendes, pasos del Pago protegido, capturas reales de la app, preguntas y tarjetas de descarga; "Abrir Tuti" lleva al sitio | [PR #63](https://github.com/papichulo369963/tuti-marketplace/pull/63) |
 | 2026-12-12 | Equipo | Reglas del proyecto reunidas en `docs/como-trabajamos.md`; se quitan archivos de herramientas locales | [PR #57](https://github.com/papichulo369963/tuti-marketplace/pull/57) |
 | 2026-12-12 | Equipo | App Android: `tuti.apk` se arma solo y se publica en GitHub Releases para instalar sin Play Store; README con los pasos | [PR #53](https://github.com/papichulo369963/tuti-marketplace/pull/53) |
