@@ -317,9 +317,9 @@ export default function DetallePedidoPage({ params }: { params: Promise<{ id: st
         <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div className="bg-surface-container-lowest w-full sm:max-w-md rounded-t-xl sm:rounded-xl border border-outline-variant p-5 space-y-4">
             <img
-              src="/illustrations/confirmar-recepcion.png"
+              src="/art/guide-celebrating.webp"
               alt="Confirmar recepción"
-              className="w-28 h-28 mx-auto object-contain mix-blend-multiply select-none pointer-events-none"
+              className="w-28 h-28 mx-auto object-contain tuti-art"
             />
             <h2 className="font-display font-bold text-lg text-center">¿Recibiste todo bien?</h2>
             <div className="space-y-2.5">

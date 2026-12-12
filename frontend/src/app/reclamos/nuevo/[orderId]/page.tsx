@@ -45,9 +45,9 @@ export default function AbrirReclamoPage({ params }: { params: Promise<{ orderId
       <AppShell title="Reclamo enviado" backHref="/pedidos" hideBottomNav>
         <div className="max-w-md mx-auto bg-surface-container-lowest rounded-xl border border-outline-variant p-6 text-center space-y-4">
           <img
-            src="/illustrations/reclamo-enviado.png"
+            src="/art/condor-claim.webp"
             alt="Reclamo enviado"
-            className="w-40 h-40 mx-auto object-contain mix-blend-multiply select-none pointer-events-none"
+            className="w-40 h-40 mx-auto object-contain tuti-art"
           />
           <h1 className="font-display text-2xl font-bold">Reclamo {createdClaimId} abierto</h1>
           <p className="text-sm text-on-surface-variant">

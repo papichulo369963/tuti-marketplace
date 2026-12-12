@@ -14,7 +14,7 @@ import type { Order } from "../../data/types";
 import { useLoad } from "../../data/useLoad";
 import { useI18n } from "../../i18n/LanguageProvider";
 import { formatBsExact } from "../../money/formatBs";
-import { illustrations } from "../../theme/illustrations";
+import { Art } from "../../components/Art";
 import { color, radius, space } from "../../theme/tokens";
 
 export default function OrdersScreen() {
@@ -37,7 +37,7 @@ export default function OrdersScreen() {
           renderItem={({ item }) => <OrderRow order={item} />}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Image source={illustrations.emptySearch} style={styles.emptyImage} contentFit="contain" />
+              <Art name="guideWaving" size={180} />
               <Txt variant="body-lg" color={color["on-surface-variant"]}>{t("orders.empty")}</Txt>
             </View>
           }
@@ -83,5 +83,4 @@ const styles = StyleSheet.create({
   thumb: { width: 64, height: 64, borderRadius: radius.default },
   flex: { flex: 1, gap: 4 },
   empty: { alignItems: "center", gap: space.md, paddingTop: space.section },
-  emptyImage: { width: 200, height: 160 },
 });
