@@ -1,5 +1,5 @@
-# Automatic checks on every pull request and on main.
-# 1. Server tests  2. Web reference build  3. Secret scan
+# Revisiones automáticas en cada pull request y en main.
+# 1. Pruebas del servidor  2. Build web de referencia  3. Escaneo de secretos
 name: checks
 
 on:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   server-tests:
-    name: Server tests
+    name: Pruebas del servidor
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -26,7 +26,7 @@ jobs:
       - run: python -m pytest -v
 
   web-build:
-    name: Web reference build
+    name: Build web de referencia
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -40,7 +40,7 @@ jobs:
       - run: npm run build
 
   secret-scan:
-    name: Secret scan
+    name: Escaneo de secretos
     runs-on: ubuntu-latest
     permissions:
       contents: read

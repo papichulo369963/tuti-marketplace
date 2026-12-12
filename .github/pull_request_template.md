@@ -1,15 +1,15 @@
-## What changed
-<!-- In plain words, for someone who does not read code. -->
+## Qué cambió
+<!-- En palabras simples, para alguien que no lee código. -->
 
-## Why
-<!-- Link the issue: "Closes #12". -->
+## Por qué
+<!-- Enlaza el issue: "Closes #12". -->
 
-## How to check it
-<!-- Steps a reviewer can follow: what to run or open, what they should see. -->
+## Cómo revisarlo
+<!-- Pasos que puede seguir quien revisa: qué correr o abrir y qué debería ver. -->
 
-## Checklist
-- [ ] Automatic checks pass
-- [ ] No secrets, keys or real user data
-- [ ] No crypto words in anything users see
-- [ ] READMEs updated if a folder's job changed
-- [ ] One line added to `docs/LOG.md` (after merge is fine)
+## Lista
+- [ ] Las revisiones automáticas pasan
+- [ ] Sin secretos, llaves ni datos reales de usuarios
+- [ ] Sin palabras de cripto en nada que vean los usuarios
+- [ ] READMEs actualizados si cambió la función de una carpeta
+- [ ] Una línea agregada en `docs/BITACORA.md` (puede ser después de fusionar)

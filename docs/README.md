@@ -1,11 +1,11 @@
-# Docs
+# Documentación
 
-Plain-language pages anyone on the team can read, no code knowledge needed.
+Páginas en español simple que cualquiera del equipo puede leer, sin saber programar.
 
-| Page | What it is |
+| Página | Qué es |
 | --- | --- |
-| [`LOG.md`](LOG.md) | Team log: one line per finished piece, newest first |
-| [`how-we-work.md`](how-we-work.md) | Tasks, branches, reviews and the log |
-| [`product/`](product/) | Features, user journey, screen list |
-| [`design/`](design/) | Colors, fonts, spacing, illustration and animation rules |
-| [`decisions/`](decisions/) | One short page per big decision and why |
+| [`BITACORA.md`](BITACORA.md) | Bitácora del equipo: una línea por pieza terminada, lo más nuevo arriba |
+| [`como-trabajamos.md`](como-trabajamos.md) | Tareas, ramas, revisiones y la bitácora |
+| [`producto/`](producto/) | Funciones, recorrido del usuario, lista de pantallas |
+| [`diseno/`](diseno/) | Colores, tipografía, espacios, reglas de ilustración y animación |
+| [`decisiones/`](decisiones/) | Una página corta por cada decisión grande y su porqué |

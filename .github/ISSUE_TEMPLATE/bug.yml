@@ -1,24 +1,24 @@
-name: Bug
-description: Something does not work as it should
-title: "[Bug] "
+name: Error
+description: Algo no funciona como debería
+title: "[Error] "
 labels: ["bug"]
 body:
   - type: textarea
     id: happened
     attributes:
-      label: What happened
+      label: Qué pasó
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: What should happen
+      label: Qué debería pasar
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to see it
-      description: Screen, taps, and phone or browser used. Screenshots help.
+      label: Pasos para verlo
+      description: Pantalla, toques y celular o navegador usado. Las capturas ayudan.
     validations:
       required: true

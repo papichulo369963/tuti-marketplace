@@ -1,0 +1,20 @@
+# Producto
+
+Funciones, recorrido del usuario y lista de pantallas.
+
+Julio Cesar está diseñando el recorrido en Google Stitch. Cuando se exporten las pantallas, irán aquí con una página por función.
+
+## Confirmado por Julio Cesar (2026-12-12)
+- Plataformas: Android y navegador. iPhone más adelante.
+- Idioma de la app: español simple por defecto; inglés como opción en Ajustes.
+- El comprador paga con QR bancario. Los usuarios solo ven bolivianos (Bs), nunca cripto.
+- Comisión: 0,5% comprador + 0,5% vendedor sobre el precio del producto, nada sobre el envío, redondeo hacia arriba a centavos. Se mantiene hasta diseñar el modelo de negocio.
+
+## Reglas en el código actual (aún sin confirmar)
+Vienen de la primera versión del código.
+
+- Rango de precio por producto: Bs 20–500
+- Ventana de revisión del comprador después de la entrega: 48 h
+- El QR de pago vence a los 15 min
+- Ciudad de lanzamiento: Santa Cruz de la Sierra
+- En el chat se bloquean teléfonos, enlaces y correos antes del pago

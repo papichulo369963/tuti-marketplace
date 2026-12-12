@@ -1,44 +1,42 @@
 # Tuti — Tu tiendita de confianza
 
-Tuti is a marketplace app for Bolivia. People browse products in two ways:
+Tuti es una app de compra y venta para Bolivia. Los productos se ven de dos formas:
 
-- **Catálogo**: a searchable list, like Facebook Marketplace.
-- **Descubrir**: a vertical feed where you swipe up to see the next product, like TikTok. Tuti shows product photos only; it does not host videos or live streams.
+- **Catálogo**: una lista con búsqueda y filtros, como Facebook Marketplace.
+- **Descubrir**: un feed vertical donde deslizas hacia arriba para ver el siguiente producto, como TikTok. Tuti muestra solo fotos de productos; no aloja videos ni transmisiones en vivo.
 
-Every purchase uses **Pago protegido**: the buyer pays, the money stays locked until the buyer confirms the product is as described, then the seller is paid. The Tuti team steps in only when the buyer or seller files an appeal. The lock runs on the Solana blockchain behind Tuti's server, and users never see anything about crypto.
+Cada compra usa **Pago protegido**: el comprador paga con QR, el dinero queda retenido hasta que el comprador confirma que el producto es como se describió, y luego se le paga al vendedor. El equipo de Tuti interviene solo cuando el comprador o el vendedor presenta un reclamo. La retención funciona sobre la blockchain de Solana detrás del servidor de Tuti; los usuarios solo ven bolivianos (Bs) y nunca nada de cripto.
 
-## Where things are
+Plataformas: Android y navegador. iPhone más adelante.
 
-| Folder | What it holds | State today |
+## Dónde está cada cosa
+
+| Carpeta | Qué contiene | Estado hoy |
 | --- | --- | --- |
-| [`apps/mobile/`](apps/mobile/) | The installable app (Expo) for Android and the browser | Not started |
-| [`services/api/`](services/api/) | The server: fees, orders, claims, wallet, chat, admin | Working, 11 tests pass |
-| [`chain/escrow/`](chain/escrow/) | The Solana program that locks and releases money | Not started; the server simulates it today |
-| [`packages/ui/`](packages/ui/) | Shared buttons, cards, SVG illustrations and animations | Not started |
-| [`data/seed/`](data/seed/) | Demo data (users, products, orders) | Working |
-| [`frontend/`](frontend/) | The first web version of the screens, kept as a reference until the phone app replaces it | Working, will be removed later |
-| [`docs/`](docs/) | Product, design and decision pages, and the team log | Started |
-| [`.github/`](.github/) | Task and pull-request templates, automatic checks | Working |
+| [`apps/mobile/`](apps/mobile/) | La app instalable (Expo) para Android y navegador | Sin empezar |
+| [`services/api/`](services/api/) | El servidor: comisiones, pedidos, reclamos, billetera, chat, panel del equipo | Funciona, 11 pruebas pasan |
+| [`chain/escrow/`](chain/escrow/) | El programa de Solana que retiene y libera el dinero | Sin empezar; hoy el servidor lo simula |
+| [`packages/ui/`](packages/ui/) | Botones, tarjetas, ilustraciones y animaciones SVG compartidas | Sin empezar |
+| [`data/seed/`](data/seed/) | Datos de prueba (usuarios, productos, pedidos) | Funciona |
+| [`frontend/`](frontend/) | La primera versión web de las pantallas; queda como referencia hasta que la app la reemplace | Funciona, se quitará después |
+| [`docs/`](docs/) | Páginas de producto, diseño, decisiones y la bitácora del equipo | Empezado |
+| [`.github/`](.github/) | Plantillas de tareas y de pull requests, revisiones automáticas | Funciona |
 
-Each folder has its own README that says what it does in plain words.
+Cada carpeta tiene su propio README que explica en palabras simples qué hace.
 
-## How we work
+## Cómo trabajamos
 
-Read [`docs/how-we-work.md`](docs/how-we-work.md). In short: every task is a GitHub Issue, every change goes through a branch and a reviewed pull request, and every finished piece gets one line in [`docs/LOG.md`](docs/LOG.md).
+Lee [`docs/como-trabajamos.md`](docs/como-trabajamos.md). En resumen: cada tarea es un Issue de GitHub, cada cambio pasa por una rama y un pull request revisado, y cada pieza terminada suma una línea en [`docs/BITACORA.md`](docs/BITACORA.md).
 
-## Team
+## Equipo
 
-| Person | GitHub |
-| --- | --- |
-| Julio Cesar | @JulioGB01 |
-| Pedro | (to be added) |
-| Aaron | @papichulo369963 (repo owner) |
+Julio Cesar (@JulioGB01), Pedro, Aaron (@papichulo369963, dueño del repo).
 
-## Run it on your computer
+## Ejecutarlo en tu computadora
 
-Keep the code **outside Google Drive** (for example `C:\dev\tuti`), because Drive sync and Git fight over the same files.
+Guarda el código **fuera de Google Drive** (por ejemplo `C:\dev\tuti`), porque la sincronización de Drive y Git chocan sobre los mismos archivos.
 
-### Server (Python 3.12)
+### Servidor (Python 3.12)
 
 ```powershell
 cd services\api
@@ -47,16 +45,16 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-Run its tests:
+Correr sus pruebas:
 
 ```powershell
 cd services\api
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-### Web reference screens (Node.js LTS)
+### Pantallas web de referencia (Node.js LTS)
 
-In Windows PowerShell 5.1 use `npm.cmd`:
+En Windows PowerShell 5.1 usa `npm.cmd`:
 
 ```powershell
 cd frontend
@@ -64,8 +62,8 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-Open http://localhost:3000. The team panel is at http://localhost:3000/admin.
+Abre http://localhost:3000. El panel del equipo está en http://localhost:3000/admin.
 
-## Never commit secrets
+## Nunca subas secretos
 
-This repo is public. Never commit passwords, keys, `.env` files or real user data. Copy `.env.example` to `.env` for local settings; `.env` is ignored by Git. An automatic secret scan runs on every pull request.
+Este repo es público. Nunca subas contraseñas, llaves, archivos `.env` ni datos reales de usuarios. Copia `.env.example` a `.env` para tu configuración local; Git ignora `.env`. En cada pull request corre un escaneo automático de secretos.

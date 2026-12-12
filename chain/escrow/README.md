@@ -1,7 +1,7 @@
-# Escrow program (chain/escrow)
+# Programa de custodia (chain/escrow)
 
-The Solana program that locks a buyer's payment, then releases it to the seller, refunds the buyer, or splits it after an appeal.
+El programa de Solana que retiene el pago del comprador y luego lo libera al vendedor, lo reembolsa al comprador o lo divide después de un reclamo.
 
-**State:** not started. Today the server simulates it in `services/api/app/domain/settlement.py`. It will run on the Solana test network (devnet) until the payment questions are answered. See decision [0003](../../docs/decisions/0003-escrow-behind-server.md).
+**Estado:** sin empezar. Hoy el servidor lo simula en `services/api/app/domain/settlement.py`. Correrá en la red de prueba de Solana (devnet) hasta que se resuelvan las preguntas de pago. Ver la decisión [0003](../../docs/decisiones/0003-custodia-detras-del-servidor.md).
 
-Only the server talks to this program. Nothing here is ever shown to users.
+Solo el servidor habla con este programa. Nada de aquí se muestra nunca a los usuarios.

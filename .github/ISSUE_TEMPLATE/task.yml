@@ -1,43 +1,43 @@
-name: Task
-description: A piece of work for the board
-title: "[Task] "
+name: Tarea
+description: Una pieza de trabajo para el tablero
+title: "[Tarea] "
 body:
   - type: textarea
     id: what
     attributes:
-      label: What
-      description: What needs to be done, in plain words.
+      label: Qué
+      description: Qué hay que hacer, en palabras simples.
     validations:
       required: true
   - type: textarea
     id: why
     attributes:
-      label: Why
-      description: Why it matters for Tuti's users or the team.
+      label: Por qué
+      description: Por qué importa para los usuarios de Tuti o para el equipo.
     validations:
       required: true
   - type: textarea
     id: done
     attributes:
-      label: Done when
-      description: How anyone can check it is finished.
+      label: Terminado cuando
+      description: Cómo cualquiera puede comprobar que está listo.
     validations:
       required: true
   - type: dropdown
     id: area
     attributes:
-      label: Area
+      label: Área
       options:
-        - Phone app (apps/mobile)
-        - Server (services/api)
-        - Escrow (chain/escrow)
-        - Visuals (packages/ui, docs/design)
-        - Docs / product
-        - Team / setup
+        - App (apps/mobile)
+        - Servidor (services/api)
+        - Custodia (chain/escrow)
+        - Visual (packages/ui, docs/diseno)
+        - Documentación / producto
+        - Equipo / configuración
     validations:
       required: true
   - type: textarea
     id: needs
     attributes:
-      label: Needs first
-      description: Other issues or answers this waits on (optional).
+      label: Necesita antes
+      description: Otros issues o respuestas de los que depende (opcional).

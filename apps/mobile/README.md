@@ -1,7 +1,7 @@
-# Phone app (apps/mobile)
+# App (apps/mobile)
 
-The installable Tuti app, built with Expo (React Native, TypeScript). One codebase for Android and the browser. iPhone comes later.
+La app instalable de Tuti, hecha con Expo (React Native, TypeScript). Un solo código para Android y navegador. iPhone más adelante.
 
-**State:** not started. It will port the screens from `frontend/` and the Stitch journey. See decision [0002](../../docs/decisions/0002-expo-phone-app.md).
+**Estado:** sin empezar. Trasladará las pantallas de `frontend/` y el recorrido de Stitch. Ver la decisión [0002](../../docs/decisiones/0002-app-con-expo.md).
 
-To try it on a phone you will need the **Expo Go** app from the Play Store; run instructions come with the first version.
+Para probarla en el celular necesitarás la app **Expo Go** de la Play Store; las instrucciones llegan con la primera versión.

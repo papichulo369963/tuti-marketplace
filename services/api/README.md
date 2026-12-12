@@ -1,18 +1,18 @@
-# Server (services/api)
+# Servidor (services/api)
 
-The Tuti server, written in Python with FastAPI. It owns all the money rules, so the phone app only shows what the server decides.
+El servidor de Tuti, escrito en Python con FastAPI. Contiene todas las reglas de dinero, así la app solo muestra lo que el servidor decide.
 
-## What is inside
+## Qué hay adentro
 
-| Path | What it does |
+| Ruta | Qué hace |
 | --- | --- |
-| `app/main.py` | Starts the server and connects the route groups |
-| `app/store.py` | Loads demo data from `data/seed/` and keeps the current state (a JSON file today, a real database later) |
-| `app/domain/money.py` | Fee rules: 0.5% buyer + 0.5% seller, rounded half-up to centavos |
-| `app/domain/settlement.py` | Escrow: lock, release, refund, partial refund. Simulated today; the Solana program plugs in here |
-| `app/routers/` | One file per area: `auth` (phone code login), `products`, `chat`, `orders`, `claims`, `wallet`, `admin` |
-| `tests/` | Automatic tests for fees, wallet, chat, offers, payment and claims |
+| `app/main.py` | Inicia el servidor y conecta los grupos de rutas |
+| `app/store.py` | Carga los datos de prueba de `data/seed/` y guarda el estado actual (hoy un archivo JSON, después una base de datos real) |
+| `app/domain/money.py` | Reglas de comisión: 0,5% comprador + 0,5% vendedor, redondeo hacia arriba a centavos |
+| `app/domain/settlement.py` | Custodia: retener, liberar, reembolsar, reembolso parcial. Hoy simulada; aquí se conecta el programa de Solana |
+| `app/routers/` | Un archivo por área: `auth` (ingreso con código al teléfono), `products`, `chat`, `orders`, `claims`, `wallet`, `admin` |
+| `tests/` | Pruebas automáticas de comisiones, billetera, chat, ofertas, pago y reclamos |
 
-## Run it
+## Ejecutarlo
 
-See the main [README](../../README.md#server-python-312).
+Ver el [README](../../README.md#servidor-python-312) principal.

@@ -1,7 +1,7 @@
-# Web reference screens (frontend)
+# Pantallas web de referencia (frontend)
 
-The first web version of Tuti's 23 screens (Next.js, TypeScript, Tailwind), in Spanish.
+La primera versión web de las 23 pantallas de Tuti (Next.js, TypeScript, Tailwind), en español.
 
-It stays here as a reference while the phone app in `apps/mobile/` takes over its screens. When every screen is ported, this folder is removed.
+Queda aquí como referencia mientras la app en `apps/mobile/` toma sus pantallas. Cuando todas estén trasladadas, esta carpeta se quita.
 
-Run it: see the main [README](../README.md#web-reference-screens-nodejs-lts).
+Ejecutarla: ver el [README](../README.md#pantallas-web-de-referencia-nodejs-lts) principal.
