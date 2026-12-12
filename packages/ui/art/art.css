@@ -1,0 +1,26 @@
+/* Tuti drawings: one entrance for every surface (web screens, landing page).
+   The drawing pops in once and holds. Values match tokens.json motion.snap (280 ms).
+   With "reduce motion" on, it only fades in (150 ms). The phone app uses the same
+   numbers in apps/mobile/src/components/Art.tsx. */
+.tuti-art {
+  mix-blend-mode: multiply;
+  user-select: none;
+  pointer-events: none;
+  animation: tuti-art-fade 150ms ease-out both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tuti-art {
+    animation: tuti-art-pop 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+}
+
+@keyframes tuti-art-pop {
+  from { opacity: 0; transform: translateY(12px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes tuti-art-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

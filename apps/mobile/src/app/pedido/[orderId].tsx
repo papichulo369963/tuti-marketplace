@@ -17,7 +17,7 @@ import type { Order } from "../../data/types";
 import { useLoad } from "../../data/useLoad";
 import { useI18n } from "../../i18n/LanguageProvider";
 import { formatBsExact } from "../../money/formatBs";
-import { illustrations } from "../../theme/illustrations";
+import { Art } from "../../components/Art";
 import { color, radius, space } from "../../theme/tokens";
 
 export default function OrderScreen() {
@@ -77,7 +77,7 @@ function OrderBody({ order }: { order: Order }) {
 
       {order.state === "Liberado" && (
         <Card style={styles.done}>
-          <Image source={illustrations.guidePackage} style={styles.illustration} contentFit="contain" />
+          <Art name="guideCelebrating" size={180} />
           <Txt variant="title-md" style={styles.center}>{t("order.released.body")}</Txt>
         </Card>
       )}
@@ -99,6 +99,5 @@ const styles = StyleSheet.create({
   codeCard: { alignItems: "center", borderColor: color.primary },
   code: { letterSpacing: 4 },
   done: { alignItems: "center" },
-  illustration: { width: 180, height: 150 },
   center: { textAlign: "center" },
 });

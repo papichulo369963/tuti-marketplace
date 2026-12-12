@@ -22,6 +22,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href={FONTS_URL} />
+        <link rel="stylesheet" href="/art/art.css" />
       </head>
       <body className="aguayo-bg min-h-screen text-on-surface antialiased">
         <div className="tricolor-stripe sticky top-0 z-50" aria-hidden="true" />
