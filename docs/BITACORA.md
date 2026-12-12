@@ -4,6 +4,7 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
+| 2026-12-12 | Claude (para Julio Cesar) | Enlace de vista previa: la app del celular en `/app/` y la página de presentación en `/conoce/`, en el mismo enlace | [PR #54](https://github.com/papichulo369963/tuti-marketplace/pull/54) |
 | 2026-12-12 | Claude (para Julio Cesar) | Enlace de vista previa: pantallas y servidor en un solo paquete (`Dockerfile`, `deploy/`), publicado en Render gratis y actualizado solo desde `main` | [PR #44](https://github.com/papichulo369963/tuti-marketplace/pull/44) |
 | 2026-12-12 | Claude (para Julio Cesar) | Tablero reordenado: primero Tuti estático con datos de prueba (hito 1); base de datos, SMS, Google Play y dominio pasan al hito 6 | [PR #49](https://github.com/papichulo369963/tuti-marketplace/pull/49) |
 | 2026-12-12 | Claude (para Julio Cesar) | README principal rehecho al estilo de openGym: por qué Tuti, cómo funciona el Pago protegido, funciones, estado actual (primero datos de prueba, después datos reales), prueba rápida y mapa de carpetas | [PR #48](https://github.com/papichulo369963/tuti-marketplace/pull/48) |
