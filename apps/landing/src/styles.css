@@ -97,7 +97,23 @@ h3 { font-size: 20px; line-height: 26px; letter-spacing: -0.2px; }
 }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-top: var(--space-lg); }
 .hero-note { margin-top: var(--space-md); font-size: 14px; color: var(--color-on-surface-variant); }
-.hero-stage .device { width: 300px; margin: 0 auto; transform: rotate(2deg); }
+.hero-art { width: 100%; max-width: 420px; margin: 0 auto; }
+
+/* Julio's Stitch drawings. They blend into the page background (art.css), and stay
+   hidden until their section reaches the screen, then play their one entrance. */
+.js img[data-art]:not(.tuti-art) { opacity: 0; }
+.card-art { width: 140px; height: 140px; object-fit: contain; mix-blend-mode: multiply; }
+.band {
+  display: grid; grid-template-columns: 200px 1fr; align-items: center; gap: var(--space-xl);
+  margin-top: var(--space-xl); padding: var(--space-xl);
+  background: var(--color-surface-container-low); border-radius: var(--radius-md);
+}
+.band h3 { margin-bottom: var(--space-sm); }
+.band p { margin: 0 0 var(--space-md); color: var(--color-on-surface-variant); max-width: 560px; }
+.band .pill { display: inline-block; }
+.band-art { width: 200px; mix-blend-mode: multiply; }
+.sec-head-art { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); }
+.head-art { width: 220px; mix-blend-mode: multiply; }
 
 /* Two cards side by side (buyer / seller, web / Android) */
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg); }
@@ -144,6 +160,7 @@ h3 { font-size: 20px; line-height: 26px; letter-spacing: -0.2px; }
   font: 600 13px/18px var(--font-body);
 }
 .pill-held { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+.pill-claim { background: var(--color-error-container); color: var(--color-on-error-container); }
 .pill-done { background: var(--color-tertiary-container); color: var(--color-on-tertiary-container); }
 
 /* Screens rail: swipe sideways on phones, a row on computers */
@@ -193,7 +210,8 @@ h3 { font-size: 20px; line-height: 26px; letter-spacing: -0.2px; }
   .nav nav { display: none; }
   .lang { margin-left: auto; }
   .hero { grid-template-columns: 1fr; }
-  .hero-stage .device { width: 240px; }
+  .hero-stage { order: -1; }
+  .hero-art { max-width: 260px; }
   .steps { grid-template-columns: 1fr 1fr; }
 }
 /* Phones */
@@ -203,4 +221,7 @@ h3 { font-size: 20px; line-height: 26px; letter-spacing: -0.2px; }
   .duo, .steps { grid-template-columns: 1fr; }
   .card { padding: var(--space-lg); }
   .rail figure { width: 70vw; max-width: 260px; }
+  .band { grid-template-columns: 1fr; padding: var(--space-lg); }
+  .band-art { width: 160px; }
+  .head-art { width: 120px; }
 }
