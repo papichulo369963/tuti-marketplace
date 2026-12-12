@@ -1,9 +1,12 @@
-// Landing page behavior: language switch, the "try it" phone, and entrance animations.
+// Landing page behavior: language switch, app links and entrance of sections.
 document.documentElement.classList.add("js");
 (function () {
   const config = window.TUTI_LANDING;
   const english = window.TUTI_EN;
   const STORAGE_KEY = "tuti-landing-lang";
+
+  // Every "Abrir Tuti" button points to the app address from config.js.
+  document.querySelectorAll("[data-app-link]").forEach((a) => { a.href = config.appUrl; });
 
   // Language: Spanish is in the HTML; English replaces it. The choice is remembered.
   const nodes = Array.from(document.querySelectorAll("[data-i18n]"));
@@ -24,49 +27,13 @@ document.documentElement.classList.add("js");
   toggle.addEventListener("click", () => setLanguage(document.documentElement.lang === "en" ? "es" : "en"));
   setLanguage(localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "es");
 
-  // "Try it" phone: shows the app's web version if it answers, otherwise "coming soon".
-  const frame = document.querySelector("[data-preview]");
-  const empty = document.querySelector("[data-preview-empty]");
-  const fullLink = document.querySelector("[data-preview-link]");
-  const chips = Array.from(document.querySelectorAll("[data-screen]"));
-
-  function screenUrl(name) {
-    return config.previewUrl + (config.screens[name] || "/");
-  }
-
-  function showScreen(name) {
-    chips.forEach((chip) => chip.setAttribute("aria-selected", String(chip.dataset.screen === name)));
-    frame.src = screenUrl(name);
-    fullLink.href = screenUrl(name);
-  }
-
-  chips.forEach((chip) => chip.addEventListener("click", () => {
-    if (!frame.hidden) showScreen(chip.dataset.screen);
-  }));
-
-  if (config.previewUrl) {
-    fetch(config.previewUrl + "/", { method: "HEAD" })
-      .then((res) => {
-        if (!res.ok) return;
-        frame.hidden = false;
-        empty.hidden = true;
-        fullLink.hidden = false;
-        showScreen(chips[0].dataset.screen);
-      })
-      .catch(() => {});
-  }
-
-  // Entrance: cards slide in once when they reach the screen. Illustrations load only then,
-  // so their short animation plays when the person actually sees it.
-  const watched = document.querySelectorAll(".reveal");
+  // Sections fade in once when they reach the screen.
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
-      const el = entry.target;
-      el.classList.add("is-in");
-      el.querySelectorAll("img[data-src]").forEach((img) => { img.src = img.dataset.src; });
-      observer.unobserve(el);
+      entry.target.classList.add("is-in");
+      observer.unobserve(entry.target);
     });
-  }, { threshold: 0.25 });
-  watched.forEach((el) => observer.observe(el));
+  }, { threshold: 0.15 });
+  document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 })();
