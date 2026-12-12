@@ -52,13 +52,23 @@ Tuti se construye por etapas: **primero funciona con datos de prueba, después c
 
 | Pieza | Hoy | Después |
 | --- | --- | --- |
-| Pantallas | Las 23 pantallas existen como versión web en [`frontend/`](frontend/) | App instalable para Android y navegador en [`apps/mobile/`](apps/mobile/) |
+| Pantallas | App para Android y navegador con el recorrido de compra en [`apps/mobile/`](apps/mobile/) (mirar, comprar, pagar con QR, dinero retenido, confirmar y liberar). Las 23 pantallas web originales siguen en [`frontend/`](frontend/) | El resto de pantallas en la app |
 | Datos | Usuarios y productos ficticios en [`data/seed/`](data/seed/) | Base de datos real |
 | Ingreso | Simulado | Código por SMS al teléfono |
 | Pago protegido | Simulado en el servidor | Retención real del dinero |
 | Publicación | Enlace de vista previa del equipo en Render, gratis ([`deploy/`](deploy/)) | Google Play y un dominio web |
 
 El avance de cada etapa está en el [tablero de tareas](docs/tablero.md).
+
+## Instálalo en Android
+
+Sin Play Store por ahora. En el celular:
+
+1. Abre la [última versión](https://github.com/papichulo369963/tuti-marketplace/releases/latest) y descarga **`tuti.apk`**.
+2. Ábrelo. Android pedirá permiso para instalar apps de esta fuente: acéptalo.
+3. Abre Tuti. Funciona con datos de prueba: no mueve dinero real y lo que compras se borra al cerrar la app.
+
+Cada cambio en la app que llega a `main` arma un `tuti.apk` nuevo solo ([cómo](.github/workflows/android-apk.yml)).
 
 ## Pruébalo en tu computadora
 
