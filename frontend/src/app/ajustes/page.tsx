@@ -49,7 +49,7 @@ export default function AjustesPage() {
     start_mode: "Inicio",
     hide_exact_zone: true,
   });
-  const [phone, setPhone] = useState("+591 76412890");
+  const [phone, setPhone] = useState("+591 70000001");
   const [bank, setBank] = useState("Banco Unión ****4821");
   const [toast, setToast] = useState("");
 

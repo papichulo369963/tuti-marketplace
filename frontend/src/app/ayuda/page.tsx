@@ -42,7 +42,7 @@ export default function AyudaPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <a
-            href="https://wa.me/59176412890"
+            href="https://wa.me/59170000001"
             target="_blank"
             rel="noreferrer"
             className="btn-tertiary py-3 px-4 text-center text-sm font-semibold inline-flex items-center justify-center gap-2"

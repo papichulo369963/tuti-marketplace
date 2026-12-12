@@ -20,3 +20,13 @@ data/runtime/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Local-only files (never upload)
+*.log
+.idea/
+coverage/
+.expo/
+dist/
+.claude/settings.local.json
+*.pem
+*.key
