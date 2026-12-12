@@ -55,6 +55,7 @@ Los recorridos paso a paso (comprar, vender, reclamo y panel del equipo) están 
 | A9 | Las pantallas web antiguas dicen **"Mi billetera"**. Al pasarlas a la app nueva se llamará **"Mi dinero"**. | "Billetera" puede hacer pensar en billeteras digitales; el usuario no debe sospechar cómo funciona por dentro. La app nueva ya revisa en sus pruebas que no aparezcan palabras como cripto, Solana o token. | Provisional | |
 | A10 | **Página de presentación** (`/conoce/`): habla a quien compra y a quien vende con la promesa "Compra y vende en Bolivia. Los dos, seguros." Usa tus dibujos de Stitch. No muestra la comisión ni un contacto todavía. | Tu pedido del 12 de diciembre; la comisión espera al modelo de negocio. | Provisional | |
 | A11 | En la página, **Abrir Tuti** lleva al sitio web. Android dice "pronto", sin insignias de tiendas. | No prometer lo que todavía no existe. | Provisional | |
+| A12 | **Motivos bolivianos** tejidos por script (franja de aguayo, río en zigzag, estrella ch'aska, florcita t'ikita, llama) para acompañar tus dibujos en todo el producto. Muestra: `motivos-bolivianos-v1.png` en los archivos del proyecto. | Pediste algo más boliviano. Salen de tejidos reales de Tarabuco y Kalamarka. El cóndor tejido no quedó bien y se dejó fuera. | Provisional | |
 
 ## Configuración técnica
 

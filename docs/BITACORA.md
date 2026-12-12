@@ -4,9 +4,10 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
+| 2026-12-12 | Equipo | Motivos bolivianos tejidos generados por script (`tools/motifs/`, `packages/ui/motifs/`) | [PR #78](https://github.com/papichulo369963/tuti-marketplace/pull/78) |
+| 2026-12-12 | Equipo | Logo de Stitch (cuadro rojo con escudo) en la web, la app y el ícono de Android (`packages/ui/logo/`) | [PR #76](https://github.com/papichulo369963/tuti-marketplace/pull/76) |
 | 2026-12-12 | Equipo | Página de presentación: el logo de Stitch (escudo, TUTI, lema y bandera) en el encabezado, el pie y el ícono de la pestaña | este cambio |
 | 2026-12-12 | Equipo | Página de presentación con los dibujos de Stitch (guía, llama, cóndor, armadillo) y la promesa de seguridad para quien compra y quien vende | [PR #75](https://github.com/papichulo369963/tuti-marketplace/pull/75) |
-| 2026-12-12 | Equipo | Logo de Stitch (cuadro rojo con escudo) en la web, la app y el ícono de Android (`packages/ui/logo/`) | este cambio |
 | 2026-12-12 | Equipo | Los dibujos de Stitch de Julio en la web y la app, en una sola carpeta (`packages/ui/art/`) con la misma animación de entrada | [PR #64](https://github.com/papichulo369963/tuti-marketplace/pull/64) |
 | 2026-12-12 | Equipo | Pantallas web: las fuentes se cargan en el navegador, así el armado ya no falla si la descarga de fuentes falla | [PR #71](https://github.com/papichulo369963/tuti-marketplace/pull/71) |
 | 2026-12-12 | Equipo | README: enlaces para abrir Tuti, conocerla y descargarla en Android; estado actual con la app y la vista previa | [PR #67](https://github.com/papichulo369963/tuti-marketplace/pull/67) |

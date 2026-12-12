@@ -65,7 +65,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pytest
-      - run: python -m pytest -v tools/illustrations/tests tools/landing/tests
+      - run: python -m pytest -v tools/illustrations/tests tools/landing/tests tools/motifs/tests
 
   secret-scan:
     name: Escaneo de secretos
