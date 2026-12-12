@@ -4,6 +4,8 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
+| 2026-12-12 | Equipo | Página de presentación: capturas nuevas de la app (solo entrega en mano) y pasos con el código de entrega de 4 dígitos | este cambio |
+| 2026-12-12 | Equipo | Página de presentación: motivos tejidos bolivianos (río mayu k'inku antes de las preguntas, franja de aguayo arriba del pie) | [PR #86](https://github.com/papichulo369963/tuti-marketplace/pull/86) |
 | 2026-12-12 | Equipo | Guía de diseño: cada dibujo de Stitch tiene un solo significado (qué dibujo va en qué momento) | este cambio |
 | 2026-12-12 | Equipo | Vista previa: la app nueva abre en `/`, las pantallas web anteriores pasan a `/web`, `/app` redirige a `/` (`deploy/server.mjs`) | [PR #87](https://github.com/papichulo369963/tuti-marketplace/pull/87) |
 | 2026-12-12 | Equipo | Tuti en computadora: la página de producto en dos columnas, con el precio y el botón Comprar siempre a la vista | [PR #85](https://github.com/papichulo369963/tuti-marketplace/pull/85) |
