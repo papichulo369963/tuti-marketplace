@@ -1,6 +1,12 @@
 # Prueba en la red de prueba pública de Solana (devnet). Se corre a mano desde la pestaña Actions.
-# Crea llaves nuevas, pide SOL de prueba gratis, publica el programa y corre las pruebas del servidor contra él.
-# Las llaves se descartan al terminar: nada secreto queda guardado. Nunca toca la red principal (mainnet).
+# Publica el programa y corre las pruebas del servidor contra él. Nunca toca la red principal (mainnet).
+#
+# Necesita SOL de prueba (gratis, sin valor): devnet ya no los regala por RPC, hay que pedirlos en
+# https://faucet.solana.com para una llave de prueba y guardar esa llave en GitHub:
+#   Settings > Secrets and variables > Actions > New repository secret
+#   - DEVNET_KEYPAIR: contenido del archivo JSON de la llave con ~5 SOL de prueba (obligatorio)
+#   - DEVNET_PROGRAM_KEYPAIR: llave del programa, para que su dirección no cambie (opcional)
+# Son llaves SOLO de prueba: nunca uses una llave con dinero real.
 name: devnet
 
 on:
@@ -42,30 +48,41 @@ jobs:
           if ! anchor --version 2>/dev/null | grep -q "$ANCHOR_VERSION"; then
             cargo install --git https://github.com/solana-foundation/anchor --tag "v${ANCHOR_VERSION}" anchor-cli --locked --force
           fi
-      - name: Llaves nuevas solo para esta prueba
+      - name: Llave de prueba con SOL de prueba
+        env:
+          DEVNET_KEYPAIR: ${{ secrets.DEVNET_KEYPAIR }}
         run: |
+          if [ -z "$DEVNET_KEYPAIR" ]; then
+            echo "::error::Falta el secreto DEVNET_KEYPAIR (ver el comentario al inicio de este archivo)."
+            exit 1
+          fi
           mkdir -p ~/.config/solana
-          solana-keygen new --no-bip39-passphrase -s -o ~/.config/solana/id.json -f
+          printf '%s' "$DEVNET_KEYPAIR" > ~/.config/solana/id.json
           solana config set --url "$RPC"
-      - name: Compilar con una dirección de programa nueva
+          solana balance
+      - name: Compilar (dirección fija si hay DEVNET_PROGRAM_KEYPAIR, si no una nueva)
         working-directory: chain/escrow
+        env:
+          DEVNET_PROGRAM_KEYPAIR: ${{ secrets.DEVNET_PROGRAM_KEYPAIR }}
         run: |
+          mkdir -p target/deploy
+          if [ -n "$DEVNET_PROGRAM_KEYPAIR" ]; then
+            printf '%s' "$DEVNET_PROGRAM_KEYPAIR" > target/deploy/tuti_escrow-keypair.json
+          fi
           anchor build --ignore-keys
           anchor keys sync
           anchor build
           echo "PROGRAM_ID=$(solana-keygen pubkey target/deploy/tuti_escrow-keypair.json)" >> "$GITHUB_ENV"
           echo "SIZE=$(stat -c %s target/deploy/tuti_escrow.so)" >> "$GITHUB_ENV"
-      - name: Pedir SOL de prueba (gratis, devnet)
+      - name: Hay suficiente SOL de prueba
         run: |
-          need=$(( $(solana rent "$SIZE" --lamports | awk '{print $(NF-1); exit}') * 2 + 600000000 ))
-          echo "Se necesitan $need lamports"
-          for i in 1 2 3 4 5 6; do
-            have=$(solana balance --lamports | awk '{print $1}')
-            [ "$have" -ge "$need" ] && break
-            solana airdrop 2 || true
-            sleep 15
-          done
-          solana balance
+          need=$(( $(solana rent "$SIZE" --lamports | awk '{print $(NF-1); exit}') * 2 + 300000000 ))
+          have=$(solana balance --lamports | awk '{print $1}')
+          echo "Hay $have lamports, se necesitan unos $need"
+          if [ "$have" -lt "$need" ]; then
+            echo "::error::La llave DEVNET_KEYPAIR necesita más SOL de prueba (https://faucet.solana.com)."
+            exit 1
+          fi
       - name: Publicar el programa en devnet
         working-directory: chain/escrow
         run: solana program deploy target/deploy/tuti_escrow.so --program-id target/deploy/tuti_escrow-keypair.json
@@ -79,11 +96,18 @@ jobs:
         run: |
           pip install -r requirements.txt
           python - <<'PY'
-          import json, os
+          # Same server roles on every run (derived from the test key), so a program at a fixed
+          # address keeps working: its settings remember the admin, the currency and the team keys.
+          import hashlib, json, os
           from solders.keypair import Keypair
-          secret = json.load(open(os.path.expanduser("~/.config/solana/id.json")))
-          op = Keypair.from_bytes(bytes(secret))
-          json.dump({"role:operator": str(op)}, open(os.environ["TUTI_ESCROW_KEYS"], "w"))
+          secret = bytes(json.load(open(os.path.expanduser("~/.config/solana/id.json"))))
+          op = Keypair.from_bytes(secret)
+          def derived(name):
+              return str(Keypair.from_seed(hashlib.sha256(secret + name.encode()).digest()))
+          keys = {"role:operator": str(op), "role:admin": str(op)}
+          for name in ("role:mint", "role:fee", "team:1", "team:2", "team:3"):
+              keys[name] = derived(name)
+          json.dump(keys, open(os.environ["TUTI_ESCROW_KEYS"], "w"))
           PY
           python -m pytest -v tests/test_solana_escrow.py
       - name: Resumen
@@ -92,5 +116,5 @@ jobs:
           {
             echo "## Pago protegido en devnet"
             echo "- Programa: [\`$PROGRAM_ID\`](https://explorer.solana.com/address/$PROGRAM_ID?cluster=devnet)"
-            echo "- Las llaves de esta prueba se descartaron al terminar."
+            echo "- Llaves solo de prueba; nada de dinero real."
           } >> "$GITHUB_STEP_SUMMARY"
