@@ -11,7 +11,7 @@ Sigue el orden de la página de openGym: primero la promesa con una pantalla rea
 1. **Inicio**: la promesa de Tuti, el botón "Abrir Tuti" y la pantalla Descubrir.
 2. **Para ti**: qué gana quien compra y qué gana quien vende.
 3. **Cómo funciona**: los 4 pasos del Pago protegido, con los estados que se ven en la app.
-4. **Pantallas**: capturas reales de la app (Descubrir, Producto, Resumen, Pedidos).
+4. **Pantallas**: capturas reales de la app (Producto, Resumen, Pedidos).
 5. **Preguntas**: las dudas más comunes.
 6. **Descargar**: en el navegador (ya) y la app para Android (pronto).
 7. **Pie de página**: el lema y el enlace al código.

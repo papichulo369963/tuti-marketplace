@@ -2,6 +2,7 @@
 
 It copies the page files, the illustrations it uses, and writes tokens.css
 from packages/ui/tokens.json so the page never hard-codes a color or size.
+Drawings come from packages/ui/art/ (Julio's Stitch art) and packages/ui/illustrations/.
 Usage: python tools/landing/build.py
 """
 import json
@@ -12,9 +13,20 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "apps" / "landing" / "src"
 DIST = ROOT / "apps" / "landing" / "dist"
 ILLUSTRATIONS = ROOT / "packages" / "ui" / "illustrations"
+ART = ROOT / "packages" / "ui" / "art"
 TOKENS = ROOT / "packages" / "ui" / "tokens.json"
 
-# Illustrations the page shows, as paths inside packages/ui/illustrations/.
+# Julio's Stitch drawings the page shows (packages/ui/art/), plus art.css (their entrance).
+ART_USED = [
+    "guide-waving.webp",
+    "guide-package.webp",
+    "llama-camera.webp",
+    "condor-claim.webp",
+    "armadillo-store.webp",
+    "art.css",
+]
+
+# Generated SVGs the page still uses (packages/ui/illustrations/).
 USED = [
     "logo/llama.svg",
     "patterns/fondo-escalonado.svg",
@@ -49,6 +61,10 @@ def build() -> Path:
         target = DIST / "assets" / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ILLUSTRATIONS / rel, target)
+    for name in ART_USED:
+        target = DIST / "assets" / "art" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ART / name, target)
     tokens = json.loads(TOKENS.read_text(encoding="utf-8"))
     (DIST / "tokens.css").write_text(tokens_css(tokens), encoding="utf-8")
     return DIST

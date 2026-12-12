@@ -9,7 +9,7 @@ const path = require("path");
 
 const APP_URL = process.env.APP_URL || "http://localhost:8790";
 const OUT = path.join(__dirname, "out");
-const SCREENS = { descubrir: "/", producto: "/producto/P7", resumen: "/comprar/P7", pedidos: "/pedidos" };
+const SCREENS = { producto: "/producto/P7", resumen: "/comprar/P7", pedidos: "/pedidos" };
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
