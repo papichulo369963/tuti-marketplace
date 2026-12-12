@@ -4,6 +4,7 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
+| 2026-12-12 | Equipo | Pago protegido: programa real en Solana (`chain/escrow/`), solo red de prueba, con 15 pruebas y revisión automática en GitHub | [PR #77](https://github.com/papichulo369963/tuti-marketplace/pull/77) |
 | 2026-12-12 | Equipo | Tuti en computadora: barra superior con el logo en lugar de las pestañas de abajo, Descubrir con una tarjeta centrada y Pedidos en una columna | este cambio |
 | 2026-12-12 | Equipo | Kit visual de la app: botones con degradado suave y presión a 0,96, íconos Material Symbols, revisión automática contra colores y letras a mano, guía de pantalla ancha y revisión visual en `docs/diseno/` | [PR #80](https://github.com/papichulo369963/tuti-marketplace/pull/80) |
 | 2026-12-12 | Equipo | Motivos bolivianos tejidos generados por script (`tools/motifs/`, `packages/ui/motifs/`) | [PR #78](https://github.com/papichulo369963/tuti-marketplace/pull/78) |

@@ -1,5 +1,6 @@
 # Revisiones automáticas en cada pull request y en main.
-# 1. Pruebas del servidor  2. Build web de referencia  3. App  4. Ilustraciones y página de presentación  5. Escaneo de secretos
+# 1. Pruebas del servidor  2. Build web de referencia  3. App  4. Ilustraciones y página de presentación
+# 5. Programa de custodia en Solana  6. Escaneo de secretos
 name: checks
 
 on:
@@ -66,6 +67,61 @@ jobs:
           python-version: "3.12"
       - run: pip install pytest
       - run: python -m pytest -v tools/illustrations/tests tools/landing/tests tools/motifs/tests
+
+  escrow-program:
+    name: Programa de custodia (Solana)
+    runs-on: ubuntu-latest
+    env:
+      SOLANA_VERSION: "3.1.10"
+      ANCHOR_VERSION: "1.1.2"
+    defaults:
+      run:
+        working-directory: chain/escrow
+    steps:
+      - uses: actions/checkout@v6
+      - name: Herramientas en caché
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/solana
+            ~/.cargo/bin/anchor
+            ~/.cache/solana
+          key: solana-${{ env.SOLANA_VERSION }}-anchor-${{ env.ANCHOR_VERSION }}
+      - name: Instalar Solana CLI (oficial, Anza)
+        run: |
+          if [ ! -x "$HOME/.local/share/solana/install/active_release/bin/solana" ]; then
+            sh -c "$(curl -sSfL https://release.anza.xyz/v${SOLANA_VERSION}/install)"
+          fi
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Instalar Anchor CLI
+        # Desde la carpeta personal: la versión de Rust fijada para el programa no sirve para instalar Anchor.
+        working-directory: ${{ github.workspace }}/..
+        run: |
+          if ! anchor --version 2>/dev/null | grep -q "$ANCHOR_VERSION"; then
+            cargo install --git https://github.com/solana-foundation/anchor --tag "v${ANCHOR_VERSION}" anchor-cli --locked --force
+          fi
+      - name: Llave de prueba (se crea aquí y se descarta)
+        run: |
+          mkdir -p ~/.config/solana
+          solana-keygen new --no-bip39-passphrase -s -o ~/.config/solana/id.json -f
+      - name: Compilar el programa
+        run: anchor build --ignore-keys
+      - name: La descripción del programa (idl/) está al día
+        run: diff <(python3 -m json.tool idl/tuti_escrow.json) <(python3 -m json.tool target/idl/tuti_escrow.json)
+      - name: Pruebas del programa
+        run: cargo test
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: El servidor usa el programa en un nodo local de Solana
+        run: |
+          solana-test-validator --reset --quiet --ledger "$RUNNER_TEMP/ledger" \
+            --bpf-program EwQR9ZR9LNEsBAy6CoK9gvGXWsxmkdFutkX6gdTFGnym target/deploy/tuti_escrow.so &
+          for i in $(seq 1 60); do solana -u localhost cluster-version >/dev/null 2>&1 && break; sleep 1; done
+          cd ../../services/api
+          pip install -r requirements.txt
+          TUTI_SOLANA_RPC=http://127.0.0.1:8899 TUTI_ESCROW_KEYS="$RUNNER_TEMP/escrow_keys.json" \
+            python -m pytest -v tests/test_solana_escrow.py
 
   secret-scan:
     name: Escaneo de secretos

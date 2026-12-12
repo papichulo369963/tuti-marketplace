@@ -1,0 +1,96 @@
+# Prueba en la red de prueba pública de Solana (devnet). Se corre a mano desde la pestaña Actions.
+# Crea llaves nuevas, pide SOL de prueba gratis, publica el programa y corre las pruebas del servidor contra él.
+# Las llaves se descartan al terminar: nada secreto queda guardado. Nunca toca la red principal (mainnet).
+name: devnet
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  devnet:
+    name: Pago protegido en devnet
+    runs-on: ubuntu-latest
+    env:
+      SOLANA_VERSION: "3.1.10"
+      ANCHOR_VERSION: "1.1.2"
+      RPC: https://api.devnet.solana.com
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Herramientas en caché
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/solana
+            ~/.cargo/bin/anchor
+            ~/.cache/solana
+          key: solana-${{ env.SOLANA_VERSION }}-anchor-${{ env.ANCHOR_VERSION }}
+      - name: Instalar Solana CLI (oficial, Anza)
+        run: |
+          if [ ! -x "$HOME/.local/share/solana/install/active_release/bin/solana" ]; then
+            sh -c "$(curl -sSfL https://release.anza.xyz/v${SOLANA_VERSION}/install)"
+          fi
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Instalar Anchor CLI
+        working-directory: ${{ github.workspace }}/..
+        run: |
+          if ! anchor --version 2>/dev/null | grep -q "$ANCHOR_VERSION"; then
+            cargo install --git https://github.com/solana-foundation/anchor --tag "v${ANCHOR_VERSION}" anchor-cli --locked --force
+          fi
+      - name: Llaves nuevas solo para esta prueba
+        run: |
+          mkdir -p ~/.config/solana
+          solana-keygen new --no-bip39-passphrase -s -o ~/.config/solana/id.json -f
+          solana config set --url "$RPC"
+      - name: Compilar con una dirección de programa nueva
+        working-directory: chain/escrow
+        run: |
+          anchor build --ignore-keys
+          anchor keys sync
+          anchor build
+          echo "PROGRAM_ID=$(solana-keygen pubkey target/deploy/tuti_escrow-keypair.json)" >> "$GITHUB_ENV"
+          echo "SIZE=$(stat -c %s target/deploy/tuti_escrow.so)" >> "$GITHUB_ENV"
+      - name: Pedir SOL de prueba (gratis, devnet)
+        run: |
+          need=$(( $(solana rent "$SIZE" --lamports | awk '{print $(NF-1); exit}') * 2 + 600000000 ))
+          echo "Se necesitan $need lamports"
+          for i in 1 2 3 4 5 6; do
+            have=$(solana balance --lamports | awk '{print $1}')
+            [ "$have" -ge "$need" ] && break
+            solana airdrop 2 || true
+            sleep 15
+          done
+          solana balance
+      - name: Publicar el programa en devnet
+        working-directory: chain/escrow
+        run: solana program deploy target/deploy/tuti_escrow.so --program-id target/deploy/tuti_escrow-keypair.json
+      - name: Pruebas del servidor contra devnet
+        working-directory: services/api
+        env:
+          TUTI_SOLANA_RPC: ${{ env.RPC }}
+          TUTI_ESCROW_PROGRAM_ID: ${{ env.PROGRAM_ID }}
+          TUTI_SOLANA_NETWORK: solana-devnet
+          TUTI_ESCROW_KEYS: ${{ runner.temp }}/escrow_keys.json
+        run: |
+          pip install -r requirements.txt
+          python - <<'PY'
+          import json, os
+          from solders.keypair import Keypair
+          secret = json.load(open(os.path.expanduser("~/.config/solana/id.json")))
+          op = Keypair.from_bytes(bytes(secret))
+          json.dump({"role:operator": str(op)}, open(os.environ["TUTI_ESCROW_KEYS"], "w"))
+          PY
+          python -m pytest -v tests/test_solana_escrow.py
+      - name: Resumen
+        if: always()
+        run: |
+          {
+            echo "## Pago protegido en devnet"
+            echo "- Programa: [\`$PROGRAM_ID\`](https://explorer.solana.com/address/$PROGRAM_ID?cluster=devnet)"
+            echo "- Las llaves de esta prueba se descartaron al terminar."
+          } >> "$GITHUB_STEP_SUMMARY"
