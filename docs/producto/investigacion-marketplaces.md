@@ -2,7 +2,7 @@
 
 Investigación del 12 de diciembre de 2026. Para cada pregunta abierta: qué hacen marketplaces con pago protegido (Mercado Libre / Mercado Pago, Wallapop, Vinted, Shopee, OLX, eBay, Facebook Marketplace), qué decidimos para Tuti y de dónde sale.
 
-**Todas las decisiones son provisionales.** Se tomaron en nombre de Julio Cesar para no frenar el trabajo y él puede cambiarlas en su revisión detallada. Están también en [revision-pendiente.md](revision-pendiente.md).
+**Todas las decisiones son provisionales.** Se tomaron en nombre de Julio Cesar para no frenar el trabajo y él puede cambiarlas en su revisión detallada. Están también en [revision-pendiente.md](revision-pendiente.md) (C1, C2, C3, C6, V2, E1, E2, E3).
 
 Cuando no encontramos una fuente, lo decimos. Las páginas de ayuda cambian: los enlaces se revisaron el 12 de diciembre de 2026.
 
