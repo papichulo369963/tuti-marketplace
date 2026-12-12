@@ -16,7 +16,7 @@ Sigue el orden de la página de openGym: primero la promesa con una pantalla rea
 6. **Descargar**: en el navegador (ya) y la app para Android (pronto).
 7. **Pie de página**: el lema y el enlace al código.
 
-"Abrir Tuti" lleva a la app en el navegador (`/app/` en el mismo enlace; se cambia en `src/config.js`).
+"Abrir Tuti" lleva a la app en el navegador (la raíz del mismo enlace; se cambia en `src/config.js`).
 
 ## Archivos
 
