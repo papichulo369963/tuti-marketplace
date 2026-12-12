@@ -5,6 +5,11 @@ La app instalable de Tuti, hecha con Expo (React Native, TypeScript). Un solo c�
 ## Qué hace hoy
 - **Descubrir**: productos uno por uno, a pantalla completa. Se desliza hacia arriba para ver el siguiente. Arriba hay categorías.
 - **Producto**: fotos, precio, cuánto pagas con Pago protegido, vendedor, entrega, descripción y detalles.
+- **Comprar**: elegir entrega (en mano o envío del vendedor) y ver el total en Bs con la comisión de 0,5%.
+- **Pagar con QR**: QR con el monto, cuenta regresiva de 15 minutos y espera la confirmación automática del banco. Mientras no haya banco conectado, un botón "Simular pago del banco (solo pruebas)" hace de banco.
+- **Pedido**: dónde está el dinero (Retenido, Transferido), los 4 pasos de la compra y el código de entrega.
+- **Confirmar recepción**: tres casillas y "Confirmar y liberar pago". Recién ahí el vendedor recibe el dinero.
+- **Pedidos**: la lista de tus compras con su estado.
 - **Ajustes**: idioma (español por defecto, o inglés).
 
 ## De dónde saca los datos
