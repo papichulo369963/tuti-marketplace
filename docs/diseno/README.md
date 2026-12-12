@@ -101,6 +101,18 @@ El de Stitch: un cuadro rojo con un escudo blanco con visto, las letras "TUTI", 
 
 - Cada dibujo entra una sola vez en 280 ms y luego se queda quieto. Con "reducir movimiento" solo aparece. En la app se usa `<Art />` y en la web la clase `tuti-art`.
 - Dónde van (reglas de Stitch): la bienvenida (3 pantallas), las pantallas vacías, Pago recibido, el pago liberado y el reclamo enviado. **No** van en el pago, el chat, el detalle del producto, la billetera ni los encabezados.
+- **Un dibujo, un significado.** Así el mismo momento se ve igual en la app, la web y la página de presentación:
+
+| Dibujo | Significa | Dónde |
+| --- | --- | --- |
+| `guide-waving` | Hola / aquí todavía no hay nada | Bienvenida 1, listas vacías (Pedidos, búsqueda sin resultados, Guardados) |
+| `llama-camera` | Fotos reales / vender | Bienvenida 2, vender |
+| `armadillo-store` | Tu tiendita / confianza | Bienvenida 3, página de presentación |
+| `guide-package` | Entrega en mano | Página de presentación, ayuda de entrega |
+| `guide-bell` | Aviso / novedad | Avisos (cuando existan) |
+| `guide-celebrating` | Pago liberado / listo | Pago recibido, pedido y venta terminados |
+| `condor-claim` | Reclamo / protección | Reclamo enviado, panel del equipo |
+
 - Los dibujos hechos por código (`packages/ui/illustrations/`, `tools/illustrations/`) ya no se usan para dibujos nuevos. Solo quedan el fondo escalonado y la revisión de animaciones.
 
 ## Motivos bolivianos
