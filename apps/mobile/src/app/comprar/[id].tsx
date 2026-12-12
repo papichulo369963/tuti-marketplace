@@ -11,6 +11,7 @@ import { ErrorState } from "../../components/ErrorState";
 import { Icon } from "../../components/Icon";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { Txt } from "../../components/Txt";
+import { rules } from "../../config/rules";
 import { api } from "../../data/api";
 import { calculateOrderAmounts } from "../../money/amounts";
 import type { DeliveryType, Product } from "../../data/types";
@@ -87,7 +88,7 @@ function CheckoutBody({ product }: { product: Product }) {
             onPress={() => setDelivery("en_mano")}
           />
         )}
-        {product.delivery_envio && (
+        {rules.sellerShippingEnabled && product.delivery_envio && (
           <Option
             selected={delivery === "envio"}
             title={t("checkout.ship")}
