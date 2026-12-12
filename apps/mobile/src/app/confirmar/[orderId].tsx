@@ -78,10 +78,14 @@ function ConfirmBody({ order }: { order: Order }) {
             <Txt variant="label-md" color={color["on-surface-variant"]}>{t("order.code.title")}</Txt>
             <Txt variant="display-lg-mobile" style={styles.code}>{formatDeliveryCode(order.delivery_code)}</Txt>
             <Txt variant="body-md" color={color["on-surface-variant"]} style={styles.center}>{t("code.give")}</Txt>
+            <View style={styles.waiting}>
+              <ActivityIndicator size="small" color={color.primary} />
+              <Txt variant="body-md" color={color["on-surface-variant"]}>{t("code.waiting")}</Txt>
+            </View>
           </Card>
-          <Txt variant="body-md" color={color["on-surface-variant"]}>{t("code.waiting")}</Txt>
           {error && <Txt variant="body-md" color={color.error}>{errorText(t, error)}</Txt>}
         </ScrollView>
+        {/* Test data mode only: a build connected to the server never shows this button. */}
         {api.kind === "preview" && (
           <SafeAreaView edges={["bottom"]} style={styles.bar}>
             <Button
@@ -153,7 +157,8 @@ const styles = StyleSheet.create({
   },
   boxOn: { backgroundColor: color.tertiary, borderColor: color.tertiary },
   flex: { flex: 1 },
-  codeCard: { alignItems: "center", borderColor: color.primary, gap: space.sm },
+  codeCard: { alignItems: "center", borderColor: color.tertiary, gap: space.sm },
+  waiting: { flexDirection: "row", alignItems: "center", gap: space.sm, marginTop: space.sm },
   code: { letterSpacing: 6 },
   center: { textAlign: "center" },
   bar: {
