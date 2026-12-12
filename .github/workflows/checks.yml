@@ -1,5 +1,5 @@
 # Revisiones automáticas en cada pull request y en main.
-# 1. Pruebas del servidor  2. Build web de referencia  3. Escaneo de secretos
+# 1. Pruebas del servidor  2. Build web de referencia  3. App  4. Escaneo de secretos
 name: checks
 
 on:
@@ -38,6 +38,22 @@ jobs:
           node-version: lts/*
       - run: npm ci
       - run: npm run build
+
+  mobile-app:
+    name: App (tipos, pruebas y build web)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx expo export --platform web
 
   secret-scan:
     name: Escaneo de secretos

@@ -6,7 +6,7 @@ El servidor de Tuti, escrito en Python con FastAPI. Contiene todas las reglas de
 
 | Ruta | Qué hace |
 | --- | --- |
-| `app/main.py` | Inicia el servidor y conecta los grupos de rutas |
+| `app/main.py` | Inicia el servidor, conecta los grupos de rutas y entrega las fotos de productos a la app en `/products/` |
 | `app/store.py` | Carga los datos de prueba de `data/seed/` y guarda el estado actual (hoy un archivo JSON, después una base de datos real) |
 | `app/domain/money.py` | Reglas de comisión: 0,5% comprador + 0,5% vendedor, redondeo hacia arriba a centavos |
 | `app/domain/settlement.py` | Custodia: retener, liberar, reembolsar, reembolso parcial. Hoy simulada; aquí se conecta el programa de Solana |
