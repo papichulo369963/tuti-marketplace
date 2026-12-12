@@ -4,7 +4,7 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
-| 2026-12-12 | Equipo | Reglas del proyecto reunidas en `docs/como-trabajamos.md`; se quitan archivos de herramientas locales | PR_LINK |
+| 2026-12-12 | Equipo | Reglas del proyecto reunidas en `docs/como-trabajamos.md`; se quitan archivos de herramientas locales | [PR #57](https://github.com/papichulo369963/tuti-marketplace/pull/57) |
 | 2026-12-12 | Equipo | App Android: `tuti.apk` se arma solo y se publica en GitHub Releases para instalar sin Play Store; README con los pasos | [PR #53](https://github.com/papichulo369963/tuti-marketplace/pull/53) |
 | 2026-12-12 | Equipo | Enlace de vista previa: la app del celular en `/app/` y la página de presentación en `/conoce/`, en el mismo enlace | [PR #54](https://github.com/papichulo369963/tuti-marketplace/pull/54) |
 | 2026-12-12 | Equipo | App: comprar, pagar con QR, pedido con dinero retenido y código, confirmar recepción y liberar el pago; pestaña Pedidos; en el navegador mantiene ancho de celular | [PR #50](https://github.com/papichulo369963/tuti-marketplace/pull/50) |
