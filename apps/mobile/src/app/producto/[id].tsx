@@ -2,7 +2,7 @@
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { Button } from "../../components/Button";
-import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card } from "../../components/Card";
 import { ErrorState } from "../../components/ErrorState";
@@ -15,6 +15,7 @@ import { api } from "../../data/api";
 import type { Product } from "../../data/types";
 import { useLoad } from "../../data/useLoad";
 import { useI18n } from "../../i18n/LanguageProvider";
+import { useWide } from "../../layout/useWide";
 import { useSession } from "../../session/SessionProvider";
 import { formatBsCard, formatBsExact } from "../../money/formatBs";
 import { color, radius, space } from "../../theme/tokens";
@@ -24,13 +25,15 @@ export default function ProductScreen() {
   const { t } = useI18n();
   const detail = useLoad(() => api.product(id), [id]);
   const product = detail.data?.product;
+  const wide = useWide();
 
   return (
     <View style={styles.screen}>
       <ScreenHeader title={product?.title ?? t("common.loading")} />
       {detail.loading && <ActivityIndicator style={styles.loading} color={color.primary} />}
       {detail.error && <ErrorState error={detail.error} onRetry={detail.reload} />}
-      {product && (
+      {product && wide && <WideProduct product={product} />}
+      {product && !wide && (
         <>
           <ScrollView contentContainerStyle={styles.scroll}>
             <PhotoCarousel images={product.images} title={product.title} />
@@ -47,6 +50,37 @@ export default function ProductScreen() {
         </>
       )}
     </View>
+  );
+}
+
+// Computer layout (docs/diseno/pantalla-ancha.md): photos and details on the left (7 of 12),
+// price, Pago protegido and the buy button on the right (5 of 12), always in view.
+const WIDE_MAX = 1280;
+const WIDE_GAP = space.xl;
+
+function WideProduct({ product }: { product: Product }) {
+  const { width } = useWindowDimensions();
+  const inner = Math.min(width, WIDE_MAX) - space.lg * 2 - WIDE_GAP;
+  const left = Math.round((inner * 7) / 12);
+  return (
+    <ScrollView contentContainerStyle={styles.wideScroll}>
+      <View style={styles.wideRow}>
+        <View style={[styles.gapMd, { width: left }]}>
+          <PhotoCarousel images={product.images} title={product.title} size={left} />
+          <DetailsCard product={product} />
+          {product.defects.length > 0 && <DefectsCard product={product} />}
+        </View>
+        <View style={[styles.gapMd, styles.wideSide]}>
+          <Card>
+            <PriceBlock product={product} />
+            <BuyRow product={product} />
+          </Card>
+          <ProtectedBox product={product} />
+          <SellerCard product={product} />
+          <DeliveryCard product={product} />
+        </View>
+      </View>
+    </ScrollView>
   );
 }
 
@@ -159,6 +193,14 @@ function DefectsCard({ product }: { product: Product }) {
 }
 
 function BottomBar({ product }: { product: Product }) {
+  return (
+    <SafeAreaView edges={["bottom"]} style={styles.bottomBar}>
+      <BuyRow product={product} />
+    </SafeAreaView>
+  );
+}
+
+function BuyRow({ product }: { product: Product }) {
   const { t } = useI18n();
   const { profile } = useSession();
   const buy = () => {
@@ -168,7 +210,7 @@ function BottomBar({ product }: { product: Product }) {
   };
   const available = product.status === "Activo";
   return (
-    <SafeAreaView edges={["bottom"]} style={styles.bottomBar}>
+    <>
       {available ? (
         <View style={styles.buyRow}>
           <View style={styles.flex}>
@@ -184,7 +226,7 @@ function BottomBar({ product }: { product: Product }) {
       ) : (
         <Txt variant="label-lg" color={color["on-surface-variant"]}>{t("product.unavailable")}</Txt>
       )}
-    </SafeAreaView>
+    </>
   );
 }
 
@@ -194,6 +236,11 @@ const styles = StyleSheet.create({
   scroll: { paddingBottom: space.section },
   body: { padding: space["page-margin"], gap: space.md, width: "100%", maxWidth: 560, alignSelf: "center" },
   gapSm: { gap: space.sm },
+  gapMd: { gap: space.md },
+  wideScroll: { paddingVertical: space.lg, paddingBottom: space.section },
+  wideRow: { flexDirection: "row", gap: WIDE_GAP, width: "100%", maxWidth: WIDE_MAX, alignSelf: "center", paddingHorizontal: space.lg },
+  // On the web the right column stays in view while the page scrolls.
+  wideSide: { flex: 1, alignSelf: "flex-start", ...(Platform.OS === "web" ? { position: "sticky" as "relative", top: space.lg } : {}) },
   priceRow: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
   strike: { textDecorationLine: "line-through" },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },

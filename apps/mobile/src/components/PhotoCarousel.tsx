@@ -7,12 +7,13 @@ import { color, radius } from "../theme/tokens";
 
 const MAX_WIDTH = 560;
 
-export function PhotoCarousel({ images, title }: { images: string[]; title: string }) {
+/** `size` sets the photo width (square photos); by default the window width, at most 560. */
+export function PhotoCarousel({ images, title, size }: { images: string[]; title: string; size?: number }) {
   const { width: windowWidth } = useWindowDimensions();
-  const width = Math.min(windowWidth, MAX_WIDTH);
+  const width = size ?? Math.min(windowWidth, MAX_WIDTH);
   const [index, setIndex] = useState(0);
   return (
-    <View style={{ width, alignSelf: "center" }}>
+    <View style={{ width, alignSelf: size ? "flex-start" : "center", borderRadius: size ? radius.md : 0, overflow: "hidden" }}>
       <FlatList
         data={images}
         horizontal
