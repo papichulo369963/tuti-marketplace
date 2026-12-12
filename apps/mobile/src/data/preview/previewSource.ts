@@ -5,8 +5,9 @@ import seed from "../../../../../data/seed/tuti_seed.json";
 import type { DataSource } from "../api";
 import type { Product, Seller } from "../types";
 import { calculateOrderAmounts } from "../../money/amounts";
+import { needsDefect, parsePrice } from "../../sell/listing";
 import { previewImages } from "./images";
-import { checkDeliveryCode, confirmOrder, createOrder, getOrder, listOrders, payOrder } from "./previewOrders";
+import { ME, checkDeliveryCode, confirmOrder, createOrder, getOrder, listOrders, listSales, payOrder } from "./previewOrders";
 
 type SeedProduct = Omit<Product, "seller" | "buyer_total_en_mano_bob"> & { seller_handle: string };
 type SeedUser = Partial<Seller> & { handle: string };
@@ -76,8 +77,45 @@ export const previewSource: DataSource = {
   imageUrl(path) {
     return previewImages[path] ?? path;
   },
+  async myHandle() {
+    return ME;
+  },
   async myOrders() {
     return listOrders();
+  },
+  async myListings() {
+    const rank = { Activo: 0, Reservado: 1, Vendido: 2 } as const;
+    return products
+      .filter((p) => p.seller_handle === ME)
+      .sort((a, b) => rank[a.status] - rank[b.status])
+      .map(enrich);
+  },
+  async mySales() {
+    return listSales();
+  },
+  async publishProduct(d) {
+    const product: SeedProduct = {
+      id: `P${products.length + 1}`, // same numbering as the server
+      title: d.title.trim(),
+      category: d.category,
+      condition: d.condition,
+      price_bob: parsePrice(d.price) ?? 0,
+      zone: d.zone,
+      distance_km: 0.5,
+      delivery_en_mano: true,
+      delivery_envio: false,
+      shipping_bob: 0,
+      status: "Activo",
+      saves: 0,
+      published_ago: "recién publicado",
+      description: d.description.trim(),
+      specs: { Estado: d.condition, Zona: d.zone },
+      defects: needsDefect(d.condition) ? [{ note: d.defect.trim(), image: "" }] : [],
+      images: d.photos,
+      seller_handle: ME,
+    };
+    products.unshift(product);
+    return enrich(product);
   },
   async order(id) {
     return getOrder(id);
@@ -85,6 +123,7 @@ export const previewSource: DataSource = {
   async createOrder(productId, delivery) {
     const p = find(productId);
     if (p.status !== "Activo") throw new Error("Este producto ya no está disponible.");
+    if (p.seller_handle === ME) throw new Error("No puedes comprar tu propio producto.");
     p.status = "Reservado";
     return createOrder(enrich(p), delivery);
   },

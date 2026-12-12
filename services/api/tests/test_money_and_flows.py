@@ -49,7 +49,8 @@ def test_alex_wallet_reconciles_seed_numbers():
     resp = client.get("/api/wallet")
     assert resp.status_code == 200
     data = resp.json()
-    assert data["retenido_bob"] == 502.60
+    # 502.60 from older sales + 189.05 held for the in-person sale #TT-1045 (seller types the code)
+    assert data["retenido_bob"] == 691.65
     assert data["en_reclamo_bob"] == 0.0
     assert data["transferido_mes_bob"] == 303.47
     assert data["bank_account"]["bank"] == "Banco Unión"

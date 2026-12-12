@@ -58,6 +58,7 @@ export type Order = {
   product_id: string;
   product_title: string;
   product_image: string;
+  buyer_handle: string;
   seller_handle: string;
   agreed_price_bob: number;
   delivery_type: DeliveryType;
@@ -65,6 +66,8 @@ export type Order = {
   shipping_bob: number;
   buyer_fee_bob: number;
   buyer_paid_bob: number;
+  // What the seller receives: price minus the 0.5% seller fee.
+  seller_gets_bob: number;
   state: OrderState;
   delivery_code: string | null;
   // Set when the delivery code was typed wrong too many times.

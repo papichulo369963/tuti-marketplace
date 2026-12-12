@@ -1,4 +1,5 @@
 // Reads data from the Tuti server (FastAPI in services/api).
+import { needsDefect, parsePrice } from "../sell/listing";
 import type { DataSource } from "./api";
 import type { Order, Product, ProductDetail } from "./types";
 
@@ -21,6 +22,15 @@ async function getJson<T>(base: string, path: string, init?: RequestInit): Promi
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(typeof body.detail === "string" ? body.detail : "generic", res.status);
   return body as T;
+}
+
+async function ordersFor(base: string, role: "Compras" | "Ventas"): Promise<Order[]> {
+  const lists = await Promise.all(
+    ["Activos", "En reclamo", "Finalizados"].map((status) =>
+      getJson<{ orders: Order[] }>(base, `/api/orders?role=${role}&status=${encodeURIComponent(status)}`),
+    ),
+  );
+  return lists.flatMap((l) => l.orders);
 }
 
 export function httpSource(base: string): DataSource {
@@ -51,13 +61,36 @@ export function httpSource(base: string): DataSource {
     imageUrl(path) {
       return `${base}${path}`;
     },
+    async myHandle() {
+      const res = await getJson<{ user: { handle: string } }>(base, "/api/auth/me");
+      return res.user.handle;
+    },
     async myOrders() {
-      const lists = await Promise.all(
-        ["Activos", "En reclamo", "Finalizados"].map((status) =>
-          getJson<{ orders: Order[] }>(base, `/api/orders?role=Compras&status=${encodeURIComponent(status)}`),
-        ),
-      );
-      return lists.flatMap((l) => l.orders);
+      return ordersFor(base, "Compras");
+    },
+    async myListings() {
+      const res = await getJson<{ products: Product[] }>(base, "/api/products/mine/list");
+      return res.products;
+    },
+    async mySales() {
+      return ordersFor(base, "Ventas");
+    },
+    async publishProduct(d) {
+      const res = await getJson<{ product: Product }>(base, "/api/products", {
+        method: "POST",
+        body: JSON.stringify({
+          title: d.title.trim(),
+          category: d.category,
+          condition: d.condition,
+          price_bob: parsePrice(d.price),
+          zone: d.zone,
+          delivery_en_mano: true,
+          delivery_envio: false,
+          description: d.description.trim(),
+          defects: needsDefect(d.condition) ? [{ note: d.defect.trim() }] : [],
+        }),
+      });
+      return res.product;
     },
     async order(id) {
       const res = await getJson<{ order: Order }>(base, `/api/orders/${encodeURIComponent(id)}`);

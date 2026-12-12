@@ -14,6 +14,12 @@ export const rules = {
   claimSellerAnswerHours: 72,
   // Hours to appeal a team decision (once, decided by a different team member).
   appealHours: 72,
+  // Listing price range in Bs (same as the server's seed settings).
+  priceMinBob: 20,
+  priceMaxBob: 500,
+  // Real photos taken in the app: the first one is the cover.
+  photosMin: 3,
+  photosMax: 8,
   // "Envío del vendedor" exists but is hidden at launch: only in-person handover.
   sellerShippingEnabled: false,
 } as const;

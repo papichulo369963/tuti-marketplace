@@ -2,8 +2,9 @@
 // Test mode: no SMS is sent and any 6-digit code works.
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { Button } from "../components/Button";
+import { ChoiceChips } from "../components/ChoiceChips";
 import { Card } from "../components/Card";
 import { Field } from "../components/Field";
 import { ScreenHeader } from "../components/ScreenHeader";
@@ -13,7 +14,7 @@ import { useLoad } from "../data/useLoad";
 import { useI18n } from "../i18n/LanguageProvider";
 import { cleanPhone, formatPhone, isValidCode, isValidPhone } from "../session/phone";
 import { useSession } from "../session/SessionProvider";
-import { color, radius, space } from "../theme/tokens";
+import { color, space } from "../theme/tokens";
 
 type Step = "phone" | "code" | "profile";
 
@@ -117,22 +118,12 @@ export default function SignInScreen() {
             <Txt variant="headline-md">{t("login.profile.title")}</Txt>
             <Field label={t("login.profile.name")} value={name} onChangeText={setName} autoComplete="name" error={error} />
             <Txt variant="label-lg" color={color["on-surface-variant"]}>{t("login.profile.zone")}</Txt>
-            <View style={styles.zones}>
-              {(zones.data ?? []).map((z) => {
-                const active = (zone ?? zones.data?.[0]) === z;
-                return (
-                  <Pressable
-                    key={z}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: active }}
-                    onPress={() => setZone(z)}
-                    style={[styles.zone, active && styles.zoneActive]}
-                  >
-                    <Txt variant="label-lg" color={active ? color["on-primary"] : color["on-surface"]}>{z}</Txt>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <ChoiceChips
+              label={t("login.profile.zone")}
+              options={zones.data ?? []}
+              selected={zone ?? zones.data?.[0] ?? null}
+              onSelect={setZone}
+            />
             <Button label={t("login.done")} onPress={finish} />
           </>
         )}
@@ -146,14 +137,4 @@ const styles = StyleSheet.create({
   body: { padding: space["page-margin"], gap: space.md, width: "100%", maxWidth: 480, alignSelf: "center" },
   code: { letterSpacing: 8, textAlign: "center" },
   test: { borderStyle: "dashed", borderColor: color.outline },
-  zones: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  zone: {
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: color["outline-variant"],
-    backgroundColor: color["surface-container-lowest"],
-  },
-  zoneActive: { backgroundColor: color.primary, borderColor: color.primary },
 });
