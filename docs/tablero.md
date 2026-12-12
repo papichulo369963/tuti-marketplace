@@ -27,12 +27,15 @@ Cada hito es un tramo del recorrido del usuario ([pizarra del recorrido](https:/
 | Hito | Qué cubre |
 | --- | --- |
 | 0. Base del equipo | Repo, tablero, revisión diaria, sistema visual |
-| 1. Explorar | Abrir Tuti, entrar con el teléfono, mirar productos; base de datos, SMS y fotos |
-| 2. Comprar y pagar con QR | Entrega, total en Bs, pago con QR bancario |
-| 3. Pago protegido y entrega | Dinero retenido, producto en mano, dinero liberado; reclamos |
-| 4. Vender | Verificar identidad, publicar, vender, cobrar al banco |
-| 5. Lanzamiento Android y navegador | Play Store (prueba interna) y versión web |
+| 1. Tuti estático: app y web con datos de prueba | **Va primero.** La app con datos de prueba incluidos, sin servidor ni servicios pagados; instalar en Android sin Play Store; un link para verla en el navegador |
+| 2. Explorar | Abrir Tuti, entrar con el teléfono, mirar productos |
+| 3. Comprar y pagar con QR | Entrega, total en Bs, pago con QR (simulado en la versión estática) |
+| 4. Pago protegido y entrega | Dinero retenido, producto en mano, dinero liberado; reclamos |
+| 5. Vender | Verificar identidad, publicar, vender, cobrar |
+| 6. Datos reales y publicación | Después de la versión estática: base de datos, SMS reales, fotos en la nube, cobro QR real, Pago protegido real, consulta legal, Google Play y dominio |
 | Más adelante | No entra en el lanzamiento: envíos con Yango u otros, puntos de entrega, link para TikTok Live, anuncios destacados, iPhone |
+
+Orden decidido por Julio Cesar (12 dic): primero Tuti estático, para verlo y revisarlo; después la versión con datos reales.
 
 ## Áreas
 `área: app`, `área: servidor`, `área: custodia`, `área: visual`, `área: producto`, `área: equipo`. Una tarea puede tener más de una.
