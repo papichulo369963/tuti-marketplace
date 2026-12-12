@@ -1,6 +1,6 @@
 # 0004 · Enlace de vista previa en Render
 
-**Fecha:** 2026-12-12 · **Estado:** propuesta, pendiente de revisión de Julio Cesar
+**Fecha:** 2026-12-12 · **Estado:** aprobada (Julio Cesar eligió Render el 2026-12-12)
 
 ## Decisión
 Publicar las pantallas web y el servidor juntos, en un solo paquete (`Dockerfile`), en el plan gratuito de Render. Un enlace para todo el equipo, que se actualiza solo después de cada cambio aprobado en `main`.
