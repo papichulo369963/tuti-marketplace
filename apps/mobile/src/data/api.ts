@@ -7,6 +7,10 @@ import type { DeliveryType, Order, Product, ProductDetail } from "./types";
 export type DataSource = {
   kind: "server" | "preview";
   categories(): Promise<string[]>;
+  zones(): Promise<string[]>;
+  // Sign in with a phone number and a 6-digit code (test mode: no SMS is sent).
+  sendCode(phone: string): Promise<void>;
+  verifyCode(phone: string, code: string): Promise<void>;
   discover(category: string | null): Promise<Product[]>;
   product(id: string): Promise<ProductDetail>;
   imageUrl(path: string): string | number;

@@ -24,6 +24,7 @@ Los recorridos paso a paso (comprar, vender, reclamo y panel del equipo) están 
 | C5 | El **pago con QR** todavía no está conectado a un banco. La app tiene un botón "Simular pago del banco (solo pruebas)". | Primero todo funciona con datos de prueba (ver T2). | Tú | |
 | C6 | Si el vendedor **no entrega en 5 días** desde el pago, el comprador cancela y recibe todo su dinero, sin pasar por el equipo. | Vinted cancela y devuelve el dinero a los 5 días hábiles; Shopee devuelve solo ([fuentes](investigacion-marketplaces.md#3-qué-pasa-si-el-vendedor-no-aparece)). | Provisional | |
 | C7 | **Comprador y vendedor usan la misma cuenta**, con el mismo acceso. Para vender por primera vez solo se agrega la verificación (V1). El equipo tiene su panel aparte (E1). | Tu pedido del 12 de diciembre. | Tú | |
+| C8 | **Se puede mirar sin cuenta.** La bienvenida (3 pantallas: Pago protegido, pago con QR, revisar antes de liberar) aparece la primera vez que tocas **Comprar**; luego entras con tu celular. | Ver productos no debería pedir nada; la cuenta se pide solo cuando hace falta. Stitch (01.1 a 01.3) muestra la bienvenida, pero no dice cuándo. | Provisional | |
 
 ## Vendedor
 
@@ -74,6 +75,7 @@ Los recorridos paso a paso (comprar, vender, reclamo y panel del equipo) están 
 | T8 | **Moneda en la red**: en pruebas se usa una moneda de prueba con centavos, que representa bolivianos. Cuál usar con dinero real (por ejemplo un dólar digital) se decide con el socio y el abogado. Los usuarios solo ven Bs siempre. | Ninguna fuente confirmó un socio boliviano que trabaje en Solana (investigación de pagos). | Pendiente | |
 | T9 | **Las llaves de cada persona las guarda el servidor** (nadie ve una billetera). En la red de prueba están en un archivo del servidor que nunca se sube. Con dinero real hará falta una bóveda de llaves, que puede costar. | Es la forma de que nadie sepa que hay cripto. | Provisional | |
 | T10 | La **prueba en devnet** (red de prueba pública) se corre a mano en GitHub. Necesita una llave de prueba con SOL de prueba gratis, guardada como secreto de GitHub (`DEVNET_KEYPAIR`), porque devnet ya no los regala automáticamente. Es SOL sin valor, pero alguien del equipo tiene que pedirlo y guardarlo. | Sin secretos en el repositorio. | Pendiente | |
+| T11 | En modo de prueba **no se envían SMS**: cualquier código de 6 dígitos sirve para entrar, y la app lo dice en pantalla. | Los SMS reales cuestan y llegan con la base de datos real (ver T2). | Provisional | |
 
 ## Para más adelante (no entra en el lanzamiento)
 - Envío del vendedor (Bs 15) y envío con empresas de transporte y mensajeros (por ejemplo Yango, pantalla 05.5). Ver C3.

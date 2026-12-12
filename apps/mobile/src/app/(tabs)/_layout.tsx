@@ -1,5 +1,6 @@
-// Bottom tabs. Descubrir opens first (see docs/producto/revision-pendiente.md, item 4).
+// Bottom tabs. The app opens on Descubrir (docs/producto/revision-pendiente.md).
 import { Tabs } from "expo-router/js-tabs";
+import { Platform } from "react-native";
 import { Icon, type IconName } from "../../components/Icon";
 import { useI18n } from "../../i18n/LanguageProvider";
 import { useWide } from "../../layout/useWide";
@@ -26,6 +27,8 @@ export default function TabsLayout() {
         tabBarStyle: wide ? { display: "none" } : {
           backgroundColor: color["surface-container-lowest"],
           borderTopColor: color["outline-variant"],
+          // Web has no safe-area inset, so give the label room or it is cut at the bottom edge.
+          ...(Platform.OS === "web" ? { height: 72, paddingTop: 6, paddingBottom: 10 } : null),
         },
       }}
     >

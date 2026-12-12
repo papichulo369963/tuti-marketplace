@@ -15,6 +15,7 @@ import { api } from "../../data/api";
 import type { Product } from "../../data/types";
 import { useLoad } from "../../data/useLoad";
 import { useI18n } from "../../i18n/LanguageProvider";
+import { useSession } from "../../session/SessionProvider";
 import { formatBsCard, formatBsExact } from "../../money/formatBs";
 import { color, radius, space } from "../../theme/tokens";
 
@@ -159,6 +160,12 @@ function DefectsCard({ product }: { product: Product }) {
 
 function BottomBar({ product }: { product: Product }) {
   const { t } = useI18n();
+  const { profile } = useSession();
+  const buy = () => {
+    const checkout = `/comprar/${encodeURIComponent(product.id)}`;
+    if (profile) router.push({ pathname: "/comprar/[id]", params: { id: product.id } });
+    else router.push({ pathname: "/bienvenida", params: { next: checkout } });
+  };
   const available = product.status === "Activo";
   return (
     <SafeAreaView edges={["bottom"]} style={styles.bottomBar}>
@@ -170,7 +177,7 @@ function BottomBar({ product }: { product: Product }) {
           </View>
           <Button
             label={t("product.buy")}
-            onPress={() => router.push({ pathname: "/comprar/[id]", params: { id: product.id } })}
+            onPress={buy}
             style={styles.buy}
           />
         </View>

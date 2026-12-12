@@ -5,6 +5,7 @@ import { Platform, StyleSheet, View } from "react-native";
 import { TopBar } from "../components/TopBar";
 import { LanguageProvider } from "../i18n/LanguageProvider";
 import { useWide } from "../layout/useWide";
+import { SessionProvider } from "../session/SessionProvider";
 import { useTutiFonts } from "../theme/fonts";
 import { color } from "../theme/tokens";
 
@@ -15,13 +16,15 @@ export default function RootLayout() {
 
   return (
     <LanguageProvider>
-      <StatusBar style="dark" />
-      <View style={wide ? styles.widePage : styles.page}>
-        {wide && <TopBar />}
-        <View style={wide ? styles.wide : styles.phone}>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.surface } }} />
+      <SessionProvider>
+        <StatusBar style="dark" />
+        <View style={wide ? styles.widePage : styles.page}>
+          {wide && <TopBar />}
+          <View style={wide ? styles.wide : styles.phone}>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.surface } }} />
+          </View>
         </View>
-      </View>
+      </SessionProvider>
     </LanguageProvider>
   );
 }
