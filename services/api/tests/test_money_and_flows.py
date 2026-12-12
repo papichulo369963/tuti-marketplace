@@ -57,7 +57,7 @@ def test_alex_wallet_reconciles_seed_numbers():
 
 
 def test_chat_blocks_contact_before_payment():
-    resp = client.post("/api/threads/th_p9_maya/messages", json={"text": "Escribime al 76412890 por WhatsApp"})
+    resp = client.post("/api/threads/th_p9_maya/messages", json={"text": "Escribime al 70000001 por WhatsApp"})
     assert resp.status_code == 400
     assert "después del pago" in resp.json()["detail"]
 

@@ -8,7 +8,7 @@ import { apiFetch } from "@/lib/api";
 export default function LoginPage() {
   const router = useRouter();
   const [step, setStep] = useState<"phone" | "otp" | "profile">("phone");
-  const [phone, setPhone] = useState("76412890");
+  const [phone, setPhone] = useState("70000001");
   const [otp, setOtp] = useState("");
   const [name, setName] = useState("Alex Rivera");
   const [zone, setZone] = useState("Equipetrol");
@@ -80,7 +80,7 @@ export default function LoginPage() {
                 maxLength={8}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-                placeholder="76412890"
+                placeholder="70000001"
                 className="flex-1 h-full px-3 text-base font-semibold focus:outline-none"
               />
             </div>
