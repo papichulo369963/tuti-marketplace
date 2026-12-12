@@ -63,33 +63,55 @@ Los cursos de Waylearn que compartió Julio ([fundamentos](https://waylearn.gitb
 ## Qué está probado y qué no (12-12-2026)
 
 **Probado:**
-- 15 pruebas automáticas con el programa compilado de verdad, en una copia de Solana dentro de la computadora (LiteSVM): pago y confirmación, cancelaciones, reclamo, decisión, apelación, plazos, permisos, intentos de robo y redondeo de la comisión (igual que el servidor). Corren en GitHub en cada cambio ("Programa de custodia (Solana)").
+- 15 pruebas del programa compilado de verdad, en una copia de Solana en memoria (LiteSVM): pago y confirmación, cancelaciones, reclamo, decisión, apelación, plazos, permisos, intentos de mandar el dinero a otra cuenta y redondeo de la comisión (igual que el servidor).
+- 7 pruebas del servidor contra un **nodo de Solana real corriendo localmente** (`solana-test-validator`) con el programa cargado: el servidor abre el pedido, firma por el comprador, el vendedor y el equipo, y lee los saldos de vuelta. Una de ellas recorre las mismas pantallas de siempre (pagar con QR, despachar, confirmar recepción) y comprueba que el dinero se movió en la red.
+- Las dos cosas corren en GitHub en cada cambio (revisión "Programa de custodia (Solana)").
 
 **Todavía no probado:**
-- Que el servidor de Tuti use este programa (próximo paso).
-- Que funcione en devnet, la red de prueba pública. El espacio donde se construyó no puede conectarse a devnet; se intentará desde GitHub.
+- **devnet** (la red de prueba pública). El espacio donde se construyó no puede conectarse a devnet. Hay una prueba lista en GitHub (Actions → "devnet" → "Run workflow") que publica el programa con llaves nuevas, pide SOL de prueba gratis y corre las pruebas del servidor contra devnet. Su resultado se anotará aquí. El SOL gratis de devnet tiene límites, así que puede fallar por eso y no por el programa.
+- El enlace de vista previa sigue en modo simulado: Render no tiene un nodo de Solana y devnet necesita llaves con SOL de prueba.
 - Revisión de seguridad por una persona externa (auditoría). Es obligatoria antes de usar dinero real.
-- Qué moneda usar con dinero real. En las pruebas se usa una moneda de prueba con 2 decimales, como centavos de boliviano.
+- Qué moneda usar con dinero real. En las pruebas se usa una moneda de prueba con 2 decimales, como centavos de boliviano. El pago con QR del banco se representa creando esa moneda de prueba; con dinero real lo haría un socio con licencia.
+- Dónde se guardan las llaves con dinero real. Hoy, en la red de prueba, están en un archivo del servidor que nunca se sube al repositorio. Con dinero real hace falta una bóveda de llaves.
+
+## Lo que el servidor todavía no conecta
+
+- **Cancelar antes de los 5 días**: el programa solo deja cancelar al vendedor, o al comprador después del plazo. En modo Solana, si el comprador intenta cancelar antes, el servidor le dice que puede abrir un reclamo o esperar el plazo.
+- **Decisiones del equipo**: en modo Solana, "Liberar", "Devolver" o "Dividir" en el panel quedan como decisión; el dinero se mueve cuando pasan 3 días sin apelación. El servidor aún no tiene el botón "Apelar" ni el paso que paga al cerrar el plazo, y sin inicio de sesión del equipo firma todo como "miembro 1".
 
 ## Qué existe antes del hackathon de enero
 
 Para que lo agregado durante el evento (22 al 25 de enero de 2027) se pueda mostrar aparte, esto es lo que ya existe al 12-12-2026:
 - El programa con los pasos de arriba y sus 15 pruebas.
-- La revisión automática en GitHub.
+- La conexión del servidor (`services/api/app/domain/escrow_chain/`), activada con `TUTI_SETTLEMENT=solana`, y sus 7 pruebas contra un nodo local.
+- La revisión automática en GitHub y la prueba manual en devnet.
 
 Lo que se agregue después se anotará en `docs/BITACORA.md` con su fecha.
 
 ## Cómo probarlo (para quien programa)
 
-Necesitas Rust, [Solana CLI 3.1.10 y Anchor 1.1.2](https://solana.com/docs/intro/installation/dependencies).
+Necesitas Rust, Python 3.12, [Solana CLI 3.1.10 y Anchor 1.1.2](https://solana.com/docs/intro/installation/dependencies).
 
 ```bash
+# 1. El programa y sus 15 pruebas
 cd chain/escrow
-anchor build --ignore-keys   # compila el programa
-cargo test                   # corre las 15 pruebas
+anchor build --ignore-keys
+cargo test
+
+# 2. Un nodo de Solana local con el programa cargado (déjalo abierto)
+solana-test-validator --reset \
+  --bpf-program EwQR9ZR9LNEsBAy6CoK9gvGXWsxmkdFutkX6gdTFGnym target/deploy/tuti_escrow.so
+
+# 3. En otra terminal: el servidor contra ese nodo
+cd services/api
+pip install -r requirements.txt
+TUTI_SOLANA_RPC=http://127.0.0.1:8899 python -m pytest -v tests/test_solana_escrow.py
+
+# 4. O el servidor completo usando el programa (la app y las pantallas lo usan sin cambiar nada)
+TUTI_SETTLEMENT=solana TUTI_SOLANA_RPC=http://127.0.0.1:8899 uvicorn app.main:app
 ```
 
-Las llaves de prueba se crean al momento y nunca se guardan en el repositorio.
+La primera vez, el servidor crea su propia moneda de prueba y los ajustes del programa con `EscrowChain.setup()` (lo hacen las pruebas). Las llaves de prueba se crean al momento y nunca se guardan en el repositorio.
 
 ## Archivos
 
@@ -99,4 +121,6 @@ Las llaves de prueba se crean al momento y nunca se guardan en el repositorio.
 | `programs/tuti_escrow/src/state.rs` | Qué se guarda de cada pedido y de la configuración |
 | `programs/tuti_escrow/src/instructions/` | Un archivo por grupo de pasos: configuración, abrir, reclamo, pagar |
 | `programs/tuti_escrow/tests/` | Las pruebas |
-| `idl/tuti_escrow.json` | Descripción del programa que usa el servidor para hablarle |
+| `idl/tuti_escrow.json` | Descripción del programa; una prueba revisa que el servidor le hable igual |
+| `../../services/api/app/domain/escrow_chain/` | La parte del servidor que habla con el programa |
+| `../../.github/workflows/devnet.yml` | La prueba manual en devnet |

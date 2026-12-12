@@ -1,4 +1,4 @@
-"""Almacén en memoria con respaldo JSON para TUTI MVP."""
+"""Almacén en memoria con respaldo JSON para Tuti."""
 
 from __future__ import annotations
 
