@@ -53,6 +53,8 @@ Los recorridos paso a paso (comprar, vender, reclamo y panel del equipo) están 
 | A7 | Lo **consistente** va antes que lo pulido: mismos colores, textos, íconos y estilo en la app, el sitio y el panel. | Tu pedido. | Tú | |
 | A8 | El ícono de la app Android todavía es el de fábrica. | Falta el archivo del logo para el ícono. | Pendiente | |
 | A9 | Las pantallas web antiguas dicen **"Mi billetera"**. Al pasarlas a la app nueva se llamará **"Mi dinero"**. | "Billetera" puede hacer pensar en billeteras digitales; el usuario no debe sospechar cómo funciona por dentro. La app nueva ya revisa en sus pruebas que no aparezcan palabras como cripto, Solana o token. | Provisional | |
+| A10 | **Página de presentación** (`/conoce/`): habla a quien compra y a quien vende con la promesa "Compra y vende en Bolivia. Los dos, seguros." Usa tus dibujos de Stitch. No muestra la comisión ni un contacto todavía. | Tu pedido del 12 de diciembre; la comisión espera al modelo de negocio. | Provisional | |
+| A11 | En la página, **Abrir Tuti** lleva al sitio web. Android dice "pronto", sin insignias de tiendas. | No prometer lo que todavía no existe. | Provisional | |
 
 ## Configuración técnica
 
