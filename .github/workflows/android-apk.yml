@@ -1,0 +1,59 @@
+# Builds the Android app file (APK) of apps/mobile.
+# On a pull request that changes the app: builds it and keeps the file for 7 days (to test).
+# On main: publishes it on GitHub Releases, so anyone can download and install it
+# without Google Play.
+name: android-apk
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/mobile/**", "packages/ui/**", "data/seed/**", ".github/workflows/android-apk.yml"]
+  pull_request:
+    paths: ["apps/mobile/**", ".github/workflows/android-apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: App Android (APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: npm ci
+      # Generates the android/ folder from app.json (never committed).
+      - run: npx expo prebuild --platform android --no-install
+      - run: ./gradlew assembleRelease --no-daemon
+        working-directory: apps/mobile/android
+      - run: cp android/app/build/outputs/apk/release/app-release.apk tuti.apk
+      - uses: actions/upload-artifact@v5
+        with:
+          name: tuti-apk
+          path: apps/mobile/tuti.apk
+          retention-days: 7
+      - name: Publish on GitHub Releases
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="app-1.0.${{ github.run_number }}"
+          gh release create "$VERSION" tuti.apk \
+            --title "Tuti para Android ($VERSION)" \
+            --notes "App de Tuti para instalar en Android sin Play Store. Descarga tuti.apk en el celular, ábrelo y acepta instalar apps de esta fuente. Usa datos de prueba: no mueve dinero real." \
+            --latest

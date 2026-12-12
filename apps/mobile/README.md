@@ -16,6 +16,11 @@ La app instalable de Tuti, hecha con Expo (React Native, TypeScript). Un solo c�
 - Si la variable `EXPO_PUBLIC_API_URL` tiene la dirección del servidor (`services/api`), la app le pide los datos a él.
 - Si está vacía, la app usa **datos de prueba** guardados dentro de ella (`data/seed/tuti_seed.json`). Así se puede ver en el navegador o en el celular sin servidor. Los cambios se pierden al cerrar.
 
+## Instalarla en Android (sin Play Store)
+Cada cambio que llega a `main` arma el archivo `tuti.apk` y lo publica en [Releases](https://github.com/papichulo369963/tuti-marketplace/releases/latest). Se descarga en el celular, se abre y se acepta instalar apps de esta fuente. El archivo lo arma `.github/workflows/android-apk.yml`; la carpeta `android/` se genera en ese momento y nunca se guarda en el repo.
+
+El nombre interno de la app para Android es `bo.tuti.app`. Se puede cambiar hasta que se suba a Google Play; después queda fijo.
+
 ## Cómo verla
 Necesitas Node.js instalado. Desde esta carpeta:
 
