@@ -68,7 +68,7 @@ Los cursos de Waylearn que compartió Julio ([fundamentos](https://waylearn.gitb
 - Las dos cosas corren en GitHub en cada cambio (revisión "Programa de custodia (Solana)").
 
 **Todavía no probado:**
-- **devnet** (la red de prueba pública). El espacio donde se construyó no puede conectarse a devnet. Hay una prueba lista en GitHub (Actions → "devnet" → "Run workflow") que publica el programa con llaves nuevas, pide SOL de prueba gratis y corre las pruebas del servidor contra devnet. Su resultado se anotará aquí. El SOL gratis de devnet tiene límites, así que puede fallar por eso y no por el programa.
+- **devnet** (la red de prueba pública). Se intentó el 12-12-2026 desde GitHub ([ejecución](https://github.com/papichulo369963/tuti-marketplace/actions/runs/49020772290)): el programa compiló, pero devnet rechazó todos los pedidos de SOL de prueba y por eso no se publicó. La guía oficial lo explica: [la red de prueba pública ya no regala SOL por RPC](https://solana.com/developers/guides/getstarted/solana-token-airdrop-and-faucets); hay que pedirlos en una página (faucet) para una llave de prueba. La prueba ("Actions → devnet → Run workflow") ya está lista para cuando alguien del equipo guarde esa llave en GitHub; los pasos están al inicio de `.github/workflows/devnet.yml`.
 - El enlace de vista previa sigue en modo simulado: Render no tiene un nodo de Solana y devnet necesita llaves con SOL de prueba.
 - Revisión de seguridad por una persona externa (auditoría). Es obligatoria antes de usar dinero real.
 - Qué moneda usar con dinero real. En las pruebas se usa una moneda de prueba con 2 decimales, como centavos de boliviano. El pago con QR del banco se representa creando esa moneda de prueba; con dinero real lo haría un socio con licencia.
@@ -84,7 +84,7 @@ Los cursos de Waylearn que compartió Julio ([fundamentos](https://waylearn.gitb
 Para que lo agregado durante el evento (22 al 25 de enero de 2027) se pueda mostrar aparte, esto es lo que ya existe al 12-12-2026:
 - El programa con los pasos de arriba y sus 15 pruebas.
 - La conexión del servidor (`services/api/app/domain/escrow_chain/`), activada con `TUTI_SETTLEMENT=solana`, y sus 7 pruebas contra un nodo local.
-- La revisión automática en GitHub y la prueba manual en devnet.
+- La revisión automática en GitHub y la prueba manual en devnet (lista, todavía sin SOL de prueba).
 
 Lo que se agregue después se anotará en `docs/BITACORA.md` con su fecha.
 
@@ -112,6 +112,8 @@ TUTI_SETTLEMENT=solana TUTI_SOLANA_RPC=http://127.0.0.1:8899 uvicorn app.main:ap
 ```
 
 La primera vez, el servidor crea su propia moneda de prueba y los ajustes del programa con `EscrowChain.setup()` (lo hacen las pruebas). Las llaves de prueba se crean al momento y nunca se guardan en el repositorio.
+
+Las librerías de Anchor están fijadas en la versión exacta 1.1.2, la misma de la herramienta, como pide la guía de instalación.
 
 ## Archivos
 
