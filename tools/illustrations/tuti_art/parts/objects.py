@@ -45,5 +45,17 @@ def shield_check(cx, cy, cls="badge"):
         class_=cls)
 
 
+def banknote(x, y, w=104, h=56, tone="tertiary", trim="tertiary-container"):
+    """Green banknote seen from the front. (x, y) = top-left. Plain shapes, no text or numbers."""
+    return "".join([
+        rect(x, y, w, h, C[tone], rx=8),
+        rect(x + 6, y + 6, w - 12, h - 12, C[trim], rx=5),
+        rect(x + 10, y + 10, w - 20, h - 20, C[tone], rx=3),
+        circle(x + w / 2, y + h / 2, h * 0.22, C[trim]),
+        circle(x + 20, y + h / 2, 3, C[trim]),
+        circle(x + w - 20, y + h / 2, 3, C[trim]),
+    ])
+
+
 def ground_shadow(cx, cy, rx):
     return f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{rx / 10}" fill="{C["shadow"]}"/>'

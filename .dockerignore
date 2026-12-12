@@ -1,0 +1,15 @@
+.git
+.github
+**/node_modules
+**/.next
+**/__pycache__
+**/.venv
+.env
+.env.*
+!.env.example
+data/runtime
+docs
+apps
+chain
+packages
+tools
