@@ -201,7 +201,7 @@ h3 { font-size: 20px; line-height: 26px; letter-spacing: -0.2px; }
 /* Woven motifs from packages/ui/motifs, drawn on a pixel grid: shown at whole
    multiples of their grid so the edges stay sharp. One per section at most. */
 .motif-river {
-  height: 20px; max-width: 1080px; margin: 0 auto;
+  height: 20px; max-width: 760px; opacity: 0.5; /* same width as the FAQ below; quieter than the heading */
   background: url("assets/motifs/mayu-kinku.svg") repeat-x center / 32px 20px;
   image-rendering: pixelated;
 }
