@@ -12,19 +12,17 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "apps" / "landing" / "src"
 DIST = ROOT / "apps" / "landing" / "dist"
 ILLUSTRATIONS = ROOT / "packages" / "ui" / "illustrations"
-ART = ROOT / "packages" / "ui" / "art"
 TOKENS = ROOT / "packages" / "ui" / "tokens.json"
 
 # Illustrations the page shows, as paths inside packages/ui/illustrations/.
 USED = [
     "logo/llama.svg",
+    "guide/guia-saludo.svg",
+    "guide/guia-paquete.svg",
+    "pago-con-qr.svg",
+    "pago-protegido.svg",
+    "pago-liberado.svg",
     "patterns/fondo-escalonado.svg",
-]
-
-# Julio's Stitch drawings and their shared entrance (packages/ui/art), copied to assets/art/.
-USED_ART = [
-    "art.css",
-    "guide-waving.webp",
 ]
 
 
@@ -56,10 +54,6 @@ def build() -> Path:
         target = DIST / "assets" / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ILLUSTRATIONS / rel, target)
-    for name in USED_ART:
-        target = DIST / "assets" / "art" / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ART / name, target)
     tokens = json.loads(TOKENS.read_text(encoding="utf-8"))
     (DIST / "tokens.css").write_text(tokens_css(tokens), encoding="utf-8")
     return DIST

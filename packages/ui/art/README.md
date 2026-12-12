@@ -8,11 +8,11 @@ La web, la app del teléfono y la página de presentación usan **estos mismos a
 
 - Web: `frontend/scripts/sync-art.mjs` los copia a `frontend/public/art/` antes de `dev` y `build`.
 - App: `apps/mobile/src/theme/illustrations.ts` y el componente `<Art />`.
-- Página de presentación: `tools/landing/build.py` (lista `USED_ART`).
+- Página de presentación: la copia `tools/landing/build.py` (pendiente en el cambio de la página).
 
 | Archivo | De qué pantalla de Stitch viene | Dónde se usa hoy |
 | --- | --- | --- |
-| `guide-waving.webp` | 01.1 Bienvenida (escritorio) | Bienvenida 1, pedidos vacíos (app), portada de la página de presentación |
+| `guide-waving.webp` | 01.1 Bienvenida (escritorio) | Bienvenida 1, pedidos vacíos (app) |
 | `llama-camera.webp` | 01.2 Bienvenida 2/3 | Bienvenida 2 |
 | `armadillo-store.webp` | 01.3 Bienvenida 3/3 | Bienvenida 3 |
 | `guide-celebrating.webp` | 04.3 Pago recibido | Pago recibido, recepción confirmada, pago liberado (app) |
