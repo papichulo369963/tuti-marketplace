@@ -33,9 +33,14 @@ a { color: var(--color-primary); }
   background: var(--color-surface-bright);
   border-bottom: 1px solid var(--color-outline-variant);
 }
-.brand {
-  display: flex; align-items: center; gap: var(--space-sm);
-  font: 700 22px/28px var(--font-display); color: var(--color-on-surface); text-decoration: none;
+/* Stitch logo lockup: red shield mark, "TUTI", slogan with the small flag. */
+.brand { display: flex; align-items: center; gap: var(--space-sm); text-decoration: none; }
+.brand-text { display: flex; flex-direction: column; white-space: nowrap; }
+.nav .btn { white-space: nowrap; }
+.brand-name { font: 700 18px/22px var(--font-display); color: var(--color-on-surface); }
+.brand-slogan {
+  display: flex; align-items: center; gap: 6px;
+  font: 600 12px/16px var(--font-body); color: var(--color-on-surface-variant);
 }
 .nav nav { display: flex; gap: var(--space-lg); margin-left: auto; }
 .nav nav a { color: var(--color-on-surface-variant); text-decoration: none; font-weight: 500; }
@@ -225,4 +230,12 @@ h3 { font-size: 20px; line-height: 26px; letter-spacing: -0.2px; }
   .band { grid-template-columns: 1fr; padding: var(--space-lg); }
   .band-art { width: 160px; }
   .head-art { width: 120px; }
+}
+
+/* The slogan shows once: in the logo on wide screens, as the hero label on phones,
+   where it does not fit beside the buttons. */
+.hero-eyebrow { display: none; }
+@media (max-width: 600px) {
+  .brand-slogan { display: none; }
+  .hero-eyebrow { display: block; }
 }
