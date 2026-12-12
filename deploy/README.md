@@ -2,9 +2,17 @@
 
 Esta carpeta, junto con el `Dockerfile` de la raíz, pone Tuti en internet con un enlace que cualquiera del equipo puede abrir en el navegador para ver las pantallas y dar comentarios.
 
+## Qué hay en el enlace
+
+| Dirección | Qué muestra |
+| --- | --- |
+| `/` | Las 23 pantallas web (`frontend/`), con el servidor |
+| `/app/` | La app del celular en su versión de navegador (`apps/mobile/`), con sus datos de prueba |
+| `/conoce/` | La página de presentación (`apps/landing/`) |
+
 ## Qué hace
 
-- Arma **un solo paquete** con las pantallas web (`frontend/`) y el servidor (`services/api/`). El servidor queda escondido dentro del paquete; las pantallas le hablan por la misma dirección (`/api/...`).
+- Arma **un solo paquete** con las pantallas web (`frontend/`), el servidor (`services/api/`), la app del celular para navegador y la página de presentación. El servidor queda escondido dentro del paquete; las pantallas le hablan por la misma dirección (`/api/...`).
 - `start.sh` enciende las dos partes cuando el servicio arranca.
 - Se publica en **Render**, plan gratuito.
 - Cada vez que se fusiona un cambio en `main` y las revisiones automáticas pasan, `.github/workflows/deploy-preview.yml` le pide a Render que actualice el enlace.

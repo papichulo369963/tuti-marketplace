@@ -4,6 +4,7 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
+| 2026-12-12 | Claude (para Julio Cesar) | Enlace de vista previa: la app del celular en `/app/` y la página de presentación en `/conoce/`, en el mismo enlace | [PR #54](https://github.com/papichulo369963/tuti-marketplace/pull/54) |
 | 2026-12-12 | Claude (para Julio Cesar) | App: comprar, pagar con QR, pedido con dinero retenido y código, confirmar recepción y liberar el pago; pestaña Pedidos; en el navegador mantiene ancho de celular | [PR #50](https://github.com/papichulo369963/tuti-marketplace/pull/50) |
 | 2026-12-12 | Claude (para Julio Cesar) | Enlace de vista previa: pantallas y servidor en un solo paquete (`Dockerfile`, `deploy/`), publicado en Render gratis y actualizado solo desde `main` | [PR #44](https://github.com/papichulo369963/tuti-marketplace/pull/44) |
 | 2026-12-12 | Claude (para Julio Cesar) | Página de presentación de Tuti (borrador, `apps/landing/`): promesa, Pago protegido en 4 pasos, funciones, "Pruébalo aquí", dónde usar Tuti; español e inglés. Nueva ilustración "pago liberado" y revisión automática de ilustraciones y página | [PR #51](https://github.com/papichulo369963/tuti-marketplace/pull/51) |
