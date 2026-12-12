@@ -1,4 +1,4 @@
-"""Writes every motif in motifs.py to packages/ui/motifs/<name>.svg. Run: python tools/motifs/build.py"""
+"""Writes every motif in motifs.py to packages/ui/motifs/<name>.svg. Run: python tools/motifs/build_motifs.py"""
 import sys
 from pathlib import Path
 
