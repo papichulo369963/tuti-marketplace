@@ -27,15 +27,29 @@ document.documentElement.classList.add("js");
   toggle.addEventListener("click", () => setLanguage(document.documentElement.lang === "en" ? "es" : "en"));
   setLanguage(localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "es");
 
-  // Sections fade in once when they reach the screen.
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-in");
-      // Drawings play their one entrance (art.css) when the person reaches them.
-      entry.target.querySelectorAll("img[data-art]").forEach((img) => img.classList.add("tuti-art"));
-      observer.unobserve(entry.target);
+  // Sections fade in once when they reach the screen. Nothing may stay hidden:
+  // with reduced motion, without IntersectionObserver, or for anything already
+  // on or above the screen when the page opens (e.g. reloaded mid-page), show it at once.
+  const show = (el) => {
+    el.classList.add("is-in");
+    // Drawings play their one entrance (art.css) when the person reaches them.
+    el.querySelectorAll("img[data-art]").forEach((img) => img.classList.add("tuti-art"));
+  };
+  const items = document.querySelectorAll(".reveal");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || !("IntersectionObserver" in window)) {
+    items.forEach(show);
+  } else {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        show(entry.target);
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
+    items.forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight) show(el);
+      else observer.observe(el);
     });
-  }, { threshold: 0.15 });
-  document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  }
 })();

@@ -15,6 +15,11 @@ const SCREENS = { producto: "/producto/P7", resumen: "/comprar/P7", pedidos: "/p
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  // Buying needs a signed-in person: save an example profile the way the app does (web storage).
+  await page.addInitScript(() => {
+    localStorage.setItem("tuti.welcomeSeen", "1");
+    localStorage.setItem("tuti.profile", JSON.stringify({ phone: "70000001", name: "Ana", zone: "Equipetrol" }));
+  });
   for (const [name, route] of Object.entries(SCREENS)) {
     await page.goto(APP_URL + route);
     await page.waitForTimeout(2000);
