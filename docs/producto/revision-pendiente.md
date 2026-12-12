@@ -47,11 +47,11 @@ Los recorridos paso a paso (comprar, vender, reclamo y panel del equipo) están 
 | A1 | Se escribe **Tuti**. | | Tú | |
 | A2 | **Ilustraciones**: tus dibujos de Stitch tal cual, con animaciones simples (aparecer, rebotar, confeti). | Elegiste "tu arte de Stitch, tal cual". | Tú | |
 | A3 | Solo hay **7 dibujos** disponibles. Los otros 12 de la guía de ilustración no se pudieron sacar de Stitch, así que se trabaja con esos 7. | Los 12 están guardados en Stitch como enlaces a los que no podemos llegar. | Provisional | |
-| A4 | **Logo**: el de Stitch (cuadro rojo con escudo, "Tuti", lema y bandera). La llama solo aparece donde tus dibujos la tienen. | Stitch usa ese logo en todas las pantallas. | Provisional | |
+| A4 | **Logo**: el de Stitch (cuadro rojo con escudo, letras "TUTI" como en Stitch, lema y bandera). La llama solo aparece donde tus dibujos la tienen. | Stitch usa ese logo en todas las pantallas. | Provisional | |
 | A5 | **Íconos**: Material Symbols (los de Stitch) en todo el producto. | Coinciden con Stitch y son de uso libre. | Provisional | |
 | A6 | Fondo **escalonado andino** y botones con **degradado muy suave**. | | Tú | |
 | A7 | Lo **consistente** va antes que lo pulido: mismos colores, textos, íconos y estilo en la app, el sitio y el panel. | Tu pedido. | Tú | |
-| A8 | El ícono de la app Android todavía es el de fábrica. | Falta el archivo del logo para el ícono. | Pendiente | |
+| A8 | El ícono de la app Android ahora es el cuadro rojo con escudo del logo de Stitch. | Antes era el ícono de fábrica. | Provisional | |
 | A9 | Las pantallas web antiguas dicen **"Mi billetera"**. Al pasarlas a la app nueva se llamará **"Mi dinero"**. | "Billetera" puede hacer pensar en billeteras digitales; el usuario no debe sospechar cómo funciona por dentro. La app nueva ya revisa en sus pruebas que no aparezcan palabras como cripto, Solana o token. | Provisional | |
 
 ## Configuración técnica
