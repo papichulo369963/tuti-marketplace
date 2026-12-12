@@ -1,6 +1,6 @@
 # Ilustraciones (packages/ui/illustrations)
 
-Dibujos SVG de TUTI. **No se editan a mano**: los genera [`tools/illustrations/`](../../../tools/illustrations/README.md). Para cambiar uno, cambia su escena o sus piezas allá y vuelve a correr el generador.
+Dibujos SVG de Tuti. **No se editan a mano**: los genera [`tools/illustrations/`](../../../tools/illustrations/README.md). Para cambiar uno, cambia su escena o sus piezas allá y vuelve a correr el generador.
 
 | Archivo | Dónde se usa |
 | --- | --- |
@@ -9,4 +9,4 @@ Dibujos SVG de TUTI. **No se editan a mano**: los genera [`tools/illustrations/`
 | `pago-protegido.svg` | Cómo funciona Pago protegido. El candado se cierra y aparece el escudo. |
 | `pago-con-qr.svg` | Pagar con QR. |
 | `busqueda-vacia.svg` | Búsqueda sin resultados. |
-| `logo/llama.svg` | Logo TUTI. |
+| `logo/llama.svg` | Logo Tuti. |

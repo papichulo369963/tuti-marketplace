@@ -1,5 +1,7 @@
 # Diseño de Tuti
 
+El nombre se escribe **Tuti** en los textos (decisión de Julio, 2026-12-12). El logo mantiene su letra actual.
+
 El estilo de Tuti se llama **Andean Editorial Modern**: fondos claros y cálidos, rojo de Bolivia para las acciones, amarillo para el dinero retenido, verde para la protección, y una franja tricolor de 3 px arriba de cada pantalla.
 
 Esta guía es la versión escrita de `tuti_design_system.md`, del proyecto Stitch del equipo (exportado el 2026-12-12). Julio Cesar decidió el 2026-12-12 mantener ese sistema. Aquí no se cambia nada de él: lo que falta decidir está en **Puntos abiertos**, al final.
@@ -111,5 +113,4 @@ Degradado vertical muy suave, casi invisible (decisión de Julio, 2026-12-12).
 
 1. **Fondo de página.** El patrón de rombos se reemplaza por uno boliviano, simple y elegante. Opciones: chakana, franjas de aguayo o escalonado andino.
 2. **Estilo de las ilustraciones.** Falta una referencia (app o ilustración) del estilo que quiere Julio, y saber qué no le gusta de las animaciones actuales.
-3. **Nombre escrito.** ¿Se escribe "TUTI" en mayúsculas?
-4. **Colores de piel, pelo y cartón** en `tokens.json > illustration` son una propuesta de Claude basada en las poses de Stitch.
+3. **Colores de piel, pelo y cartón** en `tokens.json > illustration` son una propuesta de Claude basada en las poses de Stitch.

@@ -14,8 +14,8 @@ def guia_saludo():
         style.accent_spark(44, 112), style.accent_dot(206, 92),
     ])
     css = motion.css([("arm", "wave", "170px 210px"), ("eyes", "blink", "120px 132px")])
-    return document(guide.VIEW_BOX, *guide.SIZE, "Guía de TUTI saludando",
-                    "La guía de TUTI sonríe y saluda con la mano.", body, css)
+    return document(guide.VIEW_BOX, *guide.SIZE, "Guía de Tuti saludando",
+                    "La guía de Tuti sonríe y saluda con la mano.", body, css)
 
 
 def guia_paquete():
@@ -27,8 +27,8 @@ def guia_paquete():
         style.accent_spark(196, 120, tone="tertiary-container"),
     ])
     css = motion.css([("lift", "float", "120px 250px"), ("eyes", "blink", "120px 132px")])
-    return document(guide.VIEW_BOX, *guide.SIZE, "Guía de TUTI con tu paquete",
-                    "La guía de TUTI sostiene un paquete con lazo verde: tu pedido está listo.", body, css)
+    return document(guide.VIEW_BOX, *guide.SIZE, "Guía de Tuti con tu paquete",
+                    "La guía de Tuti sostiene un paquete con lazo verde: tu pedido está listo.", body, css)
 
 
 def pago_protegido():
@@ -86,7 +86,7 @@ def busqueda_vacia():
 
 
 def logo_llama():
-    return document(llama.VIEW_BOX, 44, 44, "Logo TUTI", "La llama de TUTI con lentes.", llama.llama_head())
+    return document(llama.VIEW_BOX, 44, 44, "Logo Tuti", "La llama de Tuti con lentes.", llama.llama_head())
 
 
 SCENES = {

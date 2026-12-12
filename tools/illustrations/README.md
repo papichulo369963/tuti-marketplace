@@ -1,6 +1,6 @@
 # Generador de ilustraciones (tools/illustrations)
 
-Un programa en Python que dibuja **todas** las ilustraciones SVG de TUTI. Cada dibujo es distinto, pero todos salen de las mismas piezas, los mismos colores y las mismas reglas, así que siempre se ven de la misma familia.
+Un programa en Python que dibuja **todas** las ilustraciones SVG de Tuti. Cada dibujo es distinto, pero todos salen de las mismas piezas, los mismos colores y las mismas reglas, así que siempre se ven de la misma familia.
 
 ## Cómo usarlo
 
@@ -14,7 +14,7 @@ python -m pytest tools/illustrations/tests    # revisa que todo cumpla las regla
 | Archivo | Qué hace |
 | --- | --- |
 | `tuti_art/palette.py` | Lee los colores de `packages/ui/tokens.json`. Ningún dibujo escribe un color a mano. |
-| `tuti_art/style.py` | El estilo TUTI como código: fondo suave detrás, sombra en el piso, pequeños destellos. |
+| `tuti_art/style.py` | El estilo Tuti como código: fondo suave detrás, sombra en el piso, pequeños destellos. |
 | `tuti_art/motion.py` | Animaciones listas (saludar, parpadear, cerrar candado, aparecer, flotar), con su versión para "reducir movimiento". |
 | `tuti_art/parts/guide.py` | Piezas de la guía: pelo, cabeza, cara, polera con puños tricolor, brazos, manos. |
 | `tuti_art/parts/objects.py` | Objetos: paquete, caja, candado, escudo. |
