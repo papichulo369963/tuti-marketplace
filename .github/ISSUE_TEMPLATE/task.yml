@@ -1,0 +1,43 @@
+name: Tarea
+description: Una pieza de trabajo para el tablero
+title: "[Tarea] "
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué
+      description: Qué hay que hacer, en palabras simples.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Por qué
+      description: Por qué importa para los usuarios de Tuti o para el equipo.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Terminado cuando
+      description: Cómo cualquiera puede comprobar que está listo.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - App (apps/mobile)
+        - Servidor (services/api)
+        - Custodia (chain/escrow)
+        - Visual (packages/ui, docs/diseno)
+        - Documentación / producto
+        - Equipo / configuración
+    validations:
+      required: true
+  - type: textarea
+    id: needs
+    attributes:
+      label: Necesita antes
+      description: Otros issues o respuestas de los que depende (opcional).

@@ -14,7 +14,7 @@ npm-debug.log*
 .env
 .env.local
 .env.*.local
-data/processed/tuti_state.json
+data/runtime/
 
 # OS / Editor
 .DS_Store
