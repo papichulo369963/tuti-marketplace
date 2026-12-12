@@ -67,6 +67,8 @@ export type Order = {
   buyer_paid_bob: number;
   state: OrderState;
   delivery_code: string | null;
+  // Set when the delivery code was typed wrong too many times.
+  code_locked?: boolean;
   created_at: string;
   deadline_label: string;
   qr_payload?: string;

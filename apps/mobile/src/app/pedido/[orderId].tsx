@@ -11,6 +11,7 @@ import { JourneySteps } from "../../components/JourneySteps";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { StatusPill } from "../../components/StatusPill";
 import { Txt } from "../../components/Txt";
+import { rules } from "../../config/rules";
 import { api } from "../../data/api";
 import { canConfirmReceipt, orderStatus } from "../../data/orderStatus";
 import type { Order } from "../../data/types";
@@ -63,16 +64,26 @@ function OrderBody({ order }: { order: Order }) {
         <Button label={t("order.payNow")} onPress={() => router.push({ pathname: "/pago/[orderId]", params: { orderId: order.id } })} />
       )}
 
-      {order.delivery_code && canConfirmReceipt(order.state) && (
-        <Card style={styles.codeCard}>
-          <Txt variant="label-md" color={color["on-surface-variant"]}>{t("order.code.title")}</Txt>
-          <Txt variant="display-lg-mobile" style={styles.code}>{formatCode(order.delivery_code)}</Txt>
-          <Txt variant="body-md" color={color["on-surface-variant"]}>{t("order.code.body")}</Txt>
+      {canConfirmReceipt(order.state) && order.delivery_type === "en_mano" && (
+        <Card>
+          <Txt variant="title-md">{t("order.handover.title")}</Txt>
+          <Txt variant="body-md" color={color["on-surface-variant"]}>
+            {t("order.handover.body", { days: rules.sellerHandoverDays })}
+          </Txt>
         </Card>
       )}
 
-      {canConfirmReceipt(order.state) && (
-        <Button label={t("order.haveIt")} onPress={() => router.push({ pathname: "/confirmar/[orderId]", params: { orderId: order.id } })} />
+      {order.code_locked && (
+        <Card style={styles.alert}>
+          <Txt variant="body-md" color={color.error}>{t("code.locked")}</Txt>
+        </Card>
+      )}
+
+      {canConfirmReceipt(order.state) && !order.code_locked && (
+        <Button
+          label={order.delivery_type === "en_mano" ? t("order.haveItCode") : t("order.haveIt")}
+          onPress={() => router.push({ pathname: "/confirmar/[orderId]", params: { orderId: order.id } })}
+        />
       )}
 
       {order.state === "Liberado" && (
@@ -85,10 +96,6 @@ function OrderBody({ order }: { order: Order }) {
   );
 }
 
-function formatCode(code: string): string {
-  return code.length === 6 ? `${code.slice(0, 3)} ${code.slice(3)}` : code.split("").join(" ");
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color["background-aguayo"] },
   loading: { marginTop: space.section },
@@ -96,8 +103,7 @@ const styles = StyleSheet.create({
   productRow: { flexDirection: "row", alignItems: "center", gap: space.md },
   thumb: { width: 56, height: 56, borderRadius: radius.default },
   flex: { flex: 1 },
-  codeCard: { alignItems: "center", borderColor: color.primary },
-  code: { letterSpacing: 4 },
+  alert: { borderColor: color.error },
   done: { alignItems: "center" },
   center: { textAlign: "center" },
 });

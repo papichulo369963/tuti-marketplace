@@ -4,6 +4,8 @@
 import seed from "../../../../../data/seed/tuti_seed.json";
 import type { DeliveryType, Order, Product } from "../types";
 import { calculateOrderAmounts } from "../../money/amounts";
+import { newDeliveryCode } from "../../config/deliveryCode";
+import { rules } from "../../config/rules";
 
 const BUYER = "@alex.rivera"; // the server's test user
 const orders: Order[] = (seed.orders as unknown as (Order & { buyer_handle: string })[])
@@ -48,7 +50,7 @@ export function createOrder(product: Product, delivery: DeliveryType): Order {
     state: "Esperando pago",
     delivery_code: null,
     created_at: nowLabel(),
-    deadline_label: "QR válido por 15 minutos",
+    deadline_label: `QR válido por ${rules.qrValidMinutes} minutos`,
   };
   orders.unshift(order);
   return { ...order };
@@ -66,8 +68,8 @@ export function payOrder(id: string): Order {
     if (o.state !== "Esperando pago") return;
     o.state = "Pagado (retenido)";
     if (o.delivery_type === "en_mano") {
-      o.delivery_code = String(Math.floor(100000 + Math.random() * 900000));
-      o.deadline_label = "Coordinar entrega en mano (5 días)";
+      o.delivery_code = newDeliveryCode();
+      o.deadline_label = `Coordinar entrega en mano (${rules.sellerHandoverDays} días)`;
     } else {
       o.deadline_label = "El vendedor tiene 48 h para despachar";
     }
@@ -79,4 +81,23 @@ export function confirmOrder(id: string): Order {
     o.state = "Liberado";
     o.deadline_label = "Pago liberado al vendedor";
   });
+}
+
+const wrongTries = new Map<string, number>();
+
+// Same check as the server's verify-delivery-code: wrong codes count, and the
+// code locks after rules.deliveryCodeMaxTries tries.
+export function checkDeliveryCode(id: string, code: string): void {
+  const o = orders.find((x) => x.id === id);
+  if (!o) throw new Error("Pedido no encontrado");
+  if (o.code_locked) throw new Error("codeLocked");
+  if (!o.delivery_code || code.replace(/\D/g, "") !== o.delivery_code) {
+    const tries = (wrongTries.get(id) ?? 0) + 1;
+    wrongTries.set(id, tries);
+    if (tries >= rules.deliveryCodeMaxTries) {
+      o.code_locked = true;
+      throw new Error("codeLocked");
+    }
+    throw new Error("wrongCode");
+  }
 }
