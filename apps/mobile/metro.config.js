@@ -13,4 +13,7 @@ config.watchFolders = [
   path.join(repoRoot, "frontend/public/products"),
 ];
 
+// Files from those shared folders must find packages in the app's node_modules.
+config.resolver.nodeModulesPaths = [path.join(__dirname, "node_modules"), ...(config.resolver.nodeModulesPaths ?? [])];
+
 module.exports = config;
