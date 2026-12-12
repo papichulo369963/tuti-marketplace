@@ -1,6 +1,7 @@
 // Product page (Stitch screen 03.1): photos, price, seller, delivery and details.
 import { Image } from "expo-image";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
+import { Button } from "../../components/Button";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card } from "../../components/Card";
@@ -161,11 +162,21 @@ function BottomBar({ product }: { product: Product }) {
   const available = product.status === "Activo";
   return (
     <SafeAreaView edges={["bottom"]} style={styles.bottomBar}>
-      <Txt variant="label-lg" color={available ? color["on-surface"] : color["on-surface-variant"]}>
-        {available
-          ? t("product.youPay", { amount: formatBsExact(product.buyer_total_en_mano_bob) })
-          : t("product.unavailable")}
-      </Txt>
+      {available ? (
+        <View style={styles.buyRow}>
+          <View style={styles.flex}>
+            <Txt variant="title-lg">{formatBsExact(product.buyer_total_en_mano_bob)}</Txt>
+            <Txt variant="label-md" color={color.tertiary}>{t("badge.protected")}</Txt>
+          </View>
+          <Button
+            label={t("product.buy")}
+            onPress={() => router.push({ pathname: "/comprar/[id]", params: { id: product.id } })}
+            style={styles.buy}
+          />
+        </View>
+      ) : (
+        <Txt variant="label-lg" color={color["on-surface-variant"]}>{t("product.unavailable")}</Txt>
+      )}
     </SafeAreaView>
   );
 }
@@ -187,6 +198,8 @@ const styles = StyleSheet.create({
   specValue: { flexShrink: 1, textAlign: "right" },
   defect: { flexDirection: "row", gap: space.md, alignItems: "center" },
   defectImage: { width: 64, height: 64, borderRadius: radius.default },
+  buyRow: { flexDirection: "row", alignItems: "center", gap: space.md },
+  buy: { minWidth: 140 },
   bottomBar: {
     backgroundColor: color["surface-container-lowest"],
     borderTopWidth: 1,

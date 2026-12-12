@@ -4,8 +4,9 @@
 import seed from "../../../../../data/seed/tuti_seed.json";
 import type { DataSource } from "../api";
 import type { Product, Seller } from "../types";
-import { calculateOrderAmounts } from "./amounts";
+import { calculateOrderAmounts } from "../../money/amounts";
 import { previewImages } from "./images";
+import { confirmOrder, createOrder, getOrder, listOrders, payOrder } from "./previewOrders";
 
 type SeedProduct = Omit<Product, "seller" | "buyer_total_en_mano_bob"> & { seller_handle: string };
 type SeedUser = Partial<Seller> & { handle: string };
@@ -67,5 +68,26 @@ export const previewSource: DataSource = {
   },
   imageUrl(path) {
     return previewImages[path] ?? path;
+  },
+  async myOrders() {
+    return listOrders();
+  },
+  async order(id) {
+    return getOrder(id);
+  },
+  async createOrder(productId, delivery) {
+    const p = find(productId);
+    if (p.status !== "Activo") throw new Error("Este producto ya no está disponible.");
+    p.status = "Reservado";
+    return createOrder(enrich(p), delivery);
+  },
+  async simulateBankPayment(orderId) {
+    return payOrder(orderId);
+  },
+  async confirmReceipt(orderId) {
+    const order = confirmOrder(orderId);
+    const p = products.find((x) => x.id === order.product_id);
+    if (p) p.status = "Vendido";
+    return order;
   },
 };
