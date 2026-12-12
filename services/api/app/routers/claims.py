@@ -91,7 +91,7 @@ def create_claim(payload: CreateClaimRequest) -> dict:
     o["wallet_state"] = "En reclamo"
     o["claim_id"] = claim_id
     o["deadline_label"] = f"En reclamo · {payload.reason}"
-    o.setdefault("settlement", {})["status"] = "FROZEN"
+    o.setdefault("settlement", {})["status"] = settlement_adapter.freeze(o["id"], order=o)["status"]
     o["timeline"].append({"step": "En reclamo", "at": now_label(), "done": True})
     store.data.setdefault("claims", []).insert(0, claim)
     store.add_notification("claim", "Reclamo abierto", f"Reclamo {claim_id} abierto sobre {o['id']}. Pago congelado.", href=f"/reclamos/{claim_id}")

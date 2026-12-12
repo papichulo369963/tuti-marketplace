@@ -110,6 +110,18 @@ jobs:
         run: diff <(python3 -m json.tool idl/tuti_escrow.json) <(python3 -m json.tool target/idl/tuti_escrow.json)
       - name: Pruebas del programa
         run: cargo test
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: El servidor usa el programa en un nodo local de Solana
+        run: |
+          solana-test-validator --reset --quiet --ledger "$RUNNER_TEMP/ledger" \
+            --bpf-program EwQR9ZR9LNEsBAy6CoK9gvGXWsxmkdFutkX6gdTFGnym target/deploy/tuti_escrow.so &
+          for i in $(seq 1 60); do solana -u localhost cluster-version >/dev/null 2>&1 && break; sleep 1; done
+          cd ../../services/api
+          pip install -r requirements.txt
+          TUTI_SOLANA_RPC=http://127.0.0.1:8899 TUTI_ESCROW_KEYS="$RUNNER_TEMP/escrow_keys.json" \
+            python -m pytest -v tests/test_solana_escrow.py
 
   secret-scan:
     name: Escaneo de secretos

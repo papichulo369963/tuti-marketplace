@@ -61,21 +61,25 @@ def resolve_claim(claim_id: str, payload: ResolveClaimRequest) -> dict:
     if payload.decision == "Liberar":
         seller = store.get_user(o["seller_handle"]) or {}
         bank = seller.get("bank_account", {}).get("account_masked", "****4821")
-        receipt = settlement_adapter.release_funds(o["id"], bank, o["seller_gets_bob"])
+        receipt = settlement_adapter.release_funds(o["id"], bank, o["seller_gets_bob"], order=o)
         o["state"] = "Liberado"
         o["wallet_state"] = "Transferido"
         o["transferred_at"] = now_label()
     elif payload.decision == "Devolver":
-        receipt = settlement_adapter.refund_funds(o["id"], o["buyer_paid_bob"])
+        receipt = settlement_adapter.refund_funds(o["id"], o["buyer_paid_bob"], order=o, decided_by_team=True)
         o["state"] = "Devuelto"
         o["wallet_state"] = "Devuelto"
     else:
         buyer_amt = payload.partial_buyer_bob or round(o["buyer_paid_bob"] * 0.5, 2)
         seller_amt = max(0.0, round(o["seller_gets_bob"] - buyer_amt, 2))
-        receipt = settlement_adapter.partial_refund(o["id"], buyer_amt, seller_amt)
+        receipt = settlement_adapter.partial_refund(o["id"], buyer_amt, seller_amt, order=o)
         o["state"] = "Reembolso parcial"
         o["wallet_state"] = "Transferido"
 
+    if receipt["status"] == "DECIDED":
+        # On the real program the money moves only after the appeal window closes.
+        o["state"] = "Decidido (plazo de apelación)"
+        o["wallet_state"] = "En reclamo"
     o.setdefault("settlement", {})["status"] = receipt["status"]
     c["status"] = "Resuelto"
     c["decision"] = payload.decision

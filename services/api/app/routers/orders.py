@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.domain.money import calculate_order_amounts, format_bs_exact
-from app.domain.settlement import settlement_adapter
+from app.domain.settlement import SettlementRefused, settlement_adapter
 from app.store import now_label, store
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
@@ -142,7 +142,7 @@ def simulate_qr_webhook(order_id: str) -> dict:
     if o["state"] != "Esperando pago":
         return {"ok": True, "order": o}
 
-    receipt = settlement_adapter.lock_funds(o["id"], o["buyer_paid_bob"])
+    receipt = settlement_adapter.lock_funds(o["id"], o["buyer_paid_bob"], order=o)
     o["state"] = "Pagado (retenido)"
     o["wallet_state"] = "Retenido"
     o["settlement"] = {
@@ -227,7 +227,7 @@ def _release_order(o: dict) -> dict:
     bank_name = seller.get("bank_account", {}).get("bank", "Banco Unión")
     bank_label = f"{bank_name} {bank_masked}"
 
-    receipt = settlement_adapter.release_funds(o["id"], bank_label, o["seller_gets_bob"])
+    receipt = settlement_adapter.release_funds(o["id"], bank_label, o["seller_gets_bob"], order=o)
     o["state"] = "Liberado"
     o["wallet_state"] = "Transferido"
     o["transfer_id"] = f"TRF-20261204-{o['id'].lstrip('#TT-')}"
@@ -261,7 +261,10 @@ def cancel_order(order_id: str, payload: CancelOrderRequest) -> dict:
         raise HTTPException(status_code=400, detail="Solo puedes cancelar antes del despacho.")
 
     if o["state"] == "Pagado (retenido)":
-        receipt = settlement_adapter.refund_funds(o["id"], o["buyer_paid_bob"])
+        try:
+            receipt = settlement_adapter.refund_funds(o["id"], o["buyer_paid_bob"], order=o)
+        except SettlementRefused as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         o["wallet_state"] = "Devuelto"
         o.setdefault("settlement", {})["status"] = receipt["status"]
         store.add_audit("Comprador", "Cancelación previa al despacho", o["id"], f"{payload.reason} · {receipt['detail']}")
