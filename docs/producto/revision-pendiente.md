@@ -9,30 +9,33 @@ Qué significa "Quién":
 - **Provisional**: lo decidimos por ti para no frenar el trabajo.
 - **En estudio**: se está investigando cómo lo hacen apps parecidas; aquí quedará el resultado.
 
+Las fuentes de las decisiones basadas en otros marketplaces están en [investigacion-marketplaces.md](investigacion-marketplaces.md).
+
 ## Comprador
 
 | # | Qué se decidió | Por qué | Quién | Tu respuesta |
 | --- | --- | --- | --- | --- |
-| C1 | La app abre en **Descubrir** (el desliza-y-mira). Inicio queda como pestaña. | Es lo que diferencia a Tuti. Ajustes de Stitch (09.6) ya tiene "Iniciar en Descubrir". | Provisional | |
-| C2 | **Código de entrega**: el comprador lo da al recibir el producto; eso marca "entregado". Luego tiene 48 h para liberar el pago o abrir un reclamo. | Es lo que muestra Stitch (04.3, 05.2, 05.3). Ojo: Stitch dice 4 dígitos y el servidor usa 6; se unificará cuando se decida. | En estudio | |
-| C3 | **Envío del vendedor (Bs 15)** se mantiene junto a "En mano" (Bs 0). El vendedor envía por su cuenta. | Así está en Stitch (04.1) y no necesita ninguna empresa de transporte. | En estudio | |
+| C1 | La app abre en **Descubrir** (el desliza-y-mira). Inicio queda como pestaña; en Ajustes se puede elegir "Iniciar en Inicio". | Facebook prueba abrir su app en video a pantalla completa, con opción de volver al feed ([fuente](investigacion-marketplaces.md#6-primera-pantalla-al-abrir-la-app)). | Provisional | |
+| C2 | **Código de entrega = confirmación.** El comprador revisa el producto, da el código y el pago se libera en ese momento, sin otras 48 h. La app pide revisar antes de mostrar el código. **4 dígitos**, bloqueo tras 3 intentos (el servidor usa 6: se cambia). | En la entrega en mano se paga después de revisar (Wallapop); Uber usa 4 dígitos; con Amazon, dar el código antes de revisar hizo perder paquetes ([fuentes](investigacion-marketplaces.md#1-cómo-se-confirma-la-entrega-código-o-botón-cuántos-dígitos)). | Provisional | |
+| C3 | **Solo entrega en mano en el lanzamiento.** "Envío del vendedor (Bs 15)" pasa a "Para más adelante". | Sin seguimiento del paquete no hay momento claro para liberar el pago; eBay solo protege envíos con seguimiento de empresas conectadas ([fuentes](investigacion-marketplaces.md#2-envío-del-vendedor-bs-15-sin-empresa-de-transporte-conectada)). | Provisional | |
 | C4 | **Entrar con celular y código SMS** como única forma de entrar. Stitch también muestra correo, Google y Apple. | Menos pasos. En Stitch, el perfil pide correo y contraseña otra vez después del SMS. | Provisional | |
 | C5 | El **pago con QR** todavía no está conectado a un banco. La app tiene un botón "Simular pago del banco (solo pruebas)". | Primero todo funciona con datos de prueba (ver T2). | Tú | |
+| C6 | Si el vendedor **no entrega en 5 días** desde el pago, el comprador cancela y recibe todo su dinero, sin pasar por el equipo. | Vinted cancela y devuelve el dinero a los 5 días hábiles; Shopee devuelve solo ([fuentes](investigacion-marketplaces.md#3-qué-pasa-si-el-vendedor-no-aparece)). | Provisional | |
 
 ## Vendedor
 
 | # | Qué se decidió | Por qué | Quién | Tu respuesta |
 | --- | --- | --- | --- | --- |
 | V1 | Para vender hay que verificar **Carnet (CI), selfie y cuenta bancaria** antes de la primera venta. | Stitch pide la verificación (09.3) pero publicar (07.1) no dice cuándo. | Provisional | |
-| V2 | El vendedor tiene **24 h para responder un reclamo** con fotos o texto. Se hará una pantalla nueva con el estilo de Stitch. | El servidor ya lo tiene; Stitch no tiene esa pantalla. | Provisional | |
+| V2 | Si el producto no es lo anunciado, el comprador **no da el código** y reclama con fotos. El vendedor tiene **72 h** para responder; si no responde, se devuelve el dinero. Si no hay acuerdo, decide el equipo. Pantalla nueva con el estilo de Stitch. | Mercado Libre pide responder en 72 h; eBay da 3 días hábiles ([fuentes](investigacion-marketplaces.md#4-reclamos-respuesta-del-vendedor-y-apelaciones)). | Provisional | |
 
 ## Equipo (panel de administración)
 
 | # | Qué se decidió | Por qué | Quién | Tu respuesta |
 | --- | --- | --- | --- | --- |
-| E1 | El panel es **solo web**, dentro de la misma app que el sitio, y solo para los tres del equipo, con **inicio de sesión del equipo**. | Hoy el panel no pide inicio de sesión: cualquiera con la dirección podría abrirlo. | Provisional | |
-| E2 | El panel tiene: resumen diario, verificación de identidad, revisión de anuncios, pedidos y pagos QR, reclamos, **apelaciones por separado**, y registro de cada acción. Plazos visibles: 24 h para el vendedor, 72 h para decidir, 24 h para apelar. | Junta lo que ya muestra Stitch (10.1 a 10.4) con lo que falta en el servidor. | Provisional | |
-| E3 | ¿La apelación la decide otra persona del equipo, distinta de la que tomó la primera decisión? | | En estudio | |
+| E1 | El panel es **solo web**, dentro de la misma app que el sitio. Entran los tres del equipo, **cada uno con su cuenta** (nunca compartida, creada a mano), con contraseña + **código de app autenticadora**. | Hoy el panel no pide inicio de sesión. El NCSC recomienda segundo factor, solo administradores autorizados y registrar todo ([fuente](investigacion-marketplaces.md#5-panel-de-administración-qué-debe-tener-y-quién-entra)). | Provisional | |
+| E2 | El panel tiene: resumen diario, verificación de identidad, revisión de anuncios, pedidos y pagos QR, reclamos, **apelaciones por separado**, y un registro de cada acción que no se puede borrar. Plazos visibles: 72 h para el vendedor, 72 h para apelar. | Junta Stitch (10.1 a 10.4) con lo que falta en el servidor. No encontramos fuentes públicas de los paneles de otros marketplaces. | Provisional | |
+| E3 | **Una sola apelación** por reclamo, dentro de **72 h** después de la decisión; el dinero sigue retenido hasta entonces. **La decide otra persona del equipo**, nunca quien tomó la primera decisión; el panel lo hace cumplir. | eBay permite apelar y decide al final; revisión de "cuatro ojos" ([fuentes](investigacion-marketplaces.md#4-reclamos-respuesta-del-vendedor-y-apelaciones)). Ninguna fuente fija las 72 h: así todos los plazos de Tuti son iguales. | Provisional | |
 
 ## Aspecto
 
@@ -59,7 +62,7 @@ Qué significa "Quién":
 | T6 | Los cambios antiguos del repositorio que mencionan herramientas de IA **no se reescriben** sin tu sí. Los nuevos ya no las mencionan. | Reescribir el historial no se puede deshacer. | Pendiente | |
 
 ## Para más adelante (no entra en el lanzamiento)
-- Envío con empresas de transporte y mensajeros (por ejemplo Yango, pantalla 05.5).
+- Envío del vendedor (Bs 15) y envío con empresas de transporte y mensajeros (por ejemplo Yango, pantalla 05.5). Ver C3.
 - Puntos de entrega donde el vendedor deja el producto y el comprador lo recoge.
 - Link de Tuti para TikTok Live (07.2). Decidido por ti.
 - Destacar anuncio pagado (07.3): espera al modelo de negocio.
