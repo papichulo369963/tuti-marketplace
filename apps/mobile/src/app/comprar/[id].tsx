@@ -30,7 +30,12 @@ export default function CheckoutScreen() {
       <ScreenHeader title={t("checkout.title")} />
       {detail.loading && <ActivityIndicator style={styles.loading} color={color.primary} />}
       {detail.error && <ErrorState error={detail.error} onRetry={detail.reload} />}
-      {product && <CheckoutBody product={product} />}
+      {product && product.status !== "Activo" && (
+        <View style={styles.unavailable}>
+          <Txt variant="title-md">{t("product.unavailable")}</Txt>
+        </View>
+      )}
+      {product && product.status === "Activo" && <CheckoutBody product={product} />}
     </View>
   );
 }
@@ -99,7 +104,9 @@ function CheckoutBody({ product }: { product: Product }) {
           <Txt variant="body-md" style={styles.flex}>{t("checkout.protected")}</Txt>
         </Card>
 
-        {error && <Txt variant="body-md" color={color.error}>{error === "offline" ? t("error.offline") : error}</Txt>}
+        {error && (
+          <Txt variant="body-md" color={color.error}>{error === "offline" ? t("error.offline") : t("error.generic")}</Txt>
+        )}
       </ScrollView>
       <SafeAreaView edges={["bottom"]} style={styles.bar}>
         <Button label={`${t("checkout.pay")} · ${formatBsExact(a.buyer_pays_bob)}`} onPress={pay} disabled={paying} />
@@ -131,6 +138,7 @@ function Option({ selected, title, detail, price, onPress }: OptionProps) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color["background-aguayo"] },
   loading: { marginTop: space.section },
+  unavailable: { padding: space.xl, alignItems: "center" },
   body: { padding: space["page-margin"], gap: space.md, width: "100%", maxWidth: 560, alignSelf: "center" },
   productRow: { flexDirection: "row", alignItems: "center", gap: space.md },
   thumb: { width: 56, height: 56, borderRadius: radius.default },
