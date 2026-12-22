@@ -1,183 +1,179 @@
-"""Almacén en memoria con respaldo JSON para Tuti."""
+"""Datos de Tuti: personas, anuncios, pedidos, reclamos, chats y avisos."""
 
 from __future__ import annotations
 
 import copy
+import functools
 import json
 import os
 import re
+import secrets
 import threading
-from datetime import datetime
-from decimal import Decimal
+import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
-from app.domain.money import round_half_up
+from fastapi import HTTPException
+
+from app.persistence import build_backend
 
 # Repo root: services/api/app/store.py -> up 3 folders
 ROOT_DIR = Path(__file__).resolve().parents[3]
-SEED_PATH = Path(os.getenv("TUTI_SEED_PATH", ROOT_DIR / "data" / "seed" / "tuti_seed.json"))
-STATE_PATH = Path(os.getenv("TUTI_STATE_PATH", ROOT_DIR / "data" / "runtime" / "tuti_state.json"))
+SEED_PATH = Path(os.getenv("TUTI_SEED_PATH") or ROOT_DIR / "data" / "seed" / "tuti_seed.json")
+STATE_PATH = Path(os.getenv("TUTI_STATE_PATH") or ROOT_DIR / "data" / "runtime" / "tuti_state.json")
+# Sample people and listings so the app is not empty while the team tests ("0" starts empty).
+SAMPLE_DATA = os.getenv("TUTI_SAMPLE_DATA", "1") != "0"
 
-PHONE_REGEX = re.compile(r"(\+?\d[\d\s\-]{6,}\d)")
-URL_REGEX = re.compile(r"(https?://|www\.|\.com|\.bo|\.net|\.org)", re.IGNORECASE)
+BOLIVIA = timezone(timedelta(hours=-4))
+MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+
+# A Bolivian mobile (8 digits from 6 or 7, with or without spaces), a landline written
+# together, or any number with a country code. Years and models ("2024-2025") are fine.
+PHONE_REGEX = re.compile(r"(?<!\d)(?:(?:\+?591[\s.\-]{0,2})?[67](?:[\s.\-]{0,2}\d){7}|[234]\d{7})(?!\d)|\+\d[\d\s\-]{7,}")
+URL_REGEX = re.compile(r"https?://|www\.|\w\.(?:com|bo|net|org)\b", re.IGNORECASE)
 EMAIL_REGEX = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+# No 0/O or 1/I/L: people read these ids out loud.
+ID_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 
 
 def contains_contact_info(text: str) -> bool:
-    """Detecta teléfonos, enlaces o correos electrónicos para bloquear fuga fuera de TUTI."""
-    if not text:
-        return False
-    return bool(PHONE_REGEX.search(text) or URL_REGEX.search(text) or EMAIL_REGEX.search(text))
+    """Detecta teléfonos, enlaces o correos, que no se permiten antes del pago."""
+    return bool(text) and bool(PHONE_REGEX.search(text) or URL_REGEX.search(text) or EMAIL_REGEX.search(text))
 
 
 def now_label() -> str:
-    """Devuelve la hora actual legible en formato '2 dic 2026, 21:15'."""
-    months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
-    dt = datetime.now()
-    return f"{dt.day} {months[dt.month - 1]} {dt.year}, {dt.strftime('%H:%M')}"
+    """Hora de Bolivia legible: '2 dic 2026, 21:15'."""
+    dt = datetime.now(BOLIVIA)
+    return f"{dt.day} {MONTHS[dt.month - 1]} {dt.year}, {dt:%H:%M}"
+
+
+def new_id(prefix: str) -> str:
+    """Random, so an id is never reused, not even after the data is erased (the protected
+    payment remembers every order id forever)."""
+    return prefix + "".join(secrets.choice(ID_ALPHABET) for _ in range(8))
+
+
+def _starting_data() -> dict[str, Any]:
+    """Sample people and their listings, with no orders: every order comes from a real purchase."""
+    seed = json.loads(SEED_PATH.read_text(encoding="utf-8"))
+    data: dict[str, Any] = {
+        "categories": seed["categories"],
+        "zones": seed["zones_scz"],
+        "users": [],
+        "products": [],
+        "orders": [],
+        "threads": [],
+        "claims": [],
+        "notifications": [],
+        "reports": [],
+        "audit_log": [],
+    }
+    if not SAMPLE_DATA:
+        return data
+    for u in seed["users"]:
+        data["users"].append({
+            "id": u["id"], "handle": u["handle"], "name": u["name"], "short_name": u["short_name"],
+            "phone": "".join(c for c in u["phone"] if c.isdigit())[-8:],
+            "city": u["city"], "zone": u["zone"], "member_since": u["member_since"],
+            "sample": True, "saved": [], "ratings": [], "sales_count": 0, "purchases_count": 0,
+        })
+    now = int(time.time())
+    for i, p in enumerate(seed["products"]):
+        keep = ("id", "title", "category", "subcategory", "condition", "price_bob", "seller_handle", "zone",
+                "accepts_offers", "description", "specs", "defects", "images")
+        data["products"].append({k: p[k] for k in keep if k in p}
+                                | {"status": "Activo", "views": 0, "created_ts": now - i * 60, "sample": True})
+    return data
+
+
+class _UndoLock:
+    """The lock every change is made under. If a change breaks halfway, or cannot be saved,
+    the data goes back to what was last saved: one bad request never stays in memory."""
+
+    def __init__(self, undo: Callable[[], None]) -> None:
+        self._lock = threading.RLock()
+        self._undo = undo
+
+    def __enter__(self) -> None:
+        self._lock.acquire()
+
+    def __exit__(self, kind, error, trace) -> None:
+        try:
+            # An HTTPException is a normal "no", given before changing anything.
+            if error is not None and not isinstance(error, HTTPException):
+                self._undo()
+        finally:
+            self._lock.release()
 
 
 class TutiStore:
-    """Estado central sincronizado con tuti_seed.json."""
-
     def __init__(self) -> None:
-        self._lock = threading.RLock()
-        self.data: dict[str, Any] = {}
-        self.load(force_seed=not STATE_PATH.exists())
+        self.lock = _UndoLock(self._undo)
+        self.backend = build_backend(STATE_PATH)
+        self.data: dict[str, Any] = self.backend.read() or {}
+        self._saved = json.dumps(self.data)
+        if not self.data:
+            self.reset()
 
-    def load(self, force_seed: bool = False) -> None:
-        with self._lock:
-            src = SEED_PATH if (force_seed or not STATE_PATH.exists()) else STATE_PATH
-            with open(src, "r", encoding="utf-8") as f:
-                self.data = json.load(f)
-            if force_seed:
-                self.save()
+    def _undo(self) -> None:
+        self.data = json.loads(self._saved)
 
-    def reset(self) -> dict[str, Any]:
-        with self._lock:
-            with open(SEED_PATH, "r", encoding="utf-8") as f:
-                self.data = json.load(f)
+    def reset(self) -> None:
+        with self.lock:
+            self.data = _starting_data()
             self.save()
-            return copy.deepcopy(self.data)
 
     def save(self) -> None:
-        with self._lock:
-            STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-            with open(STATE_PATH, "w", encoding="utf-8") as f:
-                json.dump(self.data, f, ensure_ascii=False, indent=2)
+        with self.lock:
+            text = json.dumps(self.data, ensure_ascii=False, allow_nan=False)
+            self.backend.write(text)
+            self._saved = text
+
+    # ---- finding things -------------------------------------------------
+    def _find(self, table: str, key: str, value: str) -> dict[str, Any] | None:
+        return next((row for row in self.data[table] if row[key] == value), None)
 
     def get_user(self, handle: str) -> dict[str, Any] | None:
-        for u in self.data.get("users", []):
-            if u["handle"] == handle:
-                return u
-        return None
-
-    def get_current_user(self) -> dict[str, Any]:
-        user = self.get_user("@alex.rivera")
-        assert user is not None
-        return user
+        return self._find("users", "handle", handle)
 
     def get_product(self, product_id: str) -> dict[str, Any] | None:
-        for p in self.data.get("products", []):
-            if p["id"] == product_id:
-                return p
-        return None
+        return self._find("products", "id", product_id)
 
     def get_order(self, order_id: str) -> dict[str, Any] | None:
-        normalized = order_id if order_id.startswith("#") else f"#{order_id}"
-        for o in self.data.get("orders", []):
-            if o["id"] == normalized or o["id"].lstrip("#") == order_id.lstrip("#"):
-                return o
-        return None
+        return self._find("orders", "id", order_id)
 
     def get_thread(self, thread_id: str) -> dict[str, Any] | None:
-        for t in self.data.get("threads", []):
-            if t["id"] == thread_id:
-                return t
-        return None
+        return self._find("threads", "id", thread_id)
 
     def get_claim(self, claim_id: str) -> dict[str, Any] | None:
-        for c in self.data.get("claims", []):
-            if c["id"] == claim_id:
-                return c
-        return None
+        return self._find("claims", "id", claim_id)
 
-    def compute_seller_wallet(self, seller_handle: str = "@alex.rivera") -> dict[str, Any]:
-        """Calcula los saldos del vendedor directamente desde las órdenes (fuente única)."""
-        retenido = Decimal("0.00")
-        en_reclamo = Decimal("0.00")
-        transferido = Decimal("0.00")
-        movements: list[dict[str, Any]] = []
-
-        for o in self.data.get("orders", []):
-            if o["seller_handle"] != seller_handle:
-                continue
-            w_state = o.get("wallet_state")
-            amt = Decimal(str(o["seller_gets_bob"]))
-            if w_state == "Retenido":
-                retenido += amt
-            elif w_state == "En reclamo":
-                en_reclamo += amt
-            elif w_state == "Transferido":
-                transferido += amt
-
-            if w_state in ("Retenido", "En reclamo", "Transferido", "Devuelto"):
-                movements.append({
-                    "order_id": o["id"],
-                    "product_title": o["product_title"],
-                    "product_image": o["product_image"],
-                    "agreed_price_bob": o["agreed_price_bob"],
-                    "seller_fee_bob": o["seller_fee_bob"],
-                    "shipping_bob": o["shipping_bob"],
-                    "net_bob": o["seller_gets_bob"],
-                    "state": w_state,
-                    "date": o.get("transferred_at") or o["created_at"],
-                    "transfer_id": o.get("transfer_id"),
-                })
-
-        user = self.get_user(seller_handle) or {}
-        bank = user.get("bank_account", {
-            "bank": "Banco Unión",
-            "account_masked": "****4821",
-            "holder": user.get("name", "Alex Rivera"),
-            "type": "Caja de ahorro",
-            "verified": True,
-        })
-
-        return {
-            "seller_handle": seller_handle,
-            "retenido_bob": float(round_half_up(retenido)),
-            "en_reclamo_bob": float(round_half_up(en_reclamo)),
-            "transferido_mes_bob": float(round_half_up(transferido)),
-            "bank_account": bank,
-            "movements": movements,
-        }
-
-    def add_notification(self, notif_type: str, title: str, body: str, href: str = "/pedidos") -> None:
-        notifs = self.data.setdefault("notifications", [])
-        nid = f"n{len(notifs) + 1}"
-        notifs.insert(0, {
-            "id": nid,
-            "type": notif_type,
-            "title": title,
-            "body": body,
-            "at": f"Hoy · {datetime.now().strftime('%H:%M')}",
-            "group": "Hoy",
-            "read": False,
-            "href": href,
-        })
+    # ---- records --------------------------------------------------------
+    def notify(self, handle: str, kind: str, title: str, body: str, href: str) -> None:
+        """A message in one person's notifications. href is a screen of the app."""
+        rows = self.data["notifications"]
+        rows.insert(0, {"id": new_id("n_"), "user": handle, "type": kind, "title": title, "body": body,
+                        "at": now_label(), "ts": int(time.time()), "read": False, "href": href})
+        mine = [n for n in rows if n["user"] == handle]
+        for old in mine[100:]:
+            rows.remove(old)
 
     def add_audit(self, actor: str, action: str, target: str, detail: str) -> None:
-        logs = self.data.setdefault("audit_log", [])
-        logs.insert(0, {
-            "id": f"log_{len(logs) + 1}",
-            "actor": actor,
-            "action": action,
-            "target": target,
-            "detail": detail,
-            "at": now_label(),
-        })
+        self.data["audit_log"].insert(0, {"id": new_id("log_"), "actor": actor, "action": action,
+                                          "target": target, "detail": detail, "at": now_label()})
 
 
 store = TutiStore()
+
+
+def locked(fn):
+    """One request at a time touches the data; the answer is a copy, safe to send afterwards."""
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        with store.lock:
+            return copy.deepcopy(fn(*args, **kwargs))
+
+    return wrapper

@@ -1,26 +1,49 @@
-// Loads data for a screen and tracks loading and error states.
-import { useCallback, useEffect, useState } from "react";
+// Loads data for a screen: when it opens, each time the person comes back to it and,
+// with pollMs, every few seconds while it is in view. Old data stays while new data arrives.
+// It waits until the saved session is back, and starts again when someone signs in or out.
+import { useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSession } from "../session/SessionProvider";
+import { NEEDS_ACCOUNT } from "./errorText";
+import { ApiError } from "./http";
 
-type State<T> = { data: T | null; loading: boolean; error: string | null };
+export type Loaded<T> = { data: T | null; error: string | null; reload: () => void };
 
-export function useLoad<T>(load: () => Promise<T>, deps: unknown[]) {
-  const [state, setState] = useState<State<T>>({ data: null, loading: true, error: null });
+export function useLoad<T>(load: () => Promise<T>, deps: unknown[], pollMs = 0): Loaded<T> {
+  const { ready, me } = useSession();
+  const who = me?.handle;
+  const [state, setState] = useState<{ data: T | null; error: string | null }>({ data: null, error: null });
+  const latest = useRef(0);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const run = useCallback(load, deps);
+  const run = useCallback(load, [...deps, who]);
 
-  const reload = useCallback(() => {
-    let alive = true;
-    setState((s) => ({ ...s, loading: true, error: null }));
+  const fetchNow = useCallback(() => {
+    const turn = ++latest.current; // only the newest answer counts
     run()
-      .then((data) => alive && setState({ data, loading: false, error: null }))
-      .catch((e: Error) => alive && setState({ data: null, loading: false, error: e.message }));
-    return () => {
-      alive = false;
-    };
+      .then((data) => turn === latest.current && setState({ data, error: null }))
+      .catch((e: Error) => {
+        if (turn !== latest.current) return;
+        const signedOut = e instanceof ApiError && e.status === 401;
+        setState((s) => ({ data: signedOut ? null : s.data, error: signedOut ? NEEDS_ACCOUNT : e.message }));
+      });
   }, [run]);
 
-  useEffect(() => reload(), [reload]);
+  // Different thing to show (another product, another search): forget the old one.
+  const first = useRef(true);
+  useEffect(() => {
+    if (!first.current) setState({ data: null, error: null });
+    first.current = false;
+  }, [run]);
 
-  return { ...state, reload };
+  useFocusEffect(
+    useCallback(() => {
+      if (!ready) return;
+      fetchNow();
+      const timer = pollMs ? setInterval(fetchNow, pollMs) : undefined;
+      return () => clearInterval(timer);
+    }, [ready, fetchNow, pollMs]),
+  );
+
+  return { ...state, reload: fetchNow };
 }

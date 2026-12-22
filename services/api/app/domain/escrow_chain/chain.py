@@ -4,8 +4,6 @@ The server signs every step: as itself (operator), or with the key it keeps for 
 buyer, the seller or a team member. Amounts are in centavos (1 Bs = 100).
 """
 
-import os
-
 from solders.instruction import Instruction
 from solders.keypair import Keypair
 from solders.message import Message
@@ -15,7 +13,7 @@ from solders.transaction import Transaction
 
 from . import program as p
 from . import spl
-from .keys import KeyStore
+from .keys import KeyStore, SecretKeys
 from .rpc import Rpc
 
 DAY = 86_400
@@ -27,10 +25,11 @@ def to_centavos(amount_bob: float) -> int:
 
 
 class EscrowChain:
-    def __init__(self, rpc: Rpc, keys: KeyStore, arbiter_names: tuple[str, ...] = ("team:1", "team:2", "team:3")):
+    def __init__(self, rpc: Rpc, keys: KeyStore | SecretKeys, arbiter_names: tuple[str, ...] = ("team:1", "team:2", "team:3")):
         self.rpc = rpc
         self.keys = keys
         self.arbiter_names = arbiter_names
+        self.fee_bps = 50  # same as the program settings; setup() changes both
 
     # ---- roles --------------------------------------------------------
     @property
@@ -81,14 +80,15 @@ class EscrowChain:
         return self.rpc.send(tx)
 
     # ---- one-time setup (test network) -------------------------------
-    def setup(self, fee_bps: int | None = None, handover_secs: int = 5 * DAY, appeal_secs: int = 3 * DAY,
-              min_operator_lamports: int = 200_000_000) -> None:
+    def setup(self, fee_bps: int = 50, handover_secs: int = 5 * DAY, appeal_secs: int = 3 * DAY,
+              min_operator_lamports: int = 100_000_000) -> None:
         """Creates the test currency, Tuti's fee account and the program settings, once."""
-        if fee_bps is None:
-            fee_bps = int(os.environ.get("TUTI_FEE_BPS", "50"))
+        self.fee_bps = fee_bps
         op = self.operator
         if self.rpc.sol_balance(op.pubkey()) < min_operator_lamports:
-            self.rpc.airdrop(op.pubkey(), 1_000_000_000)  # free test SOL; only exists on test networks
+            # Works on a local validator. The public test network needs someone to ask for free
+            # test SOL at https://faucet.solana.com for this address.
+            self.rpc.airdrop(op.pubkey(), 1_000_000_000)
         if self.rpc.sol_balance(self.admin.pubkey()) < 20_000_000:
             # The settings account is paid by the admin key: the server lends it a little.
             self.send([transfer(TransferParams(from_pubkey=op.pubkey(), to_pubkey=self.admin.pubkey(),
@@ -124,8 +124,7 @@ class EscrowChain:
         return self.send(ixs, [])
 
     def total_for(self, price: int, shipping: int) -> int:
-        bps = int(os.environ.get("TUTI_FEE_BPS", "50"))
-        fee = (price * bps + 5_000) // 10_000
+        fee = (price * self.fee_bps + 5_000) // 10_000
         return price + fee + shipping
 
     def _accounts(self, buyer: str, seller: str) -> p.SettleAccounts:

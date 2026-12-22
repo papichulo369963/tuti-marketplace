@@ -1,12 +1,13 @@
 // Descubrir: products one at a time, full screen, swipe up for the next one.
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
+import { FlatList, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Scrim } from "../../components/Scrim";
 import { CategoryChips } from "../../components/CategoryChips";
 import { ErrorState } from "../../components/ErrorState";
 import { FeedCard } from "../../components/FeedCard";
+import { Loading } from "../../components/Loading";
 import { Txt } from "../../components/Txt";
 import { api } from "../../data/api";
 import { useLoad } from "../../data/useLoad";
@@ -19,12 +20,12 @@ export default function DiscoverScreen() {
   const [category, setCategory] = useState<string | null>(null);
   const [height, setHeight] = useState(0);
   const wide = useWide();
-  const categories = useLoad(() => api.categories(), []);
-  const feed = useLoad(() => api.discover(category), [category]);
+  const meta = useLoad(() => api.meta(), []);
+  const feed = useLoad(() => api.products({ category }), [category]);
 
   const openProduct = (id: string) => router.push({ pathname: "/producto/[id]", params: { id } });
 
-  const chips = <CategoryChips categories={categories.data ?? []} selected={category} onSelect={setCategory} />;
+  const chips = <CategoryChips categories={meta.data?.categories ?? []} selected={category} onSelect={setCategory} />;
 
   return (
     <View style={styles.screen}>
@@ -34,15 +35,17 @@ export default function DiscoverScreen() {
         style={[styles.feed, wide && [styles.feedWide, { width: Math.min(448, (height * 9) / 16) }]]}
         onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
       >
-        {feed.loading && <ActivityIndicator style={styles.center} color={color["on-primary"]} />}
-        {feed.error && <ErrorState error={feed.error} onRetry={feed.reload} />}
+        {!feed.data && !feed.error && <View style={styles.center}><Loading onDark /></View>}
+        {!feed.data && feed.error && (
+          <View style={styles.center}><ErrorState error={feed.error} onRetry={feed.reload} textColor={color["on-primary"]} /></View>
+        )}
         {feed.data && feed.data.length === 0 && (
           <View style={styles.center}>
             <Txt variant="title-lg" color={color["on-primary"]}>{t("discover.empty.title")}</Txt>
             <Txt variant="body-md" color={color["inverse-on-surface"]}>{t("discover.empty.body")}</Txt>
           </View>
         )}
-        {feed.data && height > 0 && (
+        {feed.data && feed.data.length > 0 && height > 0 && (
           <FlatList
             data={feed.data}
             keyExtractor={(p) => p.id}

@@ -29,15 +29,25 @@ pub struct Settle<'info> {
     pub token_program: Program<'info, Token>,
 }
 
+/// The side that gives up the money may settle at any time before the team decides,
+/// also with a claim open: the buyer can pay after all, the seller can give the money back.
+fn require_still_agreeable(escrow: &Escrow) -> Result<()> {
+    require!(
+        matches!(escrow.status, Status::Funded | Status::Disputed),
+        EscrowError::WrongState
+    );
+    Ok(())
+}
+
 pub fn handle_release(ctx: Context<Settle>) -> Result<()> {
     require_keys_eq!(ctx.accounts.signer.key(), ctx.accounts.escrow.buyer, EscrowError::Unauthorized);
-    require!(ctx.accounts.escrow.status == Status::Funded, EscrowError::WrongState);
+    require_still_agreeable(&ctx.accounts.escrow)?;
     pay_out(ctx, Outcome::ReleaseSeller, Status::Released)
 }
 
 pub fn handle_refund_by_seller(ctx: Context<Settle>) -> Result<()> {
     require_keys_eq!(ctx.accounts.signer.key(), ctx.accounts.escrow.seller, EscrowError::Unauthorized);
-    require!(ctx.accounts.escrow.status == Status::Funded, EscrowError::WrongState);
+    require_still_agreeable(&ctx.accounts.escrow)?;
     pay_out(ctx, Outcome::RefundBuyer, Status::Refunded)
 }
 

@@ -1,127 +1,103 @@
-// Pay with QR (Stitch screen 04.2). The bank tells Tuti automatically when the
-// QR is paid; this screen checks every few seconds and moves on by itself.
+// Pay with QR (Stitch screen 04.2). This screen asks every few seconds if the payment
+// arrived and moves on by itself. No bank is connected yet: a test button pays with test money.
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { AmountRow } from "../../components/AmountRow";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
-import { ErrorState } from "../../components/ErrorState";
+import { ErrorLine } from "../../components/ErrorLine";
 import { Pill } from "../../components/Pill";
-import { ScreenHeader } from "../../components/ScreenHeader";
+import { Ready, Screen } from "../../components/Screen";
 import { Txt } from "../../components/Txt";
 import { api } from "../../data/api";
 import type { Order } from "../../data/types";
+import { useAction } from "../../data/useAction";
 import { useLoad } from "../../data/useLoad";
 import { useI18n } from "../../i18n/LanguageProvider";
 import { formatBsExact } from "../../money/formatBs";
 import { color, radius, space } from "../../theme/tokens";
+import { clock, minutesLeft } from "../../time/duration";
 
-const QR_MINUTES = 15; // same as the server ("QR válido por 15 minutos")
 const CHECK_EVERY_MS = 3000;
 
 export default function PayScreen() {
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
   const { t } = useI18n();
-  const loaded = useLoad(() => api.order(orderId), [orderId]);
+  const loaded = useLoad(() => api.order(orderId), [orderId], CHECK_EVERY_MS);
+  const state = loaded.data?.state;
+
+  useEffect(() => {
+    if (state && state !== "Esperando pago") router.replace({ pathname: "/pedido/[orderId]", params: { orderId } });
+  }, [state, orderId]);
 
   return (
-    <View style={styles.screen}>
-      <ScreenHeader title={t("pay.title")} />
-      {loaded.loading && <ActivityIndicator style={styles.loading} color={color.primary} />}
-      {loaded.error && <ErrorState error={loaded.error} onRetry={loaded.reload} />}
-      {loaded.data && <PayBody initial={loaded.data} />}
-    </View>
+    <Screen title={t("pay.title")} onBack={() => router.replace({ pathname: "/pedido/[orderId]", params: { orderId } })}>
+      <Ready loaded={loaded}>{(order) => <PayBody order={order} onPaid={loaded.reload} />}</Ready>
+    </Screen>
   );
 }
 
-function useCountdown(minutes: number) {
-  const [left, setLeft] = useState(minutes * 60);
+function useSecondsLeft(deadline: number): number {
+  const [left, setLeft] = useState(() => minutesLeft(deadline) * 60);
   useEffect(() => {
-    const timer = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
+    const timer = setInterval(() => setLeft(minutesLeft(deadline) * 60), 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [deadline]);
   return left;
 }
 
-function PayBody({ initial }: { initial: Order }) {
+function PayBody({ order, onPaid }: { order: Order; onPaid: () => void }) {
   const { t } = useI18n();
-  const secondsLeft = useCountdown(QR_MINUTES);
-  const [busy, setBusy] = useState(false);
-  const expired = secondsLeft === 0;
-
-  const goToOrder = () => router.replace({ pathname: "/pedido/[orderId]", params: { orderId: initial.id } });
-
-  // Ask the server if the bank already confirmed the payment.
-  useEffect(() => {
-    if (expired) return;
-    const timer = setInterval(async () => {
-      const latest = await api.order(initial.id).catch(() => null);
-      if (latest && latest.state !== "Esperando pago") goToOrder();
-    }, CHECK_EVERY_MS);
-    return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [expired, initial.id]);
-
-  const simulate = async () => {
-    setBusy(true);
-    await api.simulateBankPayment(initial.id).catch(() => null);
-    goToOrder();
-  };
-
-  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
-  const ss = String(secondsLeft % 60).padStart(2, "0");
+  const secondsLeft = useSecondsLeft(order.qr_expires_ts);
+  const { busy, error, run } = useAction();
+  const meta = useLoad(() => api.meta(), []);
+  const expired = secondsLeft <= 0;
+  const payTest = async () => { if (await run(() => api.payTest(order.id))) onPaid(); };
 
   return (
-    <ScrollView contentContainerStyle={styles.body}>
+    <>
       <Card style={styles.qrCard}>
-        <View style={styles.qrTop}>
-          <Pill label={`${t("badge.protected")} · ${formatBsExact(initial.buyer_paid_bob)}`} icon="shield" background={color["tertiary-container"]} foreground={color["on-tertiary-container"]} />
-          <Txt variant="mono-md" color={color["on-surface-variant"]}>{initial.id}</Txt>
-        </View>
+        <Pill label={`${t("badge.protected")} · ${formatBsExact(order.buyer_paid_bob)}`} icon="shield" background={color["tertiary-container"]} foreground={color["on-tertiary-container"]} />
         <Txt variant="body-md" color={color["on-surface-variant"]}>{t("pay.scan")}</Txt>
         <View style={[styles.qrBox, expired && styles.qrExpired]}>
-          <QRCode value={initial.qr_payload ?? initial.id} size={192} color={color["on-surface"]} backgroundColor={color["surface-container-lowest"]} />
+          <QRCode value={order.qr_payload} size={192} color={color["on-surface"]} backgroundColor={color["surface-container-lowest"]} />
         </View>
-        <Txt variant="display-lg-mobile">{formatBsExact(initial.buyer_paid_bob)}</Txt>
+        <Txt variant="display-lg-mobile">{formatBsExact(order.buyer_paid_bob)}</Txt>
+        <Txt variant="mono-md" color={color["on-surface-variant"]}>{order.id}</Txt>
         {expired ? (
           <Txt variant="label-lg" color={color.error}>{t("pay.expired")}</Txt>
         ) : (
           <>
-            <Pill label={t("pay.expires", { time: `${mm}:${ss}` })} background={color["secondary-container"]} foreground={color["on-secondary-container"]} />
+            <Pill label={t("pay.expires", { time: clock(secondsLeft) })} background={color["secondary-container"]} foreground={color["on-secondary-container"]} />
             <View style={styles.waiting}>
               <ActivityIndicator size="small" color={color.tertiary} />
-              <Txt variant="label-md">{t("pay.waiting")}</Txt>
+              <Txt variant="label-md">{t(busy ? "pay.saving" : "pay.waiting")}</Txt>
             </View>
           </>
         )}
       </Card>
 
-      <Card>
-        <AmountRow label={initial.product_title} amount={formatBsExact(initial.agreed_price_bob)} />
-        <AmountRow label={t("checkout.fee")} amount={formatBsExact(initial.buyer_fee_bob)} />
-        <AmountRow label={initial.delivery_label} amount={formatBsExact(initial.shipping_bob)} />
-        <AmountRow label={t("checkout.total")} amount={formatBsExact(initial.buyer_paid_bob)} total />
-      </Card>
-
-      {!expired && (
+      {!expired && meta.data?.test_payments && (
         <Card style={styles.test}>
-          <Txt variant="label-md" color={color["on-surface-variant"]}>{t("pay.testNote")}</Txt>
-          <Button label={t("pay.simulate")} variant="outline" onPress={simulate} disabled={busy} />
+          <Txt variant="body-md" color={color["on-surface-variant"]}>{t("pay.testNote")}</Txt>
+          <Button label={t("pay.simulate")} onPress={payTest} disabled={busy} />
+          <ErrorLine>{error}</ErrorLine>
         </Card>
       )}
-      <Button label={t("pay.seeOrder")} variant="outline" onPress={goToOrder} />
-    </ScrollView>
+
+      <Card>
+        <AmountRow label={order.product_title} amount={formatBsExact(order.agreed_price_bob)} />
+        <AmountRow label={t("checkout.fee")} amount={formatBsExact(order.buyer_fee_bob)} />
+        <AmountRow label={t("checkout.total")} amount={formatBsExact(order.buyer_paid_bob)} total />
+      </Card>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color["background-aguayo"] },
-  loading: { marginTop: space.section },
-  body: { padding: space["page-margin"], gap: space.md, width: "100%", maxWidth: 560, alignSelf: "center" },
   qrCard: { alignItems: "center" },
-  qrTop: { width: "100%", flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: space.sm },
   qrBox: {
     padding: space.md,
     borderRadius: radius.lg,

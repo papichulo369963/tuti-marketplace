@@ -57,10 +57,9 @@ def calculate_order_amounts(price_bob: float | Decimal, shipping_bob: float | De
 
 
 def format_bs_card(amount_bob: float | Decimal) -> str:
-    """Formatea montos enteros para listas y tarjetas: 'Bs 280', 'Bs 1.250'."""
-    val = int(round(float(amount_bob)))
-    s = f"{val:,}".replace(",", ".")
-    return f"Bs {s}"
+    """Para listas y tarjetas: 'Bs 280', 'Bs 1.250'. Con centavos solo si los hay: 'Bs 150,50'."""
+    exact = format_bs_exact(amount_bob)
+    return exact.removesuffix(",00")
 
 
 def format_bs_exact(amount_bob: float | Decimal) -> str:

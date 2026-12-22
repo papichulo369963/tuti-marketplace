@@ -1,4 +1,4 @@
-"""The Tuti llama logo (from frontend/src/components/TutiLogo.tsx), redrawn from tokens."""
+"""The Tuti llama logo, redrawn from tokens."""
 from ..palette import C
 from ..svg import path, rect, circle
 

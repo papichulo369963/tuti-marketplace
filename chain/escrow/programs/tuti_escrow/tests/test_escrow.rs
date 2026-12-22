@@ -90,10 +90,48 @@ fn a_claim_freezes_the_money() {
     assert!(w.act(&k, ix::OpenDispute {}.data(), &seller).is_err(), "only the buyer opens a claim");
     w.act(&k, ix::OpenDispute {}.data(), &buyer).unwrap();
     assert_eq!(w.escrow(&k).status, Status::Disputed);
-    assert!(w.settle(&k, ix::Release {}.data(), &buyer).is_err());
-    assert!(w.settle(&k, ix::RefundBySeller {}.data(), &seller).is_err());
+    // Nobody can take the money for themselves.
+    assert!(w.settle(&k, ix::Release {}.data(), &seller).is_err());
+    assert!(w.settle(&k, ix::RefundBySeller {}.data(), &buyer).is_err());
     w.wait(6 * DAY);
     assert!(w.settle(&k, ix::CancelLate {}.data(), &buyer).is_err());
+}
+
+#[test]
+fn seller_can_give_the_money_back_during_a_claim() {
+    let mut w = World::new();
+    let k = key(20);
+    w.open(k).unwrap();
+    let buyer = clone(&w.buyer);
+    let seller = clone(&w.seller);
+    w.act(&k, ix::OpenDispute {}.data(), &buyer).unwrap();
+    w.settle(&k, ix::RefundBySeller {}.data(), &seller).unwrap();
+    assert_eq!(w.balance(&w.buyer_tokens), TOTAL);
+}
+
+#[test]
+fn buyer_can_pay_after_all_during_a_claim() {
+    let mut w = World::new();
+    let k = key(21);
+    w.open(k).unwrap();
+    let buyer = clone(&w.buyer);
+    w.act(&k, ix::OpenDispute {}.data(), &buyer).unwrap();
+    w.settle(&k, ix::Release {}.data(), &buyer).unwrap();
+    assert_eq!(w.balance(&w.seller_tokens), PRICE - FEE);
+}
+
+#[test]
+fn once_the_team_decided_the_parties_cannot_settle() {
+    let mut w = World::new();
+    let k = key(22);
+    w.open(k).unwrap();
+    let buyer = clone(&w.buyer);
+    let seller = clone(&w.seller);
+    let a = clone(&w.arbiter_a);
+    w.act(&k, ix::OpenDispute {}.data(), &buyer).unwrap();
+    w.act(&k, ix::Decide { outcome: Outcome::RefundBuyer }.data(), &a).unwrap();
+    assert!(w.settle(&k, ix::Release {}.data(), &buyer).is_err());
+    assert!(w.settle(&k, ix::RefundBySeller {}.data(), &seller).is_err());
 }
 
 #[test]

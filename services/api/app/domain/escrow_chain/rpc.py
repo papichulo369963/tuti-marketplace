@@ -10,7 +10,15 @@ from solders.transaction import Transaction
 
 
 class RpcError(RuntimeError):
-    pass
+    """The network could not be reached, or did not confirm in time. Trying again may work."""
+
+
+class ProgramRefused(RpcError):
+    """The program (or the network's checks) said no to this step."""
+
+# Public test nodes limit how many calls they answer per second.
+BUSY = (429, 502, 503, 504)
+BUSY_TRIES = 5
 
 
 class Rpc:
@@ -22,10 +30,26 @@ class Rpc:
     def call(self, method: str, params: list | None = None):
         self._id += 1
         body = {"jsonrpc": "2.0", "id": self._id, "method": method, "params": params or []}
-        res = self._http.post(self.url, json=body).json()
+        res = self._post(method, body)
         if "error" in res:
-            raise RpcError(f"{method}: {res['error']}")
+            err = res["error"]
+            # A failed rehearsal of a transaction carries the program's own error.
+            refused = isinstance(err.get("data"), dict) and err["data"].get("err") not in (None, "BlockhashNotFound")
+            raise (ProgramRefused if refused else RpcError)(f"{method}: {err}")
         return res["result"]
+
+    def _post(self, method: str, body: dict) -> dict:
+        for attempt in range(BUSY_TRIES):
+            try:
+                answer = self._http.post(self.url, json=body)
+                if answer.status_code not in BUSY:
+                    return answer.json()
+                problem = f"HTTP {answer.status_code}"
+            except (httpx.HTTPError, ValueError) as exc:
+                problem = type(exc).__name__
+            if attempt < BUSY_TRIES - 1:
+                time.sleep(0.5 * 2**attempt)
+        raise RpcError(f"{method}: {problem}")
 
     def latest_blockhash(self) -> Hash:
         value = self.call("getLatestBlockhash", [{"commitment": "confirmed"}])["value"]
@@ -37,16 +61,16 @@ class Rpc:
         self.confirm(sig)
         return sig
 
-    def confirm(self, signature: str, timeout: float = 60.0) -> None:
+    def confirm(self, signature: str, timeout: float = 45.0) -> None:
         deadline = time.time() + timeout
         while time.time() < deadline:
             status = self.call("getSignatureStatuses", [[signature]])["value"][0]
             if status:
                 if status.get("err"):
-                    raise RpcError(f"transaction failed: {status['err']}")
+                    raise ProgramRefused(f"transaction failed: {status['err']}")
                 if status.get("confirmationStatus") in ("confirmed", "finalized"):
                     return
-            time.sleep(0.4)
+            time.sleep(0.5)
         raise RpcError(f"transaction not confirmed in {timeout:.0f}s: {signature}")
 
     def account_data(self, address: Pubkey) -> bytes | None:

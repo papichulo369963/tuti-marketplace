@@ -4,6 +4,7 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
+| 2026-12-21 | Equipo | Tuti completo en la red de prueba: cuentas con PIN, publicar con fotos, buscar, chat y ofertas, comprar, código de entrega, reclamos, apelación, calificaciones, avisos y panel del equipo, todo conectado al servidor y al programa de Solana. El pago del banco sigue simulado | este cambio |
 | 2026-12-12 | Equipo | Página de presentación: capturas nuevas de la app (solo entrega en mano) y pasos con el código de entrega de 4 dígitos | este cambio |
 | 2026-12-12 | Equipo | Página de presentación: motivos tejidos bolivianos (río mayu k'inku antes de las preguntas, franja de aguayo arriba del pie) | [PR #86](https://github.com/papichulo369963/tuti-marketplace/pull/86) |
 | 2026-12-12 | Equipo | Guía de diseño: cada dibujo de Stitch tiene un solo significado (qué dibujo va en qué momento) | este cambio |

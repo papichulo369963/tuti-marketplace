@@ -12,7 +12,7 @@ from solders.instruction import AccountMeta, Instruction
 from solders.pubkey import Pubkey
 
 # Program address on the test network. Override with TUTI_ESCROW_PROGRAM_ID after a new deployment.
-DEFAULT_PROGRAM_ID = "EwQR9ZR9LNEsBAy6CoK9gvGXWsxmkdFutkX6gdTFGnym"
+DEFAULT_PROGRAM_ID = "2VYuM5w4KqmvmwYV58GXjgG1oGkf1S7VjLG3GXq1ax8U"
 TOKEN_PROGRAM_ID = Pubkey.from_string("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA")
 SYSTEM_PROGRAM_ID = Pubkey.from_string("11111111111111111111111111111111")
 
@@ -135,10 +135,22 @@ def act(name: str, signer: Pubkey, key: bytes, args: bytes = b"") -> Instruction
 STATUSES = ["Funded", "Released", "Refunded", "Disputed", "Decided", "Appealed", "Settled"]
 
 
+def _read_outcome(data: bytes, off: int) -> tuple[bytes | None, int]:
+    """An optional Outcome, as the bytes Outcome.encode() gives, and where it ends."""
+    if data[off] == 0:
+        return None, off + 1
+    end = off + 2 + (8 if data[off + 1] == 2 else 0)
+    return data[off + 1:end], end
+
+
 def read_escrow_status(data: bytes) -> dict:
     """Decodes the fields the server needs from an Escrow account."""
     off = 8 + 32 + 32 + 32 + 32  # discriminator, order_key, buyer, seller, mint
     price, shipping, fee, total = struct.unpack_from("<QQQQ", data, off)
     off += 32
     status = STATUSES[data[off]]
-    return {"price": price, "shipping": shipping, "fee_per_side": fee, "total": total, "status": status}
+    decision, off = _read_outcome(data, off + 1 + 8 + 8)  # status, opened_at, handover_deadline
+    decided_by = Pubkey.from_bytes(data[off:off + 32])
+    final_outcome, _ = _read_outcome(data, off + 32 + 8 + 1)  # decided_by, appeal_deadline, appealed
+    return {"price": price, "shipping": shipping, "fee_per_side": fee, "total": total, "status": status,
+            "decision": decision, "decided_by": decided_by, "final_outcome": final_outcome}
