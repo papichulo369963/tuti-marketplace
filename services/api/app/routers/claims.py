@@ -1,135 +1,103 @@
-"""Rutas de reclamos, evidencias y apelaciones."""
+"""Reclamos: el comprador avisa que algo está mal, el vendedor responde, el equipo decide
+y cualquiera de los dos puede apelar una vez."""
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app.domain.settlement import settlement_adapter
-from app.store import now_label, store
+from app.domain import order_flow
+from app.routers.images import check_uploaded
+from app.routers.orders import order_view
+from app.security import current_user
+from app.store import locked, new_id, now_label, store
 
 router = APIRouter(prefix="/api/claims", tags=["claims"])
 
-VALID_REASONS = [
-    "No llegó",
-    "No es lo descrito",
-    "No funciona",
-    "Llegó dañado",
-    "Es otro producto",
-]
+REASONS = ("No es lo descrito", "No funciona", "Está dañado", "Es otro producto", "El vendedor no aparece")
 
 
 class CreateClaimRequest(BaseModel):
     order_id: str
     reason: str
     description: str = Field(..., min_length=20, max_length=1000)
-    requested_resolution: str = "Devolver el producto y recibir mi dinero"
-    requested_discount_bob: float | None = None
-    evidence_images: list[str] = ["/products/p7-defecto.svg"]
+    images: list[str] = Field(default=[], max_length=6)
 
 
-class RespondClaimRequest(BaseModel):
-    action: str  # "accept_return" | "offer_discount" | "dispute"
-    message: str = ""
-    discount_bob: float | None = None
-    evidence_images: list[str] = []
+class AnswerRequest(BaseModel):
+    message: str = Field(..., min_length=10, max_length=1000)
+    images: list[str] = Field(default=[], max_length=6)
 
 
-class AppealClaimRequest(BaseModel):
-    reason: str = Field(..., min_length=10)
+class AppealRequest(BaseModel):
+    reason: str = Field(..., min_length=10, max_length=1000)
 
 
-@router.get("")
-def list_claims() -> dict:
-    return {"claims": store.data.get("claims", [])}
+def claim_view(claim: dict, me: str) -> dict:
+    hidden = ("decided_by", "decided_by_arbiter", "appeal_decided_by")
+    return {k: v for k, v in claim.items() if k not in hidden}
+
+
+def _mine(claim_id: str, me: str) -> dict:
+    c = store.get_claim(claim_id)
+    if not c or me not in (c["buyer_handle"], c["seller_handle"]):
+        raise HTTPException(status_code=404, detail="Reclamo no encontrado")
+    return c
+
+
+def _answer(claim_id: str, me: str) -> dict:
+    c = store.get_claim(claim_id)
+    return {"claim": claim_view(c, me), "order": order_view(store.get_order(c["order_id"]), me)}
 
 
 @router.get("/{claim_id}")
-def get_claim(claim_id: str) -> dict:
-    c = store.get_claim(claim_id)
-    if not c:
-        raise HTTPException(status_code=404, detail="Reclamo no encontrado")
-    order = store.get_order(c["order_id"])
-    return {"claim": c, "order": order}
+@locked
+def get_claim(claim_id: str, me: str = Depends(current_user)) -> dict:
+    return _answer(_mine(claim_id, me)["id"], me)
 
 
 @router.post("")
-def create_claim(payload: CreateClaimRequest) -> dict:
-    if payload.reason not in VALID_REASONS:
-        raise HTTPException(status_code=400, detail="Motivo inválido. Arrepentirse de un usado no es motivo de reclamo.")
-    o = store.get_order(payload.order_id)
-    if not o:
-        raise HTTPException(status_code=404, detail="Pedido no encontrado")
-    if o["state"] not in ("Pagado (retenido)", "Despachado", "Entregado"):
-        raise HTTPException(status_code=400, detail="Este pedido no admite reclamo en su estado actual.")
+def create_claim(payload: CreateClaimRequest, me: str = Depends(current_user)) -> dict:
+    if payload.reason not in REASONS:
+        raise HTTPException(status_code=400, detail="Elige qué pasó.")
+    images = check_uploaded(payload.images)
+    with store.lock:
+        o = store.get_order(payload.order_id)
+        if not o or o["buyer_handle"] != me:
+            raise HTTPException(status_code=404, detail="Pedido no encontrado")
 
-    claim_id = f"REC-{o['id'].lstrip('#TT-')}"
-    claim = {
-        "id": claim_id,
-        "order_id": o["id"],
-        "product_id": o["product_id"],
-        "product_title": o["product_title"],
-        "buyer_handle": o["buyer_handle"],
-        "seller_handle": o["seller_handle"],
-        "amount_frozen_bob": o["buyer_paid_bob"],
-        "reason": payload.reason,
-        "requested_resolution": payload.requested_resolution,
-        "requested_discount_bob": payload.requested_discount_bob,
-        "description": payload.description.strip(),
-        "buyer_evidence": payload.evidence_images,
-        "seller_evidence": [],
-        "seller_response": None,
-        "status": "En revisión",
-        "seller_deadline": "Vendedor responde en 24 h",
-        "tuti_deadline": "TUTI decide en 72 h",
-        "decision": None,
-        "decision_explanation": None,
-        "appealed": False,
-        "messages": [
-            {"sender": o["buyer_handle"], "text": payload.description.strip(), "at": now_label()},
-        ],
-    }
-    o["state"] = "En reclamo"
-    o["wallet_state"] = "En reclamo"
-    o["claim_id"] = claim_id
-    o["deadline_label"] = f"En reclamo · {payload.reason}"
-    o.setdefault("settlement", {})["status"] = settlement_adapter.freeze(o["id"], order=o)["status"]
-    o["timeline"].append({"step": "En reclamo", "at": now_label(), "done": True})
-    store.data.setdefault("claims", []).insert(0, claim)
-    store.add_notification("claim", "Reclamo abierto", f"Reclamo {claim_id} abierto sobre {o['id']}. Pago congelado.", href=f"/reclamos/{claim_id}")
-    store.add_audit("Comprador", "Reclamo abierto", o["id"], f"Motivo: {payload.reason}")
+    def make(order: dict) -> dict:
+        return {
+            "id": new_id("REC-"), "order_id": order["id"], "product_title": order["product_title"],
+            "product_image": order["product_image"], "buyer_handle": order["buyer_handle"],
+            "seller_handle": order["seller_handle"], "amount_bob": order["buyer_paid_bob"],
+            "reason": payload.reason, "description": payload.description.strip(), "buyer_images": images,
+            "seller_answer": None, "seller_images": [], "status": "Esperando al vendedor", "created_at": now_label(),
+        }
+
+    order = order_flow.open_claim(payload.order_id, make)
+    with store.lock:
+        return _answer(order["claim_id"], me)
+
+
+@router.post("/{claim_id}/answer")
+@locked
+def answer_claim(claim_id: str, payload: AnswerRequest, me: str = Depends(current_user)) -> dict:
+    """The seller does not agree and explains. To agree, the seller gives the money back (orders/refund)."""
+    c = _mine(claim_id, me)
+    if me != c["seller_handle"]:
+        raise HTTPException(status_code=403, detail="Aquí responde el vendedor.")
+    if c["status"] != "Esperando al vendedor":
+        raise HTTPException(status_code=409, detail="Este reclamo ya tiene tu respuesta.")
+    c.update(seller_answer=payload.message.strip(), seller_images=check_uploaded(payload.images), status="En revisión")
+    store.notify(c["buyer_handle"], "claim", "El vendedor respondió", "Ahora el equipo de Tuti revisa el reclamo.", f"/reclamo/{claim_id}")
+    store.add_audit(me, "Respuesta del vendedor", claim_id, c["seller_answer"][:200])
     store.save()
-    return {"ok": True, "claim": claim}
-
-
-@router.post("/{claim_id}/respond")
-def respond_claim(claim_id: str, payload: RespondClaimRequest) -> dict:
-    c = store.get_claim(claim_id)
-    if not c:
-        raise HTTPException(status_code=404, detail="Reclamo no encontrado")
-    c["seller_response"] = payload.message or payload.action
-    if payload.evidence_images:
-        c["seller_evidence"].extend(payload.evidence_images)
-    c["messages"].append({
-        "sender": c["seller_handle"],
-        "text": payload.message or f"Respuesta: {payload.action}",
-        "at": now_label(),
-    })
-    c["seller_deadline"] = "Respondido"
-    store.save()
-    return {"ok": True, "claim": c}
+    return _answer(claim_id, me)
 
 
 @router.post("/{claim_id}/appeal")
-def appeal_claim(claim_id: str, payload: AppealClaimRequest) -> dict:
-    c = store.get_claim(claim_id)
-    if not c:
-        raise HTTPException(status_code=404, detail="Reclamo no encontrado")
-    if not c.get("decision"):
-        raise HTTPException(status_code=400, detail="Solo puedes apelar después de recibir una decisión de TUTI.")
-    if c.get("appealed"):
-        raise HTTPException(status_code=400, detail="Ya usaste tu única apelación en este reclamo.")
-    c["appealed"] = True
-    c["status"] = "En apelación"
-    c["messages"].append({"sender": store.get_current_user()["handle"], "text": f"Apelación: {payload.reason}", "at": now_label()})
-    store.add_audit("Usuario", "Apelación enviada", claim_id, payload.reason)
-    store.save()
-    return {"ok": True, "claim": c}
+def appeal_claim(claim_id: str, payload: AppealRequest, me: str = Depends(current_user)) -> dict:
+    with store.lock:
+        order_id = _mine(claim_id, me)["order_id"]
+    order_flow.appeal(order_id, me, payload.reason.strip())
+    with store.lock:
+        return _answer(claim_id, me)

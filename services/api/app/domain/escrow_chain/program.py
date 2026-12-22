@@ -12,7 +12,7 @@ from solders.instruction import AccountMeta, Instruction
 from solders.pubkey import Pubkey
 
 # Program address on the test network. Override with TUTI_ESCROW_PROGRAM_ID after a new deployment.
-DEFAULT_PROGRAM_ID = "EwQR9ZR9LNEsBAy6CoK9gvGXWsxmkdFutkX6gdTFGnym"
+DEFAULT_PROGRAM_ID = "2VYuM5w4KqmvmwYV58GXjgG1oGkf1S7VjLG3GXq1ax8U"
 TOKEN_PROGRAM_ID = Pubkey.from_string("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA")
 SYSTEM_PROGRAM_ID = Pubkey.from_string("11111111111111111111111111111111")
 

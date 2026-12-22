@@ -1,55 +1,76 @@
-"""Punto de entrada FastAPI para TUTI."""
+"""Punto de entrada del servidor de Tuti (FastAPI)."""
 
+import asyncio
+import logging
+from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.routers import admin, auth, chat, claims, orders, products, wallet
-from app.store import store
+from app.domain.order_flow import run_deadlines
+from app.domain.settlement import SettlementRefused, SettlementUnavailable, settlement
+from app.routers import admin, auth, chat, claims, images, meta, notifications, orders, products
+from app.website import add_website
 
-app = FastAPI(
-    title="TUTI API",
-    description="Tu tiendita de confianza · Marketplace en Bolivia con Pago protegido.",
-    version="1.0.0",
-)
+log = logging.getLogger("tuti")
+DEADLINES_EVERY_SECONDS = 20
+
+
+async def _keep_time() -> None:
+    """Gets the protected payment ready and acts on missed deadlines while the server is on."""
+    while True:
+        try:
+            await run_in_threadpool(settlement.prepare)
+            await run_in_threadpool(run_deadlines)
+        except Exception:
+            log.exception("deadlines round failed")
+        await asyncio.sleep(DEADLINES_EVERY_SECONDS)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    task = asyncio.create_task(_keep_time())
+    yield
+    task.cancel()
+
+
+app = FastAPI(title="Tuti API", description="Tu tiendita de confianza · Compra y vende en Bolivia con Pago protegido.",
+              version="2.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "http://localhost:3001",
-        # Phone app (apps/mobile) running in the browser with Expo
-        "http://localhost:8081",
-        "http://127.0.0.1:8081",
-    ],
-    allow_credentials=True,
+    # The app running with Expo on a developer's computer. The website uses the same address as the server.
+    allow_origins=["http://localhost:8081", "http://127.0.0.1:8081"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-app.include_router(auth.router)
-app.include_router(products.router)
-app.include_router(chat.router)
-app.include_router(orders.router)
-app.include_router(claims.router)
-app.include_router(wallet.router)
-app.include_router(admin.router)
 
-# Product pictures for the phone app (same files the web uses).
-PRODUCT_IMAGES = Path(__file__).resolve().parents[3] / "frontend" / "public" / "products"
-if PRODUCT_IMAGES.is_dir():
-    app.mount("/products", StaticFiles(directory=PRODUCT_IMAGES), name="products")
+@app.exception_handler(SettlementRefused)
+async def refused(_: Request, exc: SettlementRefused) -> JSONResponse:
+    return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 
-@app.get("/api/health")
-def health() -> dict:
-    return {"status": "ok", "app": "TUTI", "city": store.data.get("meta", {}).get("city")}
+@app.exception_handler(SettlementUnavailable)
+async def unavailable(_: Request, exc: SettlementUnavailable) -> JSONResponse:
+    return JSONResponse(status_code=503, content={"detail": str(exc)})
 
 
-@app.post("/api/dev/reset")
-def dev_reset() -> dict:
-    store.reset()
-    return {"ok": True, "message": "Estado demo reiniciado desde tuti_seed.json"}
+@app.exception_handler(RequestValidationError)
+async def invalid(_: Request, exc: RequestValidationError) -> JSONResponse:
+    return JSONResponse(status_code=422, content={"detail": "Revisa los datos: falta algo o es demasiado corto o largo."})
+
+
+for part in (meta, auth, products, images, chat, orders, claims, notifications, admin):
+    app.include_router(part.router)
+
+# Drawings of the sample listings.
+SAMPLE_IMAGES = Path(__file__).resolve().parents[3] / "data" / "seed" / "products"
+app.mount("/products", StaticFiles(directory=SAMPLE_IMAGES), name="products")
+
+add_website(app)  # last: it answers every address nobody else did

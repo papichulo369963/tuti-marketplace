@@ -4,6 +4,7 @@ import { Platform } from "react-native";
 import { Icon, type IconName } from "../../components/Icon";
 import { useI18n } from "../../i18n/LanguageProvider";
 import { useWide } from "../../layout/useWide";
+import { useSession } from "../../session/SessionProvider";
 import { textStyle } from "../../theme/fonts";
 import { color } from "../../theme/tokens";
 
@@ -16,6 +17,8 @@ function tabIcon(name: IconName) {
 export default function TabsLayout() {
   const { t } = useI18n();
   const wide = useWide();
+  const { unread } = useSession();
+  const news = unread.chats + unread.notices;
   return (
     <Tabs
       screenOptions={{
@@ -33,9 +36,13 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: t("tab.discover"), tabBarIcon: tabIcon("discover") }} />
+      <Tabs.Screen name="buscar" options={{ title: t("tab.search"), tabBarIcon: tabIcon("search") }} />
       <Tabs.Screen name="vender" options={{ title: t("tab.sell"), tabBarIcon: tabIcon("storefront") }} />
       <Tabs.Screen name="pedidos" options={{ title: t("tab.orders"), tabBarIcon: tabIcon("orders") }} />
-      <Tabs.Screen name="ajustes" options={{ title: t("tab.settings"), tabBarIcon: tabIcon("settings") }} />
+      <Tabs.Screen
+        name="perfil"
+        options={{ title: t("tab.you"), tabBarIcon: tabIcon("person"), tabBarBadge: news > 0 ? news : undefined }}
+      />
     </Tabs>
   );
 }

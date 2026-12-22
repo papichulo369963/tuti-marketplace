@@ -1,312 +1,175 @@
-"""Rutas de checkout, QR Simple automático, pedidos, despacho y entrega."""
+"""Comprar: pedido, pago con QR, código de entrega, devolución y calificación.
+What each step does to the money is in app/domain/order_flow.py."""
 
-import secrets
-from fastapi import APIRouter, HTTPException
+import time
+
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app.domain import rules
-from app.domain.money import calculate_order_amounts, format_bs_exact
-from app.domain.settlement import SettlementRefused, settlement_adapter
-from app.store import now_label, store
+from app.domain import order_flow, rules
+from app.domain.accounts import public_of
+from app.domain.money import calculate_order_amounts
+from app.routers.chat import find_or_start
+from app.security import current_user
+from app.store import contains_contact_info, locked, new_id, now_label, store
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
 
 
 class CreateOrderRequest(BaseModel):
     product_id: str
-    delivery_type: str = Field(..., pattern="^(en_mano|envio)$")
-    agreed_price_bob: float | None = None
-    address_text: str | None = None
-    meeting_note: str | None = None
 
 
-class DispatchRequest(BaseModel):
-    photo_url: str = "/products/p2.svg"
-    courier_note: str = ""
-
-
-class VerifyDeliveryCodeRequest(BaseModel):
+class DeliveryCodeRequest(BaseModel):
     code: str = Field(..., min_length=1, max_length=12)
 
 
-class RateOrderRequest(BaseModel):
+class RateRequest(BaseModel):
     stars: int = Field(..., ge=1, le=5)
-    tags: list[str] = []
     comment: str = Field(default="", max_length=300)
 
 
-class CancelOrderRequest(BaseModel):
-    reason: str = "Acuerdo antes del despacho"
+def order_view(order: dict, me: str) -> dict:
+    """Each side sees its own part: only the buyer gets the delivery code, and nobody
+    sees how the money is kept (that is for the team's panel)."""
+    role = "buyer" if me == order["buyer_handle"] else "seller"
+    hidden = ("settlement", "code_wrong_tries", "buyer_id", "seller_id", "ratings", "tuti_earns_bob")
+    return {k: v for k, v in order.items() if k not in hidden} | {
+        "role": role,
+        "delivery_code": order["delivery_code"] if role == "buyer" and order["state"] == order_flow.HELD else None,
+        "counterpart": public_of(order["seller_handle"] if role == "buyer" else order["buyer_handle"]),
+        "rated": role in order["ratings"],
+        "can_cancel_late": order["state"] == order_flow.HELD
+        and time.time() > order["handover_deadline_ts"] + order_flow.CLOCK_MARGIN,
+    }
+
+
+def _mine(order_id: str, me: str, role: str | None = None) -> dict:
+    o = store.get_order(order_id)
+    if not o or me not in (o["buyer_handle"], o["seller_handle"]):
+        raise HTTPException(status_code=404, detail="Pedido no encontrado")
+    if role and me != o[f"{role}_handle"]:
+        raise HTTPException(status_code=403, detail="Este paso lo hace la otra persona.")
+    return o
+
+
+def _answer(order: dict, me: str) -> dict:
+    with store.lock:
+        return {"order": order_view(order, me)}
 
 
 @router.get("")
-def list_orders(role: str = "Compras", status: str = "Activos") -> dict:
-    user_handle = store.get_current_user()["handle"]
-    orders = store.data.get("orders", [])
-    if role == "Ventas":
-        orders = [o for o in orders if o["seller_handle"] == user_handle]
-    else:
-        orders = [o for o in orders if o["buyer_handle"] == user_handle]
-
-    if status == "Activos":
-        orders = [o for o in orders if o["state"] in ("Esperando pago", "Pagado (retenido)", "Despachado", "Entregado")]
-    elif status == "Por calificar":
-        orders = [
-            o for o in orders
-            if o["state"] == "Liberado"
-            and ((role == "Compras" and not o.get("buyer_rated")) or (role == "Ventas" and not o.get("seller_rated")))
-        ]
-    elif status == "En reclamo":
-        orders = [o for o in orders if o["state"] == "En reclamo"]
-    elif status == "Finalizados":
-        orders = [o for o in orders if o["state"] in ("Liberado", "Cancelado", "Expirado", "Devuelto", "Reembolso parcial")]
-
-    return {"orders": orders}
+@locked
+def list_orders(role: str = "buyer", me: str = Depends(current_user)) -> dict:
+    key = "seller_handle" if role == "seller" else "buyer_handle"
+    rows = [o for o in store.data["orders"] if o[key] == me]
+    if role == "seller":  # before paying there is no sale yet
+        rows = [o for o in rows if o["state"] not in (order_flow.WAITING, order_flow.CANCELLED, order_flow.EXPIRED)]
+    return {"orders": [order_view(o, me) for o in rows]}
 
 
 @router.get("/{order_id}")
-def get_order(order_id: str) -> dict:
-    o = store.get_order(order_id)
-    if not o:
-        raise HTTPException(status_code=404, detail="Pedido no encontrado")
-    buyer = store.get_user(o["buyer_handle"]) or {"handle": o["buyer_handle"], "name": o["buyer_handle"]}
-    seller = store.get_user(o["seller_handle"]) or {"handle": o["seller_handle"], "name": o["seller_handle"]}
-    return {"order": o, "buyer": buyer, "seller": seller}
+@locked
+def get_order(order_id: str, me: str = Depends(current_user)) -> dict:
+    return {"order": order_view(_mine(order_id, me), me)}
 
 
 @router.post("")
-def create_order(payload: CreateOrderRequest) -> dict:
+@locked
+def create_order(payload: CreateOrderRequest, me: str = Depends(current_user)) -> dict:
     p = store.get_product(payload.product_id)
-    if not p:
+    if not p or p["status"] in ("Eliminado", "Retirado", "Pausado"):
         raise HTTPException(status_code=404, detail="Producto no encontrado")
-    if p["status"] == "Vendido":
-        raise HTTPException(status_code=400, detail="Este producto ya fue vendido.")
-    if p["seller_handle"] == store.get_current_user()["handle"]:
+    if p["seller_handle"] == me:
         raise HTTPException(status_code=400, detail="No puedes comprar tu propio producto.")
+    waiting = next((o for o in store.data["orders"]
+                    if o["product_id"] == p["id"] and o["buyer_handle"] == me and o["state"] == order_flow.WAITING), None)
+    if waiting:
+        return {"order": order_view(waiting, me)}  # went back and tapped Buy again
+    for_me = p["status"] == "Reservado" and p.get("reserved_for") == me
+    if p["status"] != "Activo" and not for_me:
+        raise HTTPException(status_code=409, detail="Este producto ya no está disponible.")
 
-    price = payload.agreed_price_bob if payload.agreed_price_bob is not None else p["price_bob"]
-    shipping = p.get("shipping_bob", 0) if payload.delivery_type == "envio" else 0
-    amounts = calculate_order_amounts(price, shipping)
-
-    order_num = 1048 + len(store.data.get("orders", []))
-    order_id = f"#TT-{order_num}"
-    buyer_handle = store.get_current_user()["handle"]
-    delivery_label = (
-        f"Entrega en mano · {p['zone']}"
-        if payload.delivery_type == "en_mano"
-        else f"Envío del vendedor · {payload.address_text or 'Santa Cruz'}"
-    )
-    new_order = {
-        "id": order_id,
-        "product_id": p["id"],
-        "product_title": p["title"],
-        "product_image": p["images"][0],
-        "buyer_handle": buyer_handle,
-        "seller_handle": p["seller_handle"],
-        "listed_price_bob": p["price_bob"],
-        "agreed_price_bob": amounts["price_bob"],
-        "from_offer": payload.agreed_price_bob is not None and payload.agreed_price_bob < p["price_bob"],
-        "delivery_type": payload.delivery_type,
-        "delivery_label": delivery_label,
-        "shipping_bob": amounts["shipping_bob"],
-        "buyer_fee_bob": amounts["buyer_fee_bob"],
-        "seller_fee_bob": amounts["seller_fee_bob"],
-        "buyer_paid_bob": amounts["buyer_pays_bob"],
-        "seller_gets_bob": amounts["seller_gets_bob"],
+    # The price never comes from the app: it is the listed one, or the offer the seller accepted.
+    amounts = calculate_order_amounts(p["reserved_price_bob"] if for_me else p["price_bob"])
+    now = int(time.time())
+    order = {
+        "id": new_id("TT-"), "product_id": p["id"], "product_title": p["title"], "product_image": p["images"][0],
+        "buyer_handle": me, "seller_handle": p["seller_handle"],
+        "buyer_id": store.get_user(me)["id"], "seller_id": store.get_user(p["seller_handle"])["id"],
+        "thread_id": find_or_start(p, me)["id"],
+        "listed_price_bob": p["price_bob"], "agreed_price_bob": amounts["price_bob"], "shipping_bob": 0.0,
+        "buyer_fee_bob": amounts["buyer_fee_bob"], "seller_fee_bob": amounts["seller_fee_bob"],
+        "buyer_paid_bob": amounts["buyer_pays_bob"], "seller_gets_bob": amounts["seller_gets_bob"],
         "tuti_earns_bob": amounts["tuti_earns_bob"],
-        "state": "Esperando pago",
-        "wallet_state": None,
-        "delivery_code": None,
-        "created_at": now_label(),
-        "deadline_label": f"QR válido por {rules.QR_VALID_MINUTES} minutos",
-        "buyer_rated": False,
-        "seller_rated": False,
-        "qr_payload": f"TUTI|QR|{order_id}|{amounts['buyer_pays_bob']:.2f}|BOB",
-        "timeline": [
-            {"step": "Esperando pago", "at": now_label(), "done": True},
-            {"step": "Pagado (retenido)", "at": "Pendiente", "done": False},
-            {"step": "Despachado", "at": "Pendiente", "done": False},
-            {"step": "Entregado", "at": "Pendiente", "done": False},
-            {"step": "Liberado", "at": "Pendiente", "done": False},
-        ],
+        "zone": p["zone"], "delivery_code": None, "created_at": now_label(), "created_ts": now,
+        "qr_expires_ts": now + rules.QR_VALID_MINUTES * 60, "ratings": {},
+        "state": order_flow.WAITING, "history": [{"state": order_flow.WAITING, "at": now_label()}],
     }
+    order["qr_payload"] = f"TUTI-PRUEBA|{order['id']}|{order['buyer_paid_bob']:.2f}|BOB"
     p["status"] = "Reservado"
-    store.data["orders"].insert(0, new_order)
+    store.data["orders"].insert(0, order)
     store.save()
-    return {"ok": True, "order": new_order}
+    return {"order": order_view(order, me)}
 
 
-def new_delivery_code() -> str:
-    return f"{secrets.randbelow(10 ** rules.DELIVERY_CODE_DIGITS):0{rules.DELIVERY_CODE_DIGITS}d}"
-
-
-@router.post("/{order_id}/simulate-qr-webhook")
-def simulate_qr_webhook(order_id: str) -> dict:
-    """Webhook bancario automático (D2): confirma pago QR sin botón manual 'Ya pagué'."""
-    o = store.get_order(order_id)
-    if not o:
-        raise HTTPException(status_code=404, detail="Pedido no encontrado")
-    if o["state"] != "Esperando pago":
-        return {"ok": True, "order": o}
-
-    receipt = settlement_adapter.lock_funds(o["id"], o["buyer_paid_bob"], order=o)
-    o["state"] = "Pagado (retenido)"
-    o["wallet_state"] = "Retenido"
-    o["settlement"] = {
-        "vault_id": receipt["vault_id"],
-        "network": receipt["network"],
-        "status": receipt["status"],
-        "tx_lock": receipt["tx_id"],
-    }
-    if o["delivery_type"] == "en_mano":
-        o["delivery_code"] = new_delivery_code()
-        o["deadline_label"] = f"Coordinar entrega en mano ({rules.SELLER_HANDOVER_DAYS} días)"
-    else:
-        o["deadline_label"] = "El vendedor tiene 48 h para despachar"
-
-    o["timeline"][1] = {"step": "Pagado (retenido)", "at": now_label(), "done": True}
-    store.add_notification(
-        "payment",
-        "Pago recibido",
-        f"Pago recibido · {format_bs_exact(o['buyer_paid_bob'])} retenidos para {o['id']}",
-        href=f"/pedidos/{o['id'].replace('#', '%23')}",
-    )
-    store.add_audit("Webhook QR", "Fondos retenidos", o["id"], receipt["detail"])
-    store.save()
-    return {"ok": True, "order": o}
-
-
-@router.post("/{order_id}/expire-qr")
-def expire_qr(order_id: str) -> dict:
-    o = store.get_order(order_id)
-    if not o:
-        raise HTTPException(status_code=404, detail="Pedido no encontrado")
-    o["state"] = "Expirado"
-    o["deadline_label"] = "Este QR venció. No se hizo ningún cobro."
-    p = store.get_product(o["product_id"])
-    if p and p["status"] == "Reservado":
-        p["status"] = "Activo"
-    store.save()
-    return {"ok": True, "order": o}
-
-
-@router.post("/{order_id}/dispatch")
-def dispatch_order(order_id: str, payload: DispatchRequest) -> dict:
-    o = store.get_order(order_id)
-    if not o:
-        raise HTTPException(status_code=404, detail="Pedido no encontrado")
-    o["state"] = "Despachado"
-    o["dispatch_photo"] = payload.photo_url
-    o["dispatch_note"] = payload.courier_note
-    o["deadline_label"] = "Esperando confirmación de recepción del comprador"
-    o["timeline"][2] = {"step": "Despachado", "at": now_label(), "done": True}
-    store.add_notification("dispatch", "Despacho registrado", f"{o['seller_handle']} despachó {o['id']}.", href=f"/pedidos/{o['id'].replace('#', '%23')}")
-    store.save()
-    return {"ok": True, "order": o}
-
-
-@router.post("/{order_id}/verify-delivery-code")
-def verify_delivery_code(order_id: str, payload: VerifyDeliveryCodeRequest) -> dict:
-    """Entrega en mano (D9): el vendedor ingresa el código del comprador y libera el pago."""
-    o = store.get_order(order_id)
-    if not o:
-        raise HTTPException(status_code=404, detail="Pedido no encontrado")
-    if o.get("code_locked"):
-        raise HTTPException(status_code=423, detail="El código se bloqueó por demasiados intentos. El dinero sigue guardado.")
-    if o["state"] not in ("Pagado (retenido)", "Despachado", "Entregado"):
-        raise HTTPException(status_code=409, detail="Este pedido no espera un código de entrega.")
-    expected = (o.get("delivery_code") or "").replace(" ", "")
-    provided = "".join(ch for ch in payload.code if ch.isdigit())
-    if not expected or not secrets.compare_digest(provided, expected):
-        o["code_wrong_tries"] = o.get("code_wrong_tries", 0) + 1
-        if o["code_wrong_tries"] >= rules.DELIVERY_CODE_MAX_TRIES:
-            o["code_locked"] = True
-            store.add_audit("Sistema", "Código de entrega bloqueado", o["id"], f"{o['code_wrong_tries']} intentos incorrectos")
-            store.save()
-            raise HTTPException(status_code=423, detail="El código se bloqueó por demasiados intentos. El dinero sigue guardado.")
-        store.save()
-        raise HTTPException(status_code=400, detail="Código incorrecto. Pide el código al comprador después de que revise el producto.")
-
-    return _release_order(o)
-
-
-@router.post("/{order_id}/confirm-receipt")
-def confirm_receipt(order_id: str) -> dict:
-    """Envío del vendedor: el comprador confirma recepción con los 3 checks y libera el pago."""
-    o = store.get_order(order_id)
-    if not o:
-        raise HTTPException(status_code=404, detail="Pedido no encontrado")
-    return _release_order(o)
-
-
-def _release_order(o: dict) -> dict:
-    seller = store.get_user(o["seller_handle"]) or {}
-    bank_masked = seller.get("bank_account", {}).get("account_masked", "****4821")
-    bank_name = seller.get("bank_account", {}).get("bank", "Banco Unión")
-    bank_label = f"{bank_name} {bank_masked}"
-
-    receipt = settlement_adapter.release_funds(o["id"], bank_label, o["seller_gets_bob"], order=o)
-    o["state"] = "Liberado"
-    o["wallet_state"] = "Transferido"
-    o["transfer_id"] = f"TRF-20261204-{o['id'].lstrip('#TT-')}"
-    o["transferred_at"] = now_label()
-    o["deadline_label"] = f"Transferido a {bank_label}"
-    o.setdefault("settlement", {}).update({"status": receipt["status"], "tx_release": receipt["tx_id"]})
-    o["timeline"][3] = {"step": "Entregado", "at": now_label(), "done": True}
-    o["timeline"][4] = {"step": "Liberado", "at": now_label(), "done": True}
-
-    p = store.get_product(o["product_id"])
-    if p:
-        p["status"] = "Vendido"
-
-    store.add_notification(
-        "release",
-        "Pago liberado",
-        f"Pago liberado · {format_bs_exact(o['seller_gets_bob'])} transferidos a {bank_label}",
-        href="/billetera",
-    )
-    store.add_audit("Sistema", "Pago liberado", o["id"], receipt["detail"])
-    store.save()
-    return {"ok": True, "order": o}
+@router.post("/{order_id}/test-payment")
+def test_payment(order_id: str, me: str = Depends(current_user)) -> dict:
+    """Stands in for the bank's notice that the QR was paid, until a bank is connected.
+    The money it puts in the protected payment is test money."""
+    with store.lock:
+        o = _mine(order_id, me, "buyer")
+        if o["state"] == order_flow.WAITING and time.time() > o["qr_expires_ts"]:
+            raise HTTPException(status_code=409, detail="Este QR venció. No se hizo ningún cobro.")
+    return _answer(order_flow.pay(order_id), me)
 
 
 @router.post("/{order_id}/cancel")
-def cancel_order(order_id: str, payload: CancelOrderRequest) -> dict:
-    o = store.get_order(order_id)
-    if not o:
-        raise HTTPException(status_code=404, detail="Pedido no encontrado")
-    if o["state"] not in ("Esperando pago", "Pagado (retenido)"):
-        raise HTTPException(status_code=400, detail="Solo puedes cancelar antes del despacho.")
+def cancel(order_id: str, me: str = Depends(current_user)) -> dict:
+    """Buyer: before paying, or after the seller missed the deadline."""
+    with store.lock:
+        unpaid = _mine(order_id, me, "buyer")["state"] == order_flow.WAITING
+    return _answer(order_flow.cancel_unpaid(order_id) if unpaid else order_flow.cancel_late(order_id), me)
 
-    if o["state"] == "Pagado (retenido)":
-        try:
-            receipt = settlement_adapter.refund_funds(o["id"], o["buyer_paid_bob"], order=o)
-        except SettlementRefused as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-        o["wallet_state"] = "Devuelto"
-        o.setdefault("settlement", {})["status"] = receipt["status"]
-        store.add_audit("Comprador", "Cancelación previa al despacho", o["id"], f"{payload.reason} · {receipt['detail']}")
 
-    o["state"] = "Cancelado"
-    o["deadline_label"] = "Pedido cancelado · 100% devuelto al comprador"
-    p = store.get_product(o["product_id"])
-    if p and p["status"] == "Reservado":
-        p["status"] = "Activo"
-    store.save()
-    return {"ok": True, "order": o}
+@router.post("/{order_id}/delivery-code")
+def delivery_code(order_id: str, payload: DeliveryCodeRequest, me: str = Depends(current_user)) -> dict:
+    with store.lock:
+        _mine(order_id, me, "seller")
+    return _answer(order_flow.release_with_code(order_id, payload.code), me)
+
+
+@router.post("/{order_id}/confirm")
+def confirm(order_id: str, me: str = Depends(current_user)) -> dict:
+    """Buyer pays the seller without the code: it got locked, or the claim was sorted out."""
+    with store.lock:
+        _mine(order_id, me, "buyer")
+    return _answer(order_flow.release_by_buyer(order_id), me)
+
+
+@router.post("/{order_id}/refund")
+def refund(order_id: str, me: str = Depends(current_user)) -> dict:
+    """Seller gives the money back: cannot sell, or accepts the claim."""
+    with store.lock:
+        _mine(order_id, me, "seller")
+    return _answer(order_flow.refund_by_seller(order_id), me)
 
 
 @router.post("/{order_id}/rate")
-def rate_order(order_id: str, payload: RateOrderRequest) -> dict:
-    o = store.get_order(order_id)
-    if not o:
-        raise HTTPException(status_code=404, detail="Pedido no encontrado")
-    if o["state"] != "Liberado":
-        raise HTTPException(status_code=400, detail="Solo puedes calificar pedidos completados.")
-    user_handle = store.get_current_user()["handle"]
-    if o["buyer_handle"] == user_handle:
-        o["buyer_rated"] = True
-    elif o["seller_handle"] == user_handle:
-        o["seller_rated"] = True
+@locked
+def rate(order_id: str, payload: RateRequest, me: str = Depends(current_user)) -> dict:
+    o = _mine(order_id, me)
+    if o["state"] != order_flow.RELEASED:
+        raise HTTPException(status_code=409, detail="Solo puedes calificar pedidos terminados.")
+    role = "buyer" if me == o["buyer_handle"] else "seller"
+    if role in o["ratings"]:
+        raise HTTPException(status_code=409, detail="Ya calificaste este pedido.")
+    comment = payload.comment.strip()
+    if contains_contact_info(comment):
+        raise HTTPException(status_code=400, detail="Por seguridad, no escribas teléfonos, enlaces ni correos.")
+    o["ratings"][role] = {"stars": payload.stars, "comment": comment}
+    other = store.get_user(o["seller_handle"] if role == "buyer" else o["buyer_handle"])
+    other["ratings"].insert(0, {"stars": payload.stars, "comment": comment, "by": me, "at": now_label()})
+    store.notify(other["handle"], "rating", "Te calificaron", f"{payload.stars} de 5 por {o['product_title']}.", "/perfil")
     store.save()
-    return {"ok": True, "order": o}
+    return {"order": order_view(o, me)}

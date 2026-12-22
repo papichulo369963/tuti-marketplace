@@ -7,10 +7,10 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-tuti_escrow = "EwQR9ZR9LNEsBAy6CoK9gvGXWsxmkdFutkX6gdTFGnym"
+tuti_escrow = "2VYuM5w4KqmvmwYV58GXjgG1oGkf1S7VjLG3GXq1ax8U"
 
 [programs.devnet]
-tuti_escrow = "EwQR9ZR9LNEsBAy6CoK9gvGXWsxmkdFutkX6gdTFGnym"
+tuti_escrow = "2VYuM5w4KqmvmwYV58GXjgG1oGkf1S7VjLG3GXq1ax8U"
 
 [provider]
 cluster = "localnet"

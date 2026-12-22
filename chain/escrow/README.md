@@ -100,7 +100,7 @@ cargo test
 
 # 2. Un nodo de Solana local con el programa cargado (déjalo abierto)
 solana-test-validator --reset \
-  --bpf-program EwQR9ZR9LNEsBAy6CoK9gvGXWsxmkdFutkX6gdTFGnym target/deploy/tuti_escrow.so
+  --bpf-program 2VYuM5w4KqmvmwYV58GXjgG1oGkf1S7VjLG3GXq1ax8U target/deploy/tuti_escrow.so
 
 # 3. En otra terminal: el servidor contra ese nodo
 cd services/api

@@ -1,110 +1,163 @@
-"""Rutas de autenticación, perfil y preferencias del usuario."""
+"""Cuenta de cada persona: crear, entrar con celular y PIN, y cambiar los datos.
 
-from fastapi import APIRouter, HTTPException
+No SMS yet (it costs money and needs a provider), so the phone number is not checked: the
+PIN each person chooses is what protects the account."""
+
+import re
+
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app.store import store
+from app.domain import rules
+from app.domain.accounts import new_user, own_view, public_of, short_name
+from app.security import check_pin, current_user, hash_pin, make_token, tries
+from app.store import SAMPLE_DATA, contains_contact_info, locked, store
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
-
-class SendOtpRequest(BaseModel):
-    phone: str = Field(..., min_length=8, max_length=15)
-    channel: str = Field(default="SMS")
+# Sample people can be used by anyone on the team to try both sides of a sale.
+SAMPLE_PIN = "123456"
 
 
-class VerifyOtpRequest(BaseModel):
-    phone: str
-    code: str = Field(..., min_length=6, max_length=6)
+class LoginRequest(BaseModel):
+    phone: str = Field(..., max_length=20)
+    pin: str = Field(..., max_length=12)
 
 
-class UpdateProfileRequest(BaseModel):
-    name: str | None = None
-    zone: str | None = None
-    email: str | None = None
-    settings: dict | None = None
-    bank_account: dict | None = None
+class RegisterRequest(LoginRequest):
+    name: str = Field(..., min_length=2, max_length=60)
+    zone: str = Field(..., max_length=60)
+
+
+class ProfileRequest(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=60)
+    zone: str | None = Field(default=None, max_length=60)
+
+
+class ChangePinRequest(BaseModel):
+    pin: str = Field(..., max_length=12)
+    new_pin: str = Field(..., max_length=12)
+
+
+def clean_phone(text: str) -> str:
+    digits = re.sub(r"\D", "", text)
+    if len(digits) == 11 and digits.startswith("591"):
+        digits = digits[3:]
+    if not re.fullmatch(r"[67]\d{7}", digits):
+        raise HTTPException(status_code=400, detail="Revisa el número: son 8 dígitos y empieza con 6 o 7.")
+    return digits
+
+
+def _check_new_pin(pin: str) -> None:
+    if not re.fullmatch(rf"\d{{{rules.PIN_DIGITS}}}", pin):
+        raise HTTPException(status_code=400, detail=f"El PIN tiene {rules.PIN_DIGITS} dígitos.")
+    if len(set(pin)) == 1 or pin in "0123456789012345" or pin in "9876543210987654":
+        raise HTTPException(status_code=400, detail="Elige un PIN más difícil de adivinar.")
+
+
+def _clean_name(name: str) -> str:
+    name = " ".join(name.split())
+    if len(name) < 2 or contains_contact_info(name):
+        raise HTTPException(status_code=400, detail="Escribe solo tu nombre.")
+    return name
+
+
+def _session(user: dict) -> dict:
+    return {"token": make_token("user", user["id"], rules.SESSION_DAYS * 86_400), "user": own_view(user)}
+
+
+def _by_phone(phone: str) -> dict | None:
+    return next((u for u in store.data["users"] if u["phone"] == phone), None)
+
+
+def _pin_is_right(user: dict | None, pin: str) -> bool:
+    if not user:
+        return False
+    if user.get("sample") and SAMPLE_DATA:
+        return pin == SAMPLE_PIN
+    return bool(user.get("pin_hash")) and check_pin(pin, user["pin_hash"])
+
+
+@router.post("/register")
+def register(payload: RegisterRequest) -> dict:
+    phone = clean_phone(payload.phone)
+    name = _clean_name(payload.name)
+    _check_new_pin(payload.pin)
+    pin_hash = hash_pin(payload.pin)
+    with store.lock:
+        if payload.zone not in store.data["zones"]:
+            raise HTTPException(status_code=400, detail="Elige tu zona.")
+        if _by_phone(phone):
+            raise HTTPException(status_code=409, detail="Ese número ya tiene cuenta. Entra con tu PIN.")
+        user = new_user(phone, name, payload.zone, pin_hash)
+        store.data["users"].append(user)
+        store.save()
+        return _session(user)
+
+
+@router.post("/login")
+def login(payload: LoginRequest) -> dict:
+    phone = clean_phone(payload.phone)
+    tries.check(phone)
+    with store.lock:
+        user = dict(_by_phone(phone) or {}) or None
+    if not _pin_is_right(user, payload.pin):
+        tries.wrong(phone)
+        raise HTTPException(status_code=400, detail="El número o el PIN no coinciden.")
+    if user.get("blocked"):
+        raise HTTPException(status_code=403, detail="Esta cuenta está suspendida por el equipo de Tuti.")
+    tries.clear(phone)
+    return _session(user)
 
 
 @router.get("/me")
-def get_me() -> dict:
-    user = store.get_current_user()
-    wallet = store.compute_seller_wallet(user["handle"])
-    unread_notifications = sum(1 for n in store.data.get("notifications", []) if not n.get("read"))
-    unread_messages = sum(t.get("unread", 0) for t in store.data.get("threads", []))
-    active_order = next(
-        (o for o in store.data.get("orders", []) if o["buyer_handle"] == user["handle"] and o["state"] in ("Pagado (retenido)", "Despachado", "Entregado")),
-        None,
-    )
-    return {
-        "user": user,
-        "wallet_summary": {
-            "retenido_bob": wallet["retenido_bob"],
-            "en_reclamo_bob": wallet["en_reclamo_bob"],
-            "transferido_mes_bob": wallet["transferido_mes_bob"],
-        },
-        "unread_notifications": unread_notifications,
-        "unread_messages": unread_messages,
-        "active_order": active_order,
-    }
+@locked
+def get_me(me: str = Depends(current_user)) -> dict:
+    unread = sum(1 for n in store.data["notifications"] if n["user"] == me and not n["read"])
+    chats = sum(1 for t in store.data["threads"] if me in t["unread_by"])
+    return {"user": own_view(store.get_user(me)), "unread_notifications": unread, "unread_chats": chats}
+
+
+@router.patch("/me")
+@locked
+def update_me(payload: ProfileRequest, me: str = Depends(current_user)) -> dict:
+    user = store.get_user(me)
+    if payload.name is not None:
+        user["name"] = _clean_name(payload.name)
+        user["short_name"] = short_name(user["name"])
+    if payload.zone is not None:
+        if payload.zone not in store.data["zones"]:
+            raise HTTPException(status_code=400, detail="Elige tu zona.")
+        user["zone"] = payload.zone
+    store.save()
+    return {"user": own_view(user)}
+
+
+@router.post("/change-pin")
+def change_pin(payload: ChangePinRequest, me: str = Depends(current_user)) -> dict:
+    tries.check(me)
+    with store.lock:
+        user = store.get_user(me)
+        if user.get("sample"):
+            raise HTTPException(status_code=400, detail="Las cuentas de prueba no cambian de PIN.")
+        if not _pin_is_right(user, payload.pin):
+            tries.wrong(me)
+            raise HTTPException(status_code=400, detail="El PIN actual no es correcto.")
+        _check_new_pin(payload.new_pin)
+        user["pin_hash"] = hash_pin(payload.new_pin)
+        store.save()
+    return {"ok": True}
 
 
 @router.get("/users/{handle}")
+@locked
 def get_public_profile(handle: str) -> dict:
-    normalized = handle if handle.startswith("@") else f"@{handle}"
-    user = store.get_user(normalized)
+    user = store.get_user(handle if handle.startswith("@") else f"@{handle}")
     if not user:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
-    listings = [p for p in store.data.get("products", []) if p["seller_handle"] == normalized and p["status"] == "Activo"]
-    return {
-        "user": {
-            "handle": user["handle"],
-            "name": user["name"],
-            "short_name": user["short_name"],
-            "city": user["city"],
-            "zone": user["zone"],
-            "verified": user["verified"],
-            "seller_tier": user["seller_tier"],
-            "buyer_tier": user["buyer_tier"],
-            "rating": user["rating"],
-            "sales_count": user["sales_count"],
-            "lost_claims": user["lost_claims"],
-            "response_time": user["response_time"],
-            "member_since": user["member_since"],
-        },
-        "listings": listings,
-    }
+    from app.routers.products import product_view
 
-
-@router.post("/send-otp")
-def send_otp(payload: SendOtpRequest) -> dict:
-    digits = "".join(c for c in payload.phone if c.isdigit())
-    if len(digits) < 8:
-        raise HTTPException(status_code=400, detail="Revisa el número: deben ser 8 dígitos.")
-    return {"ok": True, "phone": f"+591 {digits[-8:]}", "channel": payload.channel, "demo_code": "482910"}
-
-
-@router.post("/verify-otp")
-def verify_otp(payload: VerifyOtpRequest) -> dict:
-    if not payload.code.isdigit() or len(payload.code) != 6:
-        raise HTTPException(status_code=400, detail="Código incorrecto. Deben ser 6 dígitos.")
-    return {"ok": True, "user": store.get_current_user(), "is_new_user": False}
-
-
-@router.patch("/profile")
-def update_profile(payload: UpdateProfileRequest) -> dict:
-    user = store.get_current_user()
-    if payload.name:
-        user["name"] = payload.name.strip()
-        parts = user["name"].split()
-        user["short_name"] = f"{parts[0]} {parts[1][0]}." if len(parts) > 1 else parts[0]
-    if payload.zone:
-        user["zone"] = payload.zone
-    if payload.email is not None:
-        user["email"] = payload.email.strip()
-    if payload.settings:
-        user.setdefault("settings", {}).update(payload.settings)
-    if payload.bank_account:
-        user["bank_account"] = payload.bank_account
-    store.save()
-    return {"ok": True, "user": user}
+    listings = [product_view(p, None) for p in store.data["products"]
+                if p["seller_handle"] == user["handle"] and p["status"] == "Activo"]
+    ratings = [{**r, "by": public_of(r["by"])["short_name"]} for r in user.get("ratings", [])]
+    return {"user": public_of(user["handle"]), "listings": listings, "ratings": ratings[:20]}

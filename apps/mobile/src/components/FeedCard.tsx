@@ -8,6 +8,7 @@ import { formatBsCard } from "../money/formatBs";
 import { color, space } from "../theme/tokens";
 import { Button } from "./Button";
 import { Pill } from "./Pill";
+import { SaveButton } from "./SaveButton";
 import { Scrim } from "./Scrim";
 import { Txt } from "./Txt";
 
@@ -15,7 +16,8 @@ type Props = { product: Product; height: number; onOpen: () => void };
 
 export function FeedCard({ product, height, onOpen }: Props) {
   const { t } = useI18n();
-  const meta = `${product.zone} · ${product.distance_km} km · ${product.seller.handle} (${product.seller.seller_tier})`;
+  const { seller } = product;
+  const meta = `${product.zone} · ${seller.short_name}${seller.rating === null ? "" : ` · ★ ${seller.rating.toFixed(1)}`}`;
   return (
     <Pressable onPress={onOpen} style={[styles.card, { height }]} accessibilityLabel={product.title}>
       <Image source={api.imageUrl(product.images[0])} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
@@ -31,7 +33,10 @@ export function FeedCard({ product, height, onOpen }: Props) {
         <Txt variant="display-lg-mobile" color={color["on-primary"]}>{formatBsCard(product.price_bob)}</Txt>
         <Txt variant="title-md" color={color["on-primary"]}>{product.title}</Txt>
         <Txt variant="label-md" color={color["inverse-on-surface"]}>{meta}</Txt>
-        <Button label={t("discover.seeProduct")} onPress={onOpen} style={styles.cta} />
+        <View style={styles.actions}>
+          <Button label={t("discover.seeProduct")} onPress={onOpen} style={styles.cta} />
+          <SaveButton product={product} />
+        </View>
       </View>
     </Pressable>
   );
@@ -45,5 +50,6 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  cta: { marginTop: space.xs },
+  actions: { flexDirection: "row", alignItems: "center", gap: space.sm, marginTop: space.xs },
+  cta: { flex: 1 },
 });

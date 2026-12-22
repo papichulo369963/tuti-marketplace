@@ -19,7 +19,7 @@ pub use constants::*;
 pub use instructions::*;
 pub use state::*;
 
-declare_id!("EwQR9ZR9LNEsBAy6CoK9gvGXWsxmkdFutkX6gdTFGnym");
+declare_id!("2VYuM5w4KqmvmwYV58GXjgG1oGkf1S7VjLG3GXq1ax8U");
 
 #[program]
 pub mod tuti_escrow {

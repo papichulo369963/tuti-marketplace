@@ -116,7 +116,7 @@ jobs:
       - name: El servidor usa el programa en un nodo local de Solana
         run: |
           solana-test-validator --reset --quiet --ledger "$RUNNER_TEMP/ledger" \
-            --bpf-program EwQR9ZR9LNEsBAy6CoK9gvGXWsxmkdFutkX6gdTFGnym target/deploy/tuti_escrow.so &
+            --bpf-program 2VYuM5w4KqmvmwYV58GXjgG1oGkf1S7VjLG3GXq1ax8U target/deploy/tuti_escrow.so &
           for i in $(seq 1 60); do solana -u localhost cluster-version >/dev/null 2>&1 && break; sleep 1; done
           cd ../../services/api
           pip install -r requirements.txt

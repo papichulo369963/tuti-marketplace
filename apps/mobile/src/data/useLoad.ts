@@ -1,26 +1,38 @@
-// Loads data for a screen and tracks loading and error states.
-import { useCallback, useEffect, useState } from "react";
+// Loads data for a screen: when it opens, each time the person comes back to it and,
+// with pollMs, every few seconds while it is in view. Old data stays while new data arrives.
+import { useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-type State<T> = { data: T | null; loading: boolean; error: string | null };
+export type Loaded<T> = { data: T | null; error: string | null; reload: () => void };
 
-export function useLoad<T>(load: () => Promise<T>, deps: unknown[]) {
-  const [state, setState] = useState<State<T>>({ data: null, loading: true, error: null });
+export function useLoad<T>(load: () => Promise<T>, deps: unknown[], pollMs = 0): Loaded<T> {
+  const [state, setState] = useState<{ data: T | null; error: string | null }>({ data: null, error: null });
+  const latest = useRef(0);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const run = useCallback(load, deps);
 
-  const reload = useCallback(() => {
-    let alive = true;
-    setState((s) => ({ ...s, loading: true, error: null }));
+  const fetchNow = useCallback(() => {
+    const turn = ++latest.current; // only the newest answer counts
     run()
-      .then((data) => alive && setState({ data, loading: false, error: null }))
-      .catch((e: Error) => alive && setState({ data: null, loading: false, error: e.message }));
-    return () => {
-      alive = false;
-    };
+      .then((data) => turn === latest.current && setState({ data, error: null }))
+      .catch((e: Error) => turn === latest.current && setState((s) => ({ data: s.data, error: e.message })));
   }, [run]);
 
-  useEffect(() => reload(), [reload]);
+  // Different thing to show (another product, another search): forget the old one.
+  const first = useRef(true);
+  useEffect(() => {
+    if (!first.current) setState({ data: null, error: null });
+    first.current = false;
+  }, [run]);
 
-  return { ...state, reload };
+  useFocusEffect(
+    useCallback(() => {
+      fetchNow();
+      const timer = pollMs ? setInterval(fetchNow, pollMs) : undefined;
+      return () => clearInterval(timer);
+    }, [fetchNow, pollMs]),
+  );
+
+  return { ...state, reload: fetchNow };
 }

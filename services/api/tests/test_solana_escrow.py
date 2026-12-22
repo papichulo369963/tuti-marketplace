@@ -19,7 +19,7 @@ from app.domain.escrow_chain.rpc import Rpc, RpcError
 
 RPC = os.environ.get("TUTI_SOLANA_RPC")
 IDL = Path(__file__).resolve().parents[3] / "chain" / "escrow" / "idl" / "tuti_escrow.json"
-WINDOW = 2  # seconds: hand-over and appeal windows are short so the test can wait them out
+WINDOW = 4  # seconds: hand-over and appeal windows are short so the test can wait them out
 
 needs_validator = pytest.mark.skipif(not RPC, reason="TUTI_SOLANA_RPC not set: no local validator")
 
@@ -86,9 +86,9 @@ def test_claim_decision_and_appeal_by_another_team_member(chain):
     order, buyer, seller = new_order()
     chain.open(order, buyer, seller, PRICE)
     chain.open_dispute(order, buyer)
-    with pytest.raises(RpcError):
-        chain.release(order, buyer, seller)  # frozen
     chain.decide(order, "team:1", p.RELEASE)
+    with pytest.raises(RpcError):
+        chain.release(order, buyer, seller)  # already in the team's hands
     chain.appeal(order, buyer)
     with pytest.raises(RpcError):
         chain.decide_appeal(order, buyer, seller, "team:1", p.REFUND)
@@ -112,38 +112,88 @@ def test_decision_paid_after_the_appeal_window(chain):
 
 
 @needs_validator
-def test_app_checkout_uses_the_program(chain, monkeypatch):
-    """The same screens as always: pay by QR, confirm receipt. Underneath, the real program."""
-    from fastapi.testclient import TestClient
+def test_settling_during_a_claim(chain):
+    order, buyer, seller = new_order()
+    chain.open(order, buyer, seller, PRICE)
+    chain.open_dispute(order, buyer)
+    chain.refund_by_seller(order, buyer, seller)
+    assert chain.balance_of(buyer) == PRICE + FEE
 
-    from app.domain.settlement import SolanaEscrowAdapter
-    from app.main import app
-    from app.routers import admin, claims, orders
+
+# ---- The app's own routes, with the real program underneath --------------------------------------
+
+@pytest.fixture
+def real_payment(chain, monkeypatch):
+    from app.domain import order_flow
+    from app.domain.settlement import SolanaSettlement
+
+    adapter = SolanaSettlement(chain, "local")
+    adapter.ready = True  # the fixture above already set the short windows
+    monkeypatch.setattr(order_flow, "settlement", adapter)
+
+
+@pytest.fixture
+def paid(real_payment, buyer, seller) -> dict:
+    from tests.conftest import publish
+
+    order = buyer.post("/orders", {"product_id": publish(seller)["id"]})["order"]
+    return buyer.post(f"/orders/{order['id']}/test-payment")["order"]
+
+
+def ids(order: dict) -> tuple[str, str]:
     from app.store import store
 
-    adapter = SolanaEscrowAdapter(chain)
-    for module in (orders, admin, claims):
-        monkeypatch.setattr(module, "settlement_adapter", adapter)
-    store.reset()
-    client = TestClient(app)
+    return store.get_order(order["id"])["buyer_id"], store.get_order(order["id"])["seller_id"]
 
-    created = client.post("/api/orders", json={"product_id": "P9", "delivery_type": "envio",
-                                               "agreed_price_bob": 160, "address_text": "Equipetrol"})
-    order = store.get_order(created.json()["order"]["id"])
-    # Unique id on this validator: tests may run more than once against it.
-    order["id"] = f"#TT-{uuid.uuid4().hex[:6]}"
-    store.save()
-    oid = order["id"].lstrip("#")
-    seller_before = chain.balance_of(order["seller_handle"])
 
-    paid = client.post(f"/api/orders/{oid}/simulate-qr-webhook").json()["order"]
-    assert paid["settlement"]["status"] == "LOCKED"
-    assert paid["settlement"]["network"] == "solana-localnet"
-    assert chain.status(order["id"])["total"] == 17_080  # Bs 170,80: price 160 + fee 0,80 + shipping 10
+@needs_validator
+def test_app_purchase_with_delivery_code(chain, paid, seller):
+    assert chain.status(paid["id"])["status"] == "Funded"
+    assert chain.status(paid["id"])["total"] == 28_140
+    seller.post(f"/orders/{paid['id']}/delivery-code", {"code": paid["delivery_code"]})
+    assert chain.status(paid["id"])["status"] == "Released"
+    assert chain.balance_of(ids(paid)[1]) == 27_860  # Bs 280 less the fee of Bs 1,40
 
-    client.post(f"/api/orders/{oid}/dispatch", json={"courier_note": "Moto"})
-    done = client.post(f"/api/orders/{oid}/confirm-receipt").json()["order"]
-    assert done["state"] == "Liberado"
-    assert chain.status(order["id"])["status"] == "Released"
-    assert chain.balance_of(order["seller_handle"]) - seller_before == 16_920  # Bs 169,20
-    store.reset()
+
+@needs_validator
+def test_app_claim_appeal_and_split(chain, paid, buyer, seller):
+    from tests.conftest import team
+
+    claim = buyer.post("/claims", {"order_id": paid["id"], "reason": "No funciona", "description": "No enciende para nada."})["claim"]
+    seller.post(f"/claims/{claim['id']}/answer", {"message": "Encendía cuando lo entregué."})
+    path = f"/admin/claims/{claim['id']}"
+    team("ana").post(f"{path}/decide", {"kind": "release", "explanation": "El video muestra que funciona."})
+    assert chain.status(paid["id"])["status"] == "Decided"
+    buyer.post(f"/claims/{claim['id']}/appeal", {"reason": "El video es de otro equipo."})
+    team("eva").post(f"{path}/decide-appeal", {"kind": "split", "buyer_bob": 100, "explanation": "Cada uno asume una parte."})
+    buyer_id, seller_id = ids(paid)
+    assert (chain.balance_of(buyer_id), chain.balance_of(seller_id)) == (10_000, 18_140)
+
+
+@needs_validator
+def test_app_pays_a_decision_nobody_appealed(chain, paid, buyer, seller):
+    from app.domain.order_flow import run_deadlines
+    from app.store import store
+
+    claim = buyer.post("/claims", {"order_id": paid["id"], "reason": "No funciona", "description": "No enciende para nada."})["claim"]
+    run_deadlines(claim["answer_deadline_ts"] + 1)  # the seller never answered
+    assert chain.status(paid["id"])["status"] == "Decided"
+    time.sleep(WINDOW + 2)
+    run_deadlines(store.get_order(paid["id"])["appeal_deadline_ts"] + 60)
+    assert buyer.get(f"/orders/{paid['id']}")["order"]["state"] == "Devuelto"
+    assert chain.balance_of(ids(paid)[0]) == 28_140
+
+
+@needs_validator
+def test_nothing_changes_when_the_network_is_down(paid, seller, monkeypatch):
+    from app.domain.escrow_chain.rpc import Rpc as AnyRpc
+
+    def down(*_args, **_kwargs):
+        raise RpcError("no answer")
+
+    path = f"/orders/{paid['id']}/delivery-code"
+    with monkeypatch.context() as broken:
+        broken.setattr(AnyRpc, "call", down)
+        seller.post(path, {"code": paid["delivery_code"]}, ok=503)
+    assert seller.get(f"/orders/{paid['id']}")["order"]["state"] == "Pagado (retenido)"
+    assert seller.post(path, {"code": paid["delivery_code"]})["order"]["state"] == "Liberado"

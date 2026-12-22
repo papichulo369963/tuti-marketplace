@@ -33,9 +33,9 @@ export default function WelcomeScreen() {
   const slide = SLIDES[index];
   const last = index === SLIDES.length - 1;
 
-  const goLogin = () => {
+  const goLogin = (mode: "new" | "login") => {
     markWelcomeSeen();
-    router.replace(next ? { pathname: "/ingresar", params: { next } } : "/ingresar");
+    router.replace({ pathname: "/ingresar", params: next ? { mode, next } : { mode } });
   };
   const browse = () => {
     markWelcomeSeen();
@@ -66,11 +66,11 @@ export default function WelcomeScreen() {
       </View>
       <View style={styles.actions}>
         {last ? (
-          <Button label={t("welcome.create")} onPress={goLogin} />
+          <Button label={t("welcome.create")} onPress={() => goLogin("new")} />
         ) : (
           <Button label={t("welcome.next")} onPress={() => setIndex(index + 1)} />
         )}
-        <Button label={t("welcome.haveAccount")} variant="outline" onPress={goLogin} />
+        <Button label={t("welcome.haveAccount")} variant="outline" onPress={() => goLogin("login")} />
         <Pressable accessibilityRole="link" onPress={browse} style={styles.browse}>
           <Txt variant="label-lg" color={color.primary}>{t("welcome.browse")}</Txt>
         </Pressable>
