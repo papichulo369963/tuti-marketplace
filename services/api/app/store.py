@@ -32,7 +32,12 @@ MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", 
 # together, or any number with a country code. Years and models ("2024-2025") are fine.
 PHONE_REGEX = re.compile(r"(?<!\d)(?:(?:\+?591[\s.\-]{0,2})?[67](?:[\s.\-]{0,2}\d){7}|[234]\d{7})(?!\d)|\+\d[\d\s\-]{7,}")
 URL_REGEX = re.compile(r"https?://|www\.|\w\.(?:com|bo|net|org)\b", re.IGNORECASE)
+# "insta: @tienda": a user name of another app.
+HANDLE_REGEX = re.compile(r"(?<!\w)@[A-Za-z0-9_.]{3,}")
+# A phone number written in words: seven digits or more in a row.
+SPOKEN_PHONE_REGEX = re.compile(r"(?:\b(?:cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)\b[\s,.\-]*){7,}", re.IGNORECASE)
 EMAIL_REGEX = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+CONTACT_REGEXES = (PHONE_REGEX, URL_REGEX, EMAIL_REGEX, HANDLE_REGEX, SPOKEN_PHONE_REGEX)
 
 # No 0/O or 1/I/L: people read these ids out loud.
 ID_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
@@ -40,7 +45,7 @@ ID_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 
 def contains_contact_info(text: str) -> bool:
     """Detecta teléfonos, enlaces o correos, que no se permiten antes del pago."""
-    return bool(text) and bool(PHONE_REGEX.search(text) or URL_REGEX.search(text) or EMAIL_REGEX.search(text))
+    return bool(text) and any(regex.search(text) for regex in CONTACT_REGEXES)
 
 
 def now_label() -> str:

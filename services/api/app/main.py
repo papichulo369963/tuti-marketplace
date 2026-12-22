@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.domain.order_flow import run_deadlines
 from app.domain.settlement import SettlementRefused, SettlementUnavailable, settlement
+from app.persistence import StorageUnavailable
 from app.routers import admin, auth, chat, claims, images, meta, notifications, orders, products, site_update
 from app.website import add_website
 
@@ -56,8 +57,9 @@ async def refused(_: Request, exc: SettlementRefused) -> JSONResponse:
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 
+@app.exception_handler(StorageUnavailable)
 @app.exception_handler(SettlementUnavailable)
-async def unavailable(_: Request, exc: SettlementUnavailable) -> JSONResponse:
+async def unavailable(_: Request, exc: Exception) -> JSONResponse:
     return JSONResponse(status_code=503, content={"detail": str(exc)})
 
 

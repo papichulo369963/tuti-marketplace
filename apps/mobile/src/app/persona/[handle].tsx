@@ -13,7 +13,7 @@ import { color, space } from "../../theme/tokens";
 
 export default function PersonScreen() {
   const { handle } = useLocalSearchParams<{ handle: string }>();
-  const { t } = useI18n();
+  const { t, fixed } = useI18n();
   const loaded = useLoad(() => api.person(handle), [handle]);
   return (
     <Screen title={loaded.data?.user.short_name ?? t("common.loading")} wide>
@@ -22,7 +22,7 @@ export default function PersonScreen() {
           <>
             <Card>
               <Txt variant="title-lg">{user.name}</Txt>
-              <Txt variant="body-md" color={color["on-surface-variant"]}>{user.zone}, {user.city} · {t("person.since", { date: user.member_since })}</Txt>
+              <Txt variant="body-md" color={color["on-surface-variant"]}>{user.zone}, {user.city} · {t("person.since", { date: fixed(user.member_since) })}</Txt>
               <View style={styles.row}>
                 {user.rating !== null && <Stars value={Math.round(user.rating)} />}
                 <Txt variant="body-md">
@@ -34,7 +34,7 @@ export default function PersonScreen() {
               <Card key={i}>
                 <Stars value={r.stars} size={16} />
                 {r.comment ? <Txt variant="body-lg">{r.comment}</Txt> : null}
-                <Txt variant="label-md" color={color["on-surface-variant"]}>{r.by} · {r.at}</Txt>
+                <Txt variant="label-md" color={color["on-surface-variant"]}>{r.by} · {fixed(r.at)}</Txt>
               </Card>
             ))}
             {listings.length > 0 && <Txt variant="title-md">{t("person.listings")}</Txt>}

@@ -27,7 +27,7 @@ export default function OrdersScreen() {
 }
 
 function Orders() {
-  const { t } = useI18n();
+  const { t, fixed } = useI18n();
   const orders = useLoad(() => api.orders("buyer"), [], 10_000);
   return (
     <Ready loaded={orders}>
@@ -41,7 +41,7 @@ function Orders() {
                   key={o.id}
                   image={o.product_image}
                   title={o.product_title}
-                  detail={`${formatBsExact(o.buyer_paid_bob)} · ${o.created_at}`}
+                  detail={`${formatBsExact(o.buyer_paid_bob)} · ${fixed(o.created_at)}`}
                   extra={<StatusPill label={t(status.label)} tone={status.tone} />}
                   onPress={() => router.push({ pathname: "/pedido/[orderId]", params: { orderId: o.id } })}
                 />

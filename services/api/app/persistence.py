@@ -17,6 +17,10 @@ from typing import Any, Protocol
 IMAGE_ID = re.compile(r"^[0-9a-f]{32}$")
 
 
+class StorageUnavailable(RuntimeError):
+    """The database does not answer."""
+
+
 class Backend(Protocol):
     durable: bool
 
@@ -74,11 +78,11 @@ class PostgresBackend:
                         self._conn = psycopg.connect(self._url, autocommit=True, connect_timeout=15)
                     cur = self._conn.execute(sql, params)
                     return cur.fetchone() if cur.description else None
-                except psycopg.OperationalError:
+                except psycopg.OperationalError as exc:
                     # Free databases close idle connections: open a new one and try once more.
                     self._conn = None
                     if attempt == 2:
-                        raise
+                        raise StorageUnavailable("Tuti no pudo guardar en este momento. Vuelve a intentarlo en un minuto.") from exc
 
     def read(self) -> dict[str, Any] | None:
         row = self._run("SELECT doc FROM tuti_state WHERE id = 1")

@@ -55,6 +55,6 @@ def get_image(image_id: str) -> Response:
 def check_uploaded(urls: list[str]) -> list[str]:
     """Only photos uploaded to Tuti can be attached."""
     for url in urls:
-        if not url.startswith(PREFIX) or not all(c in "0123456789abcdef" for c in url[len(PREFIX):]):
+        if not url.startswith(PREFIX) or store.backend.get_image(url[len(PREFIX):]) is None:
             raise HTTPException(status_code=400, detail="Vuelve a subir las fotos.")
     return urls

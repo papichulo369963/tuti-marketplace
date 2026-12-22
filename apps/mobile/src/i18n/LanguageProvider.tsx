@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { en } from "./en";
 import { es, type MessageKey } from "./es";
+import { serverText } from "./serverText";
 
 export type Language = "es" | "en";
 type Vars = Record<string, string | number>;
@@ -10,6 +11,8 @@ type LanguageContextValue = {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: MessageKey, vars?: Vars) => string;
+  /** Categories, conditions and dates written by the server, in the chosen language. */
+  fixed: (text: string) => string;
 };
 
 const STORAGE_KEY = "tuti.language";
@@ -38,7 +41,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const t = useCallback((key: MessageKey, vars?: Vars) => fill(messages[language][key], vars), [language]);
-  const value = useMemo(() => ({ language, setLanguage, t }), [language, setLanguage, t]);
+  const fixed = useCallback((text: string) => serverText(language, text), [language]);
+  const value = useMemo(() => ({ language, setLanguage, t, fixed }), [language, setLanguage, t, fixed]);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }

@@ -7,10 +7,10 @@ import { Txt } from "./Txt";
 type Props = { categories: string[]; selected: string | null; onSelect: (c: string | null) => void };
 
 export function CategoryChips({ categories, selected, onSelect }: Props) {
-  const { t } = useI18n();
+  const { t, fixed } = useI18n();
   const items: { key: string | null; label: string }[] = [
     { key: null, label: t("discover.forYou") },
-    ...categories.map((c) => ({ key: c, label: c })),
+    ...categories.map((c) => ({ key: c, label: fixed(c) })),
   ];
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
