@@ -4,27 +4,28 @@ What each step does to the money is in app/domain/order_flow.py."""
 import time
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 from app.domain import order_flow, rules
 from app.domain.accounts import public_of
 from app.domain.money import calculate_order_amounts
+from app.requests import Request
 from app.routers.chat import find_or_start
-from app.security import current_user
+from app.security import active_user, current_user
 from app.store import contains_contact_info, locked, new_id, now_label, store
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
 
 
-class CreateOrderRequest(BaseModel):
+class CreateOrderRequest(Request):
     product_id: str
 
 
-class DeliveryCodeRequest(BaseModel):
+class DeliveryCodeRequest(Request):
     code: str = Field(..., min_length=1, max_length=12)
 
 
-class RateRequest(BaseModel):
+class RateRequest(Request):
     stars: int = Field(..., ge=1, le=5)
     comment: str = Field(default="", max_length=300)
 
@@ -33,7 +34,7 @@ def order_view(order: dict, me: str) -> dict:
     """Each side sees its own part: only the buyer gets the delivery code, and nobody
     sees how the money is kept (that is for the team's panel)."""
     role = "buyer" if me == order["buyer_handle"] else "seller"
-    hidden = ("settlement", "code_wrong_tries", "buyer_id", "seller_id", "ratings", "tuti_earns_bob")
+    hidden = ("settlement", "pending", "code_wrong_tries", "buyer_id", "seller_id", "ratings", "tuti_earns_bob")
     return {k: v for k, v in order.items() if k not in hidden} | {
         "role": role,
         "delivery_code": order["delivery_code"] if role == "buyer" and order["state"] == order_flow.HELD else None,
@@ -76,7 +77,7 @@ def get_order(order_id: str, me: str = Depends(current_user)) -> dict:
 
 @router.post("")
 @locked
-def create_order(payload: CreateOrderRequest, me: str = Depends(current_user)) -> dict:
+def create_order(payload: CreateOrderRequest, me: str = Depends(active_user)) -> dict:
     p = store.get_product(payload.product_id)
     if not p or p["status"] in ("Eliminado", "Retirado", "Pausado"):
         raise HTTPException(status_code=404, detail="Producto no encontrado")

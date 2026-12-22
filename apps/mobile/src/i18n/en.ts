@@ -125,6 +125,7 @@ export const en: Record<MessageKey, string> = {
   "sale.step.paidOut": "You got paid",
   "sale.handover.title": "In-person handover",
   "sale.handover.body": "Agree with the buyer on a public place in {zone}. You have {time} left. Once they check the product, they will give you a {digits}-digit code.",
+  "sale.warning": "Do not hand over the product until Tuti accepts the code here. If you do it earlier, you could lose both the product and the money.",
   "sale.code.label": "Buyer’s code",
   "sale.code.submit": "Get my payment",
   "sale.code.invalid": "Type the {digits} digits.",
@@ -211,6 +212,7 @@ export const en: Record<MessageKey, string> = {
   "common.waking": "Tuti is waking up. It can take up to a minute.",
 
   "error.generic": "Something went wrong. Please try again.",
+  "error.needsAccount": "Sign in to see this.",
   "error.offline": "We couldn't connect. Check your internet.",
 
   "report.open": "Report listing",

@@ -41,10 +41,11 @@ class SettlementRefused(Exception):
 
 
 class SettlementUnavailable(Exception):
-    """The protected payment could not be reached. Nothing changed; trying again is safe."""
+    """No answer from the protected payment: the step may or may not have gone through.
+    Repeating the same step is safe; order_flow finds out what happened before any other."""
 
     def __init__(self) -> None:
-        super().__init__("El Pago protegido no respondió. No se movió nada de dinero: inténtalo de nuevo en un minuto.")
+        super().__init__("El Pago protegido no respondió. Estamos revisando si el paso se completó: vuelve a mirar en un minuto.")
 
 
 class Settlement(Protocol):
@@ -54,6 +55,8 @@ class Settlement(Protocol):
 
     def prepare(self) -> None: ...
     def describe(self) -> dict: ...
+    def happened(self, order: dict, step: str, args: dict) -> bool:
+        """Did this step, sent earlier without getting an answer, go through?"""
     def lock(self, order: dict) -> Receipt: ...
     def release(self, order: dict) -> Receipt: ...
     def refund_by_seller(self, order: dict) -> Receipt: ...
@@ -63,6 +66,11 @@ class Settlement(Protocol):
     def appeal(self, order: dict, who: str) -> Receipt: ...
     def decide_appeal(self, order: dict, outcome: Outcome, arbiter: str) -> Receipt: ...
     def execute_decision(self, order: dict) -> Receipt: ...
+
+
+# Where each step of order_flow leaves the money.
+LEFT_AS = {"pay": "Funded", "release": "Released", "refund": "Refunded", "cancel_late": "Refunded", "claim": "Disputed",
+           "decide": "Decided", "appeal": "Appealed", "decide_appeal": "Settled", "execute": "Settled"}
 
 
 class SimulatedSettlement:
@@ -75,6 +83,9 @@ class SimulatedSettlement:
 
     def describe(self) -> dict:
         return {"mode": "simulated", "network": self.network, "ready": True}
+
+    def happened(self, order, step, args):
+        return False  # nothing is kept outside the server
 
     def _receipt(self, order: dict, status: str) -> Receipt:
         return {"network": self.network, "vault_id": f"sim_{order['id']}", "status": status,
@@ -89,6 +100,9 @@ class SimulatedSettlement:
     def appeal(self, order, who): return self._receipt(order, "Appealed")
     def decide_appeal(self, order, outcome, arbiter): return self._receipt(order, "Settled")
     def execute_decision(self, order): return self._receipt(order, "Settled")
+
+
+SIMULATED = SimulatedSettlement()
 
 
 class SolanaSettlement:
@@ -128,7 +142,7 @@ class SolanaSettlement:
         return info
 
     # ---- order steps --------------------------------------------------------
-    def _step(self, order: dict, done: tuple[str, ...], send: Callable[[], str]) -> Receipt:
+    def _step(self, order: dict, step: str, send: Callable[[], str], args: dict | None = None) -> Receipt:
         """Sends one step once. If an earlier try already went through (the answer got lost,
         or the server restarted), it is recognised instead of repeated."""
         from app.domain.escrow_chain import program as p
@@ -139,30 +153,48 @@ class SolanaSettlement:
         if not self.ready:
             raise SettlementUnavailable()
 
-        def receipt(status: str, tx_id: str) -> Receipt:
+        def receipt(tx_id: str) -> Receipt:
             return {"network": self.network, "vault_id": str(p.escrow_pda(p.order_key(order["id"]))),
-                    "status": status, "tx_id": tx_id}
+                    "status": LEFT_AS[step], "tx_id": tx_id}
 
         try:
-            status = self._status(order)
-            if status in done:
-                return receipt(status, "")
+            if self._went_through(order, step, args or {}):
+                return receipt("")
             try:
-                tx_id = send()
-                return receipt(done[0], tx_id)
+                return receipt(send())
             except RpcError as exc:
                 log.warning("step on %s failed: %s", order["id"], exc)
-                status = self._status(order)
-                if status in done:
-                    return receipt(status, "")
+                if self._went_through(order, step, args or {}):
+                    return receipt("")
                 if isinstance(exc, ProgramRefused):
                     raise SettlementRefused("Este paso todavía no se puede hacer con el Pago protegido.") from exc
                 raise
         except RpcError as exc:
             raise SettlementUnavailable() from exc
 
-    def _status(self, order: dict) -> str | None:
-        return (self.chain.status(order["id"]) or {}).get("status")
+    def _went_through(self, order: dict, step: str, args: dict) -> bool:
+        """The money is where this step leaves it, and a decision says the same thing."""
+        now = self.chain.status(order["id"])
+        if not now or now["status"] != LEFT_AS[step]:
+            return False
+        if step == "decide":
+            same = (now["decision"] == self._outcome(args["outcome"]).encode()
+                    and now["decided_by"] == self.chain.arbiter(args["arbiter"]).pubkey())
+        elif step == "decide_appeal":
+            same = now["final_outcome"] == self._outcome(args["outcome"]).encode()
+        else:
+            same = True
+        if not same:
+            raise SettlementRefused("Este reclamo ya tiene otra decisión anotada.")
+        return True
+
+    def happened(self, order, step, args):
+        from app.domain.escrow_chain.rpc import RpcError
+
+        try:
+            return self._went_through(order, step, args)
+        except RpcError as exc:
+            raise SettlementUnavailable() from exc
 
     @staticmethod
     def _outcome(outcome: Outcome):
@@ -177,36 +209,37 @@ class SolanaSettlement:
         from app.domain.escrow_chain.chain import to_centavos
 
         price, shipping = to_centavos(order["agreed_price_bob"]), to_centavos(order["shipping_bob"])
-        return self._step(order, ("Funded",),
+        return self._step(order, "pay",
                           lambda: self.chain.open(order["id"], order["buyer_id"], order["seller_id"], price, shipping))
 
-    def _by(self, name: str, order: dict, done: str) -> Receipt:
-        step = getattr(self.chain, name)
-        return self._step(order, (done,), lambda: step(order["id"], order["buyer_id"], order["seller_id"]))
+    def _by(self, name: str, order: dict, step: str) -> Receipt:
+        send = getattr(self.chain, name)
+        return self._step(order, step, lambda: send(order["id"], order["buyer_id"], order["seller_id"]))
 
-    def release(self, order): return self._by("release", order, "Released")
-    def refund_by_seller(self, order): return self._by("refund_by_seller", order, "Refunded")
-    def cancel_late(self, order): return self._by("cancel_late", order, "Refunded")
-    def execute_decision(self, order): return self._by("execute_decision", order, "Settled")
+    def release(self, order): return self._by("release", order, "release")
+    def refund_by_seller(self, order): return self._by("refund_by_seller", order, "refund")
+    def cancel_late(self, order): return self._by("cancel_late", order, "cancel_late")
+    def execute_decision(self, order): return self._by("execute_decision", order, "execute")
 
     def open_dispute(self, order):
-        return self._step(order, ("Disputed",), lambda: self.chain.open_dispute(order["id"], order["buyer_id"]))
+        return self._step(order, "claim", lambda: self.chain.open_dispute(order["id"], order["buyer_id"]))
 
     def decide(self, order, outcome, arbiter):
-        return self._step(order, ("Decided",), lambda: self.chain.decide(order["id"], arbiter, self._outcome(outcome)))
+        return self._step(order, "decide", lambda: self.chain.decide(order["id"], arbiter, self._outcome(outcome)),
+                          {"outcome": outcome, "arbiter": arbiter})
 
     def appeal(self, order, who):
-        return self._step(order, ("Appealed",), lambda: self.chain.appeal(order["id"], who))
+        return self._step(order, "appeal", lambda: self.chain.appeal(order["id"], who))
 
     def decide_appeal(self, order, outcome, arbiter):
-        return self._step(order, ("Settled",), lambda: self.chain.decide_appeal(
-            order["id"], order["buyer_id"], order["seller_id"], arbiter, self._outcome(outcome)))
+        return self._step(order, "decide_appeal", lambda: self.chain.decide_appeal(
+            order["id"], order["buyer_id"], order["seller_id"], arbiter, self._outcome(outcome)), {"outcome": outcome})
 
 
 def build_settlement() -> Settlement:
     mode = os.environ.get("TUTI_SETTLEMENT") or "simulated"
     if mode == "simulated":
-        return SimulatedSettlement()
+        return SIMULATED
     if mode == "solana":
         from app.domain.escrow_chain.chain import EscrowChain
         from app.domain.escrow_chain.keys import KeyStore, SecretKeys

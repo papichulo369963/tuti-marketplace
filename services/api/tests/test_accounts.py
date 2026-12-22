@@ -38,7 +38,16 @@ def test_account_locks_after_too_many_wrong_pins(buyer):
 def test_change_pin(buyer):
     buyer.post("/auth/change-pin", {"pin": "000009", "new_pin": "583920"}, ok=400)
     buyer.post("/auth/change-pin", {"pin": "274913", "new_pin": "583920"})
+    buyer.get("/auth/me", ok=401)  # the sessions opened with the old PIN are closed
     assert login("70011111", "583920").status_code == 200
+
+
+def test_many_guesses_at_once_count_too(buyer):
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(20) as many:
+        answers = list(many.map(lambda n: login("70011111", f"9999{n:02d}").status_code, range(40)))
+    assert answers.count(400) == 5 and answers.count(429) == 35
 
 
 def test_sample_people_can_sign_in():

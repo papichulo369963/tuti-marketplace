@@ -65,7 +65,7 @@ Los cursos de Waylearn que compartió Julio ([fundamentos](https://waylearn.gitb
 
 **Probado:**
 - 15 pruebas del programa compilado de verdad, en una copia de Solana en memoria (LiteSVM): pago y confirmación, cancelaciones, reclamo, decisión, apelación, plazos, permisos, intentos de mandar el dinero a otra cuenta y redondeo de la comisión (igual que el servidor).
-- 11 pruebas del servidor contra un **nodo de Solana real corriendo localmente** (`solana-test-validator`) con el programa cargado: el servidor abre el pedido, firma por el comprador, el vendedor y el equipo, y lee los saldos de vuelta. Una de ellas recorre las mismas pantallas de siempre (pagar con QR, escribir el código, reclamar, apelar) y comprueba que el dinero se movió en la red.
+- 13 pruebas del servidor contra un **nodo de Solana real corriendo localmente** (`solana-test-validator`) con el programa cargado: el servidor abre el pedido, firma por el comprador, el vendedor y el equipo, y lee los saldos de vuelta. Una de ellas recorre las mismas pantallas de siempre (pagar con QR, escribir el código, reclamar, apelar) y comprueba que el dinero se movió en la red.
 - Las dos cosas corren en GitHub en cada cambio (revisión "Programa de custodia (Solana)").
 
 **Todavía no probado:**
@@ -73,6 +73,10 @@ Los cursos de Waylearn que compartió Julio ([fundamentos](https://waylearn.gitb
 - Revisión de seguridad por una persona externa (auditoría). Es obligatoria antes de usar dinero real.
 - Qué moneda usar con dinero real. En las pruebas se usa una moneda de prueba con 2 decimales, como centavos de boliviano. El pago con QR del banco se representa creando esa moneda de prueba; con dinero real lo haría un socio con licencia.
 - Dónde se guardan las llaves con dinero real. Hoy, en la red de prueba, están en un archivo del servidor que nunca se sube al repositorio. Con dinero real hace falta una bóveda de llaves.
+
+## Si la red no contesta
+
+Cuando el servidor manda un paso y no recibe respuesta, anota que ese paso quedó pendiente. Antes de hacer cualquier otra cosa con ese pedido, mira en la red qué pasó de verdad: si el dinero se movió, el pedido se actualiza solo; si pasaron 3 minutos y no se movió, el paso se olvida. Así el pedido y el dinero siempre terminan iguales.
 
 ## Cancelar y resolver antes de tiempo
 
@@ -83,7 +87,7 @@ Los cursos de Waylearn que compartió Julio ([fundamentos](https://waylearn.gitb
 
 Para que lo agregado durante el evento (22 al 25 de enero de 2027) se pueda mostrar aparte, esto es lo que ya existe al 12-12-2026:
 - El programa con los pasos de arriba y sus pruebas.
-- La conexión del servidor (`services/api/app/domain/escrow_chain/`), activada con `TUTI_SETTLEMENT=solana`, y sus 11 pruebas contra un nodo local.
+- La conexión del servidor (`services/api/app/domain/escrow_chain/`), activada con `TUTI_SETTLEMENT=solana`, y sus 13 pruebas contra un nodo local.
 - La revisión automática en GitHub y la prueba manual en devnet (lista, todavía sin SOL de prueba).
 
 Lo que se agregue después se anotará en `docs/BITACORA.md` con su fecha.

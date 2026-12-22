@@ -1,5 +1,5 @@
 // Order status for the buyer (Stitch screen 05.2): where the money is and what can be done now.
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { StyleSheet } from "react-native";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
@@ -21,6 +21,7 @@ export default function OrderScreen() {
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
   const { t } = useI18n();
   const loaded = useLoad(() => api.order(orderId), [orderId], 5000);
+  if (loaded.data?.role === "seller") return <Redirect href={{ pathname: "/venta/[orderId]", params: { orderId } }} />;
   return (
     <Screen title={t("order.title")} onBack={() => router.replace("/pedidos")}>
       <Ready loaded={loaded}>

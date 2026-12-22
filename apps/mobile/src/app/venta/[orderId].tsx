@@ -1,8 +1,8 @@
 // One sale, seen by the seller: what they get, where the money is, and the box
 // to type the buyer's delivery code. Typing the right code releases the money.
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { ConfirmButton } from "../../components/ConfirmButton";
@@ -19,7 +19,7 @@ import { useAction } from "../../data/useAction";
 import { useLoad } from "../../data/useLoad";
 import { useI18n } from "../../i18n/LanguageProvider";
 import { formatBsExact } from "../../money/formatBs";
-import { color, space } from "../../theme/tokens";
+import { color, radius, space } from "../../theme/tokens";
 import { minutesLeft } from "../../time/duration";
 import { useDuration } from "../../time/useDuration";
 
@@ -27,6 +27,7 @@ export default function SaleScreen() {
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
   const { t } = useI18n();
   const loaded = useLoad(() => api.order(orderId), [orderId], 5000);
+  if (loaded.data?.role === "buyer") return <Redirect href={{ pathname: "/pedido/[orderId]", params: { orderId } }} />;
   return (
     <Screen title={t("sale.title")} onBack={() => router.replace("/vender")}>
       <Ready loaded={loaded}>
@@ -75,6 +76,9 @@ function HandOver({ order, onChange }: { order: Order; onChange: () => void }) {
           <Txt variant="body-md" color={color["on-surface-variant"]}>
             {left > 0 ? t("sale.handover.body", { zone: order.zone, time: duration(left), digits }) : t("sale.late.body")}
           </Txt>
+          <View style={styles.warning}>
+            <Txt variant="title-md">{t("sale.warning")}</Txt>
+          </View>
           <Field
             label={t("sale.code.label")}
             value={code}
@@ -97,5 +101,6 @@ function HandOver({ order, onChange }: { order: Order; onChange: () => void }) {
 const styles = StyleSheet.create({
   alert: { borderColor: color.error },
   codeCard: { gap: space.sm, borderColor: color.tertiary },
+  warning: { borderWidth: 2, borderColor: color.error, borderRadius: radius.md, padding: space.md },
   codeInput: { textAlign: "center", letterSpacing: 8 },
 });

@@ -29,5 +29,6 @@ def test_money_reference_table(price, shipping, fee, buyer_pays, seller_gets, tu
 def test_bs_formatting():
     assert format_bs_card(280) == "Bs 280"
     assert format_bs_card(1250) == "Bs 1.250"
+    assert format_bs_card(150.5) == "Bs 150,50"
     assert format_bs_exact(281.4) == "Bs 281,40"
     assert format_bs_exact(1250) == "Bs 1.250,00"

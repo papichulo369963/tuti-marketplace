@@ -6,6 +6,7 @@ import { formatBsCard, formatBsExact } from "./formatBs.ts";
 test("card format matches the server", () => {
   assert.equal(formatBsCard(280), "Bs 280");
   assert.equal(formatBsCard(1250), "Bs 1.250");
+  assert.equal(formatBsCard(150.5), "Bs 150,50");
 });
 
 test("exact format matches the server", () => {

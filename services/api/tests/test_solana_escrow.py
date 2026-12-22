@@ -197,3 +197,52 @@ def test_nothing_changes_when_the_network_is_down(paid, seller, monkeypatch):
         seller.post(path, {"code": paid["delivery_code"]}, ok=503)
     assert seller.get(f"/orders/{paid['id']}")["order"]["state"] == "Pagado (retenido)"
     assert seller.post(path, {"code": paid["delivery_code"]})["order"]["state"] == "Liberado"
+
+
+def losing_answers(monkeypatch_context):
+    """The transaction reaches the network, but the server never hears that it was confirmed."""
+
+    def lost(*_args, **_kwargs):
+        monkeypatch_context.setattr(Rpc, "call", lost)  # nor can it look
+        raise RpcError("the answer got lost")
+
+    monkeypatch_context.setattr(Rpc, "confirm", lost)
+
+
+@needs_validator
+def test_app_never_loses_track_of_money_it_did_not_hear_about(chain, real_payment, buyer, seller, monkeypatch):
+    from tests.conftest import publish, team
+
+    order = buyer.post("/orders", {"product_id": publish(seller)["id"]})["order"]
+    with monkeypatch.context() as broken:
+        losing_answers(broken)
+        buyer.post(f"/orders/{order['id']}/test-payment", ok=503)
+    time.sleep(3)
+    buyer.post(f"/orders/{order['id']}/cancel", ok=409)
+    assert buyer.get(f"/orders/{order['id']}")["order"]["state"] == "Pagado (retenido)"
+    assert chain.status(order["id"])["status"] == "Funded"
+
+    claim = buyer.post("/claims", {"order_id": order["id"], "reason": "No funciona", "description": "No enciende con ningún cable."})["claim"]
+    seller.post(f"/claims/{claim['id']}/answer", {"message": "Funcionaba al entregarlo."})
+    path, ana, luis = f"/admin/claims/{claim['id']}", team("ana"), team("luis")
+    with monkeypatch.context() as broken:
+        losing_answers(broken)
+        ana.post(f"{path}/decide", {"kind": "release", "explanation": "Las fotos muestran que funciona."}, ok=503)
+    time.sleep(3)
+    luis.post(f"{path}/decide", {"kind": "refund", "explanation": "Mejor devolver todo."}, ok=409)
+    seen = buyer.get(f"/claims/{claim['id']}")["claim"]
+    assert seen["status"] == "Decidido" and seen["decision"] == "Pagar al vendedor"
+    on_chain = chain.status(order["id"])
+    assert on_chain["decision"] == p.RELEASE.encode() and on_chain["decided_by"] == chain.arbiter("team:1").pubkey()
+
+
+@needs_validator
+def test_an_order_paid_while_simulated_ends_simulated(chain, held, seller, monkeypatch):
+    from app.domain import order_flow
+    from app.domain.settlement import SolanaSettlement
+
+    adapter = SolanaSettlement(chain, "local")
+    adapter.ready = True
+    monkeypatch.setattr(order_flow, "settlement", adapter)
+    seller.post(f"/orders/{held['id']}/delivery-code", {"code": held["delivery_code"]})
+    assert chain.status(held["id"]) is None

@@ -7,9 +7,10 @@ import hashlib
 import hmac
 import os
 import secrets
+import threading
 import time
 
-from fastapi import Header, HTTPException
+from fastapi import Depends, Header, HTTPException
 
 from app.domain import rules
 from app.store import STATE_PATH, store
@@ -79,14 +80,17 @@ def _bearer(authorization: str | None) -> str:
     return authorization[7:] if authorization and authorization.startswith("Bearer ") else ""
 
 
+def user_token(user: dict) -> str:
+    """Carries the person's session number: changing the PIN raises it and closes the others."""
+    return make_token("user", f"{user['id']}:{user.get('session', 0)}", rules.SESSION_DAYS * 86_400)
+
+
 def optional_user(authorization: str | None = Header(default=None)) -> str | None:
-    """Id of the person signed in, or None. People can browse without an account."""
-    user_id = read_token(_bearer(authorization), "user")
-    if not user_id:
-        return None
+    """Handle of the person signed in, or None. People can browse without an account."""
+    user_id, _, session = (read_token(_bearer(authorization), "user") or "").partition(":")
     with store.lock:
         user = next((u for u in store.data["users"] if u["id"] == user_id), None)
-        return user["handle"] if user and not user.get("blocked") else None
+        return user["handle"] if user and session == str(user.get("session", 0)) else None
 
 
 def current_user(authorization: str | None = Header(default=None)) -> str:
@@ -94,6 +98,15 @@ def current_user(authorization: str | None = Header(default=None)) -> str:
     handle = optional_user(authorization)
     if not handle:
         raise HTTPException(status_code=401, detail="Entra con tu celular para continuar.")
+    return handle
+
+
+def active_user(handle: str = Depends(current_user)) -> str:
+    """For everything that starts something new. A suspended person can still enter to finish
+    the orders they already have, so nobody's money gets stuck."""
+    with store.lock:
+        if store.get_user(handle).get("blocked"):
+            raise HTTPException(status_code=403, detail="Tu cuenta está suspendida: solo puedes terminar los pedidos que ya tienes.")
     return handle
 
 
@@ -131,17 +144,18 @@ class TryLimiter:
     """Blocks a name after too many wrong passwords. Kept in memory."""
 
     def __init__(self) -> None:
+        self._lock = threading.Lock()
         self._wrong: dict[str, list[float]] = {}
 
-    def check(self, key: str) -> None:
-        since = time.time() - rules.PIN_LOCK_MINUTES * 60
-        recent = [t for t in self._wrong.get(key, []) if t > since]
-        self._wrong[key] = recent
-        if len(recent) >= rules.PIN_MAX_TRIES:
-            raise HTTPException(status_code=429, detail=f"Demasiados intentos. Prueba de nuevo en {rules.PIN_LOCK_MINUTES} minutos.")
-
-    def wrong(self, key: str) -> None:
-        self._wrong.setdefault(key, []).append(time.time())
+    def start(self, key: str) -> None:
+        """Counts the try before looking at the password, so many at once do not slip through.
+        clear() forgets them when the password was right."""
+        with self._lock:
+            since = time.time() - rules.PIN_LOCK_MINUTES * 60
+            recent = [t for t in self._wrong.get(key, []) if t > since]
+            if len(recent) >= rules.PIN_MAX_TRIES:
+                raise HTTPException(status_code=429, detail=f"Demasiados intentos. Prueba de nuevo en {rules.PIN_LOCK_MINUTES} minutos.")
+            self._wrong[key] = [*recent, time.time()]
 
     def clear(self, key: str) -> None:
         self._wrong.pop(key, None)

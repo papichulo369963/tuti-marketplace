@@ -62,11 +62,12 @@ function Details({ me }: { me: Me }) {
 function ChangePin() {
   const { t } = useI18n();
   const { busy, error, run } = useAction();
+  const { signIn } = useSession();
   const [pin, setPin] = useState("");
   const [next, setNext] = useState("");
   const [done, setDone] = useState(false);
   const save = async () => {
-    if (await run(() => api.changePin(pin, next))) {
+    if (await run(async () => signIn(await api.changePin(pin, next)))) {
       setPin("");
       setNext("");
       setDone(true);

@@ -39,6 +39,8 @@ Los recorridos paso a paso (comprar, vender, reclamo y panel del equipo) están 
 | V5 | El vendedor **escribe el código del comprador** en la venta y recibe su pago en ese momento. | Es la otra mitad de C2. | Provisional | |
 | V6 | **No puedes comprar tu propio anuncio.** Lo ves como lo ven los compradores, sin botón de compra. | Evita ventas falsas. | Provisional | |
 | V7 | La verificación de V1 (Carnet, selfie, cuenta bancaria) **todavía no se pide** antes de publicar. | Guardar carnets pide cuidados legales y de seguridad que hoy no hay. Por eso la app no dice que los vendedores están verificados. | Pendiente | |
+| V8 | **Riesgo abierto:** si el vendedor entrega el producto **antes** de recibir el código, un comprador deshonesto puede callarse y, a los 5 días, cancelar y quedarse con todo. Por ahora la venta muestra un aviso grande: no entregues hasta que Tuti acepte el código. | Cambiar la regla (por ejemplo, preguntarle al vendedor antes de devolver) también frena la devolución a compradores honestos. | Pendiente | |
+| V9 | Después de un reclamo que termina en devolución, el anuncio queda **pausado** y el vendedor decide si lo vuelve a mostrar. | El producto puede estar dañado. | Provisional | |
 
 ## Equipo (panel de administración)
 
@@ -49,6 +51,7 @@ Los recorridos paso a paso (comprar, vender, reclamo y panel del equipo) están 
 | E3 | **Una sola apelación** por reclamo, dentro de **72 h** después de la decisión; el dinero sigue retenido hasta entonces. **La decide otra persona del equipo**, nunca quien tomó la primera decisión; el panel lo hace cumplir. | eBay permite apelar y decide al final; revisión de "cuatro ojos" ([fuentes](investigacion-marketplaces.md#4-reclamos-respuesta-del-vendedor-y-apelaciones)). Ninguna fuente fija las 72 h: así todos los plazos de Tuti son iguales. | Provisional | |
 | E4 | Cuando el equipo **divide** el dinero de un reclamo (parte al comprador, parte al vendedor), **Tuti no cobra comisión**. Si decide pagar al vendedor, se cobra como una venta normal. | Una división significa que la venta salió mal; cobrar por ella se siente injusto. No se buscó cómo lo hacen otros. | Provisional | |
 | E5 | En la red de prueba, el dinero de una decisión del equipo **se mueve recién cuando pasan los 72 h** sin apelación (o al decidir la apelación). El programa de Solana hace cumplir E3 y C6 por sí mismo: nadie, ni el equipo, puede saltarlos. Cada persona del equipo firma sus decisiones con su propia llave. | Así el dinero no se mueve dos veces si alguien apela. | Provisional | |
+| E6 | Una persona **suspendida** no puede publicar, comprar ni ofertar, pero sí entra para terminar los pedidos que ya tenía. | Si no pudiera entrar, el dinero de esos pedidos quedaría trabado. | Provisional | |
 
 ## Aspecto
 

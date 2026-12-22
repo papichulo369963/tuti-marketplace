@@ -124,6 +124,7 @@ export const es = {
   "sale.step.paidOut": "Recibiste tu pago",
   "sale.handover.title": "Entrega en mano",
   "sale.handover.body": "Coordina con el comprador un lugar público en {zone}. Te quedan {time}. Cuando revise el producto, te dará un código de {digits} dígitos.",
+  "sale.warning": "No entregues el producto hasta que Tuti acepte el código aquí. Si lo entregas antes, puedes quedarte sin el producto y sin el dinero.",
   "sale.code.label": "Código del comprador",
   "sale.code.submit": "Recibir mi pago",
   "sale.code.invalid": "Escribe los {digits} dígitos.",
@@ -210,6 +211,7 @@ export const es = {
   "common.waking": "Tuti se está despertando. Puede tardar hasta un minuto.",
 
   "error.generic": "Algo salió mal. Inténtalo de nuevo.",
+  "error.needsAccount": "Entra con tu celular para ver esto.",
   "error.offline": "No pudimos conectarnos. Revisa tu internet.",
 
   "report.open": "Reportar anuncio",

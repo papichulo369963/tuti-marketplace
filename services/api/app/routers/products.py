@@ -4,13 +4,14 @@ import time
 import unicodedata
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 from app.domain import rules
 from app.domain.accounts import public_of
 from app.domain.money import calculate_order_amounts, format_bs_card
+from app.requests import Request
 from app.routers.images import check_uploaded
-from app.security import current_user, optional_user
+from app.security import active_user, current_user, optional_user
 from app.store import contains_contact_info, locked, new_id, store
 
 router = APIRouter(prefix="/api/products", tags=["products"])
@@ -19,7 +20,7 @@ VISIBLE = ("Activo", "Reservado")
 CONDITIONS = ("Nuevo", "Usado · como nuevo", "Usado · buen estado", "Para repuesto")
 
 
-class ListingRequest(BaseModel):
+class ListingRequest(Request):
     title: str = Field(..., min_length=3, max_length=60)
     category: str
     condition: str
@@ -31,7 +32,7 @@ class ListingRequest(BaseModel):
     images: list[str]
 
 
-class EditListingRequest(BaseModel):
+class EditListingRequest(Request):
     title: str | None = Field(default=None, min_length=3, max_length=60)
     price_bob: float | None = None
     description: str | None = Field(default=None, min_length=10, max_length=1000)
@@ -40,7 +41,7 @@ class EditListingRequest(BaseModel):
     status: str | None = Field(default=None, pattern="^(Activo|Pausado|Eliminado)$")
 
 
-class ReportRequest(BaseModel):
+class ReportRequest(Request):
     reason: str = Field(..., min_length=3, max_length=300)
 
 
@@ -159,7 +160,7 @@ def get_product(product_id: str, me: str | None = Depends(optional_user)) -> dic
 
 @router.post("")
 @locked
-def create_product(payload: ListingRequest, me: str = Depends(current_user)) -> dict:
+def create_product(payload: ListingRequest, me: str = Depends(active_user)) -> dict:
     title, description, defect = payload.title.strip(), payload.description.strip(), payload.defect.strip()
     if payload.category not in [c["name"] for c in store.data["categories"]]:
         raise HTTPException(status_code=400, detail="Elige una categoría.")
@@ -186,7 +187,7 @@ def create_product(payload: ListingRequest, me: str = Depends(current_user)) -> 
 
 @router.patch("/{product_id}")
 @locked
-def edit_product(product_id: str, payload: EditListingRequest, me: str = Depends(current_user)) -> dict:
+def edit_product(product_id: str, payload: EditListingRequest, me: str = Depends(active_user)) -> dict:
     p = _mine(product_id, me)
     if p["status"] not in ("Activo", "Pausado"):
         raise HTTPException(status_code=409, detail="Este anuncio ya no se puede cambiar.")

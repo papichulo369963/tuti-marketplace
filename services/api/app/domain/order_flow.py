@@ -1,8 +1,11 @@
 """Cada paso de un pedido, de principio a fin.
 
 One function per step. Each one: checks the order is in the right state, asks the protected
-payment to move the money, and only then updates the order. If the payment does not answer,
-nothing changes and the person can try again.
+payment to move the money, and only then updates the order.
+
+If the payment does not answer (or the server dies halfway) nobody knows whether the money
+moved. So each order remembers the step it was in the middle of ("pending"), and nothing else
+happens to that order until the server has looked: see _finish_pending.
 
     Esperando pago -> Pagado (retenido) -> Liberado
                                         -> Devuelto             (seller gives up, or missed the deadline)
@@ -22,8 +25,9 @@ from fastapi import HTTPException
 
 from app.domain import rules
 from app.domain.money import format_bs_exact
-from app.domain.settlement import Outcome, Receipt, SettlementRefused, SettlementUnavailable, settlement
-from app.store import now_label, store
+from app.domain.settlement import (SIMULATED, Outcome, Receipt, Settlement, SettlementRefused, SettlementUnavailable,
+                                   settlement)
+from app.store import new_id, now_label, store
 
 WAITING, HELD, RELEASED = "Esperando pago", "Pagado (retenido)", "Liberado"
 CLAIMED, DECIDED, APPEALED = "En reclamo", "Decidido", "En apelación"
@@ -36,27 +40,52 @@ MONEY_HELD = (HELD, CLAIMED, DECIDED, APPEALED)
 AUTOMATIC = "Tuti automático"
 # The chain and the server do not share a clock: wait a little past each deadline.
 CLOCK_MARGIN = 10
+# After this long, a step the network has not shown will never arrive (it only takes
+# transactions about a minute and a half old, at most).
+PENDING_SECONDS = 180
 
-_order_locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
+_order_locks: dict[str, threading.RLock] = defaultdict(threading.RLock)
 
 
 def now() -> int:
     return int(time.time())
 
 
-def _step(order_id: str, allowed: tuple[str, ...], move: Callable[[dict], Receipt] | None,
+def _keeper(order: dict) -> Settlement:
+    """Who holds this order's money: an order ends with the same protected payment it started
+    with, even if the server was switched from simulated to Solana in between."""
+    network = order.get("settlement", {}).get("network", settlement.network)
+    if network == settlement.network:
+        return settlement
+    if network == SIMULATED.network:
+        return SIMULATED
+    raise SettlementUnavailable()
+
+
+def _step(order_id: str, allowed: tuple[str, ...], name: str, args: dict, move: Callable[[Settlement, dict], Receipt] | None,
           apply: Callable[[dict], None], refuse: str) -> dict:
-    """Runs one step of one order. Two people tapping at once take turns."""
+    """Runs one step of one order. Two people tapping at once take turns.
+    name and args are what REPEAT needs to finish this step later."""
     with _order_locks[order_id]:
+        _finish_pending(order_id, unless=(name, args))
         with store.lock:
             order = store.get_order(order_id)
             if not order:
                 raise HTTPException(status_code=404, detail="Pedido no encontrado")
             if order["state"] not in allowed:
                 raise HTTPException(status_code=409, detail=refuse)
+            tried_before = "pending" in order
+            if move:
+                order["pending"] = {"step": name, "args": args, "ts": now()}
+                store.save()
             snapshot = copy.deepcopy(order)
         # The network can take seconds: other people keep using the app meanwhile.
-        receipt = move(snapshot) if move else None
+        try:
+            receipt = move(_keeper(snapshot), snapshot) if move else None
+        except SettlementRefused:
+            if not tried_before:  # a clear no: nothing is on its way
+                _forget_pending(order_id)
+            raise
         with store.lock:
             order = store.get_order(order_id)
             if receipt:
@@ -64,8 +93,31 @@ def _step(order_id: str, allowed: tuple[str, ...], move: Callable[[dict], Receip
                 log.update(network=receipt["network"], vault_id=receipt["vault_id"], status=receipt["status"])
                 log["steps"].append({"status": receipt["status"], "tx_id": receipt["tx_id"], "at": now_label()})
             apply(order)
+            order.pop("pending", None)
             store.save()
             return copy.deepcopy(order)
+
+
+def _forget_pending(order_id: str) -> None:
+    with store.lock:
+        store.get_order(order_id).pop("pending", None)
+        store.save()
+
+
+def _finish_pending(order_id: str, unless: tuple[str, dict] | None = None) -> None:
+    """Before anything new happens to an order, settles what an earlier step without answer
+    did. `unless` is the step about to run: repeating the same one is safe."""
+    with store.lock:
+        order = copy.deepcopy(store.get_order(order_id))
+    pending = order and order.get("pending")
+    if not pending or unless == (pending["step"], pending["args"]):
+        return
+    if _keeper(order).happened(order, pending["step"], pending["args"]):
+        REPEAT[pending["step"]](order_id, **pending["args"])  # recognised, not sent again
+        raise HTTPException(status_code=409, detail="El paso anterior sí se completó. Mira cómo quedó el pedido.")
+    if now() < pending["ts"] + PENDING_SECONDS:
+        raise HTTPException(status_code=409, detail="Estamos revisando si el paso anterior se completó. Vuelve a intentarlo en unos minutos.")
+    _forget_pending(order_id)
 
 
 def _enter(order: dict, state: str) -> None:
@@ -82,6 +134,15 @@ def _set_product(order: dict, status: str) -> None:
     product = store.get_product(order["product_id"])
     if product and product["status"] == "Reservado":
         product["status"] = status
+        _drop_offer(product)
+
+
+def _back_on_sale(product: dict | None, checked: bool = True) -> None:
+    """Free again. It stays paused if the seller is suspended, or if there was a claim about
+    it: the seller looks at the listing before showing it again."""
+    if product and product["status"] == "Reservado":
+        seller = store.get_user(product["seller_handle"])
+        product["status"] = "Activo" if checked and not seller.get("blocked") else "Pausado"
         _drop_offer(product)
 
 
@@ -113,23 +174,23 @@ def pay(order_id: str) -> dict:
         order = store.get_order(order_id)
         if order and order["state"] in MONEY_HELD:
             return copy.deepcopy(order)  # already paid: the bank may tell us twice
-    return _step(order_id, (WAITING,), settlement.lock, apply, "Este pedido ya no espera un pago.")
+    return _step(order_id, (WAITING,), "pay", {}, lambda s, o: s.lock(o), apply, "Este pedido ya no espera un pago.")
 
 
 def expire(order_id: str) -> dict:
     def apply(order: dict) -> None:
         _enter(order, EXPIRED)
-        _set_product(order, "Activo")
+        _back_on_sale(store.get_product(order["product_id"]))
 
-    return _step(order_id, (WAITING,), None, apply, "Este pedido ya no espera un pago.")
+    return _step(order_id, (WAITING,), "expire", {}, None, apply, "Este pedido ya no espera un pago.")
 
 
 def cancel_unpaid(order_id: str) -> dict:
     def apply(order: dict) -> None:
         _enter(order, CANCELLED)
-        _set_product(order, "Activo")
+        _back_on_sale(store.get_product(order["product_id"]))
 
-    return _step(order_id, (WAITING,), None, apply, "Este pedido ya no se puede cancelar así.")
+    return _step(order_id, (WAITING,), "cancel_unpaid", {}, None, apply, "Este pedido ya no se puede cancelar así.")
 
 
 # ---- Handing over ---------------------------------------------------------------
@@ -170,26 +231,26 @@ def release_with_code(order_id: str, code: str) -> dict:
             if order["code_locked"]:
                 raise HTTPException(status_code=423, detail="El código se bloqueó por demasiados intentos. El dinero sigue guardado.")
             raise HTTPException(status_code=400, detail="Código incorrecto. Pídele el código al comprador.")
-    return _step(order_id, (HELD,), settlement.release, _apply_release, "Este pedido no espera un código de entrega.")
+    return _step(order_id, (HELD,), "release", {}, lambda s, o: s.release(o), _apply_release, "Este pedido no espera un código de entrega.")
 
 
 def release_by_buyer(order_id: str) -> dict:
     """The buyer confirms by hand (code locked), or pays after all with a claim open."""
-    return _step(order_id, (HELD, CLAIMED), settlement.release, _apply_release, "Este pedido ya no espera tu confirmación.")
+    return _step(order_id, (HELD, CLAIMED), "release", {}, lambda s, o: s.release(o), _apply_release, "Este pedido ya no espera tu confirmación.")
 
 
 def _apply_refund(order: dict, title: str, body: str) -> None:
     _enter(order, REFUNDED)
     order["final"] = {"buyer_gets_bob": order["buyer_paid_bob"], "seller_gets_bob": 0.0}
     _close_claim(order, "Cerrado")
-    _set_product(order, "Activo")
+    _back_on_sale(store.get_product(order["product_id"]), checked=not order.get("claim_id"))
     _tell_both(order, "refund", title, body)
     store.add_audit("Sistema", "Dinero devuelto", order["id"], f"{format_bs_exact(order['buyer_paid_bob'])} · {title}")
 
 
 def refund_by_seller(order_id: str) -> dict:
     """The seller cannot or will not sell: the buyer gets everything back at once."""
-    return _step(order_id, (HELD, CLAIMED), settlement.refund_by_seller,
+    return _step(order_id, (HELD, CLAIMED), "refund", {}, lambda s, o: s.refund_by_seller(o),
                  lambda o: _apply_refund(o, "El vendedor devolvió el dinero",
                                          f"{format_bs_exact(o['buyer_paid_bob'])} vuelven completos al comprador."),
                  "Este pedido ya no se puede devolver así.")
@@ -202,7 +263,11 @@ def cancel_late(order_id: str) -> dict:
         if order["state"] == HELD and now() <= order["handover_deadline_ts"] + CLOCK_MARGIN:
             raise HTTPException(status_code=409, detail="El vendedor todavía está a tiempo de entregar. Si no puede, "
                                                         "pídele por el chat que devuelva el dinero.")
-    return _step(order_id, (HELD,), settlement.cancel_late,
+    return _cancel_late(order_id)
+
+
+def _cancel_late(order_id: str) -> dict:
+    return _step(order_id, (HELD,), "cancel_late", {}, lambda s, o: s.cancel_late(o),
                  lambda o: _apply_refund(o, "Pedido cancelado", "El vendedor no entregó a tiempo. El dinero vuelve completo al comprador."),
                  "Este pedido ya no se puede cancelar.")
 
@@ -219,10 +284,16 @@ def _close_claim(order: dict, status: str) -> None:
         claim["status"] = status
 
 
-def open_claim(order_id: str, make_claim: Callable[[dict], dict]) -> dict:
+def open_claim(order_id: str, reason: str, description: str, images: list[str]) -> dict:
     def apply(order: dict) -> None:
-        claim = make_claim(order)
-        claim["answer_deadline_ts"] = now() + rules.CLAIM_ANSWER_MINUTES * 60
+        claim = {
+            "id": new_id("REC-"), "order_id": order["id"], "product_title": order["product_title"],
+            "product_image": order["product_image"], "buyer_handle": order["buyer_handle"],
+            "seller_handle": order["seller_handle"], "amount_bob": order["buyer_paid_bob"],
+            "reason": reason, "description": description, "buyer_images": images,
+            "seller_answer": None, "seller_images": [], "status": "Esperando al vendedor", "created_at": now_label(),
+            "answer_deadline_ts": now() + rules.CLAIM_ANSWER_MINUTES * 60,
+        }
         store.data["claims"].insert(0, claim)
         order["claim_id"] = claim["id"]
         _enter(order, CLAIMED)
@@ -230,7 +301,8 @@ def open_claim(order_id: str, make_claim: Callable[[dict], dict]) -> dict:
                      f"{order['product_title']}: {claim['reason']}. Responde a tiempo o el dinero vuelve al comprador.", f"/reclamo/{claim['id']}")
         store.add_audit(order["buyer_handle"], "Reclamo abierto", order["id"], claim["reason"])
 
-    return _step(order_id, (HELD,), settlement.open_dispute, apply, "Este pedido no admite un reclamo en este momento.")
+    return _step(order_id, (HELD,), "claim", {"reason": reason, "description": description, "images": images},
+                 lambda s, o: s.open_dispute(o), apply, "Este pedido no admite un reclamo en este momento.")
 
 
 OUTCOME_TEXT = {"refund": "Devolver el dinero al comprador", "release": "Pagar al vendedor", "split": "Repartir el dinero"}
@@ -257,7 +329,8 @@ def decide(order_id: str, outcome: Outcome, explanation: str, member: str, arbit
                    f"{text}. Si no estás de acuerdo, puedes apelar una vez.", f"/reclamo/{claim['id']}")
         store.add_audit(member, "Reclamo decidido", claim["id"], f"{text}. {explanation}")
 
-    return _step(order_id, (CLAIMED,), lambda o: settlement.decide(o, outcome, arbiter), apply,
+    args = {"outcome": outcome, "explanation": explanation, "member": member, "arbiter": arbiter}
+    return _step(order_id, (CLAIMED,), "decide", args, lambda s, o: s.decide(o, outcome, arbiter), apply,
                  "Este reclamo ya no espera una decisión.")
 
 
@@ -266,6 +339,12 @@ def appeal(order_id: str, handle: str, reason: str) -> dict:
         order = store.get_order(order_id)
         if order["state"] == DECIDED and now() > order["appeal_deadline_ts"]:
             raise HTTPException(status_code=409, detail="El plazo para apelar ya terminó.")
+    return _appeal(order_id, handle, reason)
+
+
+def _appeal(order_id: str, handle: str, reason: str) -> dict:
+    with store.lock:
+        order = store.get_order(order_id)
     who = order["buyer_id"] if handle == order["buyer_handle"] else order["seller_id"]
 
     def apply(order: dict) -> None:
@@ -275,7 +354,8 @@ def appeal(order_id: str, handle: str, reason: str) -> dict:
         _tell_both(order, "claim", "El reclamo está en apelación", "Otra persona del equipo lo revisará.", f"/reclamo/{claim['id']}")
         store.add_audit(handle, "Apelación enviada", claim["id"], reason)
 
-    return _step(order_id, (DECIDED,), lambda o: settlement.appeal(o, who), apply, "Este reclamo no se puede apelar ahora.")
+    return _step(order_id, (DECIDED,), "appeal", {"handle": handle, "reason": reason},
+                 lambda s, o: s.appeal(o, who), apply, "Este reclamo no se puede apelar ahora.")
 
 
 def _apply_outcome(order: dict) -> None:
@@ -300,7 +380,7 @@ def _apply_outcome(order: dict) -> None:
 
 def execute_decision(order_id: str) -> dict:
     """Nobody appealed in time: the first decision is paid."""
-    return _step(order_id, (DECIDED,), settlement.execute_decision, _apply_outcome, "Este reclamo no espera un pago.")
+    return _step(order_id, (DECIDED,), "execute", {}, lambda s, o: s.execute_decision(o), _apply_outcome, "Este reclamo no espera un pago.")
 
 
 def decide_appeal(order_id: str, outcome: Outcome, explanation: str, member: str, arbiter: str) -> dict:
@@ -318,8 +398,16 @@ def decide_appeal(order_id: str, outcome: Outcome, explanation: str, member: str
         store.add_audit(member, "Apelación decidida", claim["id"], f"{text}. {explanation}")
         _apply_outcome(order)
 
-    return _step(order_id, (APPEALED,), lambda o: settlement.decide_appeal(o, outcome, arbiter), apply,
+    args = {"outcome": outcome, "explanation": explanation, "member": member, "arbiter": arbiter}
+    return _step(order_id, (APPEALED,), "decide_appeal", args, lambda s, o: s.decide_appeal(o, outcome, arbiter), apply,
                  "Este reclamo no está en apelación.")
+
+
+# How to finish a step whose answer got lost (its args are saved with the order).
+REPEAT: dict[str, Callable[..., dict]] = {
+    "pay": pay, "release": release_by_buyer, "refund": refund_by_seller, "cancel_late": _cancel_late, "claim": open_claim,
+    "decide": decide, "appeal": _appeal, "decide_appeal": decide_appeal, "execute": execute_decision,
+}
 
 
 # ---- Deadlines ---------------------------------------------------------------------
@@ -336,8 +424,7 @@ def run_deadlines(at: int | None = None) -> None:
             if product.get("reserved_until_ts", t) < t:
                 in_progress = any(o["product_id"] == product["id"] and o["state"] in (WAITING, *MONEY_HELD) for o in orders)
                 if not in_progress:
-                    product["status"] = "Activo"
-                    _drop_offer(product)
+                    _back_on_sale(product)
                     freed = True
         if freed:
             store.save()
@@ -345,7 +432,10 @@ def run_deadlines(at: int | None = None) -> None:
     for order in orders:
         claim = claims.get(order.get("claim_id") or "")
         try:
-            if order["state"] == WAITING and t > order["qr_expires_ts"]:
+            if order.get("pending"):
+                with _order_locks[order["id"]]:
+                    _finish_pending(order["id"])
+            elif order["state"] == WAITING and t > order["qr_expires_ts"]:
                 expire(order["id"])
             elif order["state"] == CLAIMED and claim["status"] == "Esperando al vendedor" and t > claim["answer_deadline_ts"]:
                 decide(order["id"], {"kind": "refund", "buyer_bob": 0.0},

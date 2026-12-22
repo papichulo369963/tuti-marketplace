@@ -6,11 +6,12 @@ PIN each person chooses is what protects the account."""
 import re
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 from app.domain import rules
 from app.domain.accounts import new_user, own_view, public_of, short_name
-from app.security import check_pin, current_user, hash_pin, make_token, tries
+from app.requests import Request
+from app.security import check_pin, current_user, hash_pin, tries, user_token
 from app.store import SAMPLE_DATA, contains_contact_info, locked, store
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -19,7 +20,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 SAMPLE_PIN = "123456"
 
 
-class LoginRequest(BaseModel):
+class LoginRequest(Request):
     phone: str = Field(..., max_length=20)
     pin: str = Field(..., max_length=12)
 
@@ -29,12 +30,12 @@ class RegisterRequest(LoginRequest):
     zone: str = Field(..., max_length=60)
 
 
-class ProfileRequest(BaseModel):
+class ProfileRequest(Request):
     name: str | None = Field(default=None, min_length=2, max_length=60)
     zone: str | None = Field(default=None, max_length=60)
 
 
-class ChangePinRequest(BaseModel):
+class ChangePinRequest(Request):
     pin: str = Field(..., max_length=12)
     new_pin: str = Field(..., max_length=12)
 
@@ -63,7 +64,7 @@ def _clean_name(name: str) -> str:
 
 
 def _session(user: dict) -> dict:
-    return {"token": make_token("user", user["id"], rules.SESSION_DAYS * 86_400), "user": own_view(user)}
+    return {"token": user_token(user), "user": own_view(user)}
 
 
 def _by_phone(phone: str) -> dict | None:
@@ -98,14 +99,11 @@ def register(payload: RegisterRequest) -> dict:
 @router.post("/login")
 def login(payload: LoginRequest) -> dict:
     phone = clean_phone(payload.phone)
-    tries.check(phone)
+    tries.start(phone)
     with store.lock:
         user = dict(_by_phone(phone) or {}) or None
     if not _pin_is_right(user, payload.pin):
-        tries.wrong(phone)
         raise HTTPException(status_code=400, detail="El número o el PIN no coinciden.")
-    if user.get("blocked"):
-        raise HTTPException(status_code=403, detail="Esta cuenta está suspendida por el equipo de Tuti.")
     tries.clear(phone)
     return _session(user)
 
@@ -135,18 +133,19 @@ def update_me(payload: ProfileRequest, me: str = Depends(current_user)) -> dict:
 
 @router.post("/change-pin")
 def change_pin(payload: ChangePinRequest, me: str = Depends(current_user)) -> dict:
-    tries.check(me)
+    _check_new_pin(payload.new_pin)
+    tries.start(me)
     with store.lock:
         user = store.get_user(me)
         if user.get("sample"):
             raise HTTPException(status_code=400, detail="Las cuentas de prueba no cambian de PIN.")
         if not _pin_is_right(user, payload.pin):
-            tries.wrong(me)
             raise HTTPException(status_code=400, detail="El PIN actual no es correcto.")
-        _check_new_pin(payload.new_pin)
+        tries.clear(me)
         user["pin_hash"] = hash_pin(payload.new_pin)
+        user["session"] = user.get("session", 0) + 1  # closes every other session
         store.save()
-    return {"ok": True}
+        return _session(user)
 
 
 @router.get("/users/{handle}")

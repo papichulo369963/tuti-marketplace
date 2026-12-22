@@ -12,7 +12,9 @@ import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
+
+from fastapi import HTTPException
 
 from app.persistence import build_backend
 
@@ -26,8 +28,10 @@ SAMPLE_DATA = os.getenv("TUTI_SAMPLE_DATA", "1") != "0"
 BOLIVIA = timezone(timedelta(hours=-4))
 MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 
-PHONE_REGEX = re.compile(r"(\+?\d[\d\s\-]{6,}\d)")
-URL_REGEX = re.compile(r"(https?://|www\.|\.com|\.bo|\.net|\.org)", re.IGNORECASE)
+# A Bolivian mobile (8 digits from 6 or 7, with or without spaces), a landline written
+# together, or any number with a country code. Years and models ("2024-2025") are fine.
+PHONE_REGEX = re.compile(r"(?<!\d)(?:(?:\+?591[\s.\-]{0,2})?[67](?:[\s.\-]{0,2}\d){7}|[234]\d{7})(?!\d)|\+\d[\d\s\-]{7,}")
+URL_REGEX = re.compile(r"https?://|www\.|\w\.(?:com|bo|net|org)\b", re.IGNORECASE)
 EMAIL_REGEX = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
 # No 0/O or 1/I/L: people read these ids out loud.
@@ -84,13 +88,37 @@ def _starting_data() -> dict[str, Any]:
     return data
 
 
+class _UndoLock:
+    """The lock every change is made under. If a change breaks halfway, or cannot be saved,
+    the data goes back to what was last saved: one bad request never stays in memory."""
+
+    def __init__(self, undo: Callable[[], None]) -> None:
+        self._lock = threading.RLock()
+        self._undo = undo
+
+    def __enter__(self) -> None:
+        self._lock.acquire()
+
+    def __exit__(self, kind, error, trace) -> None:
+        try:
+            # An HTTPException is a normal "no", given before changing anything.
+            if error is not None and not isinstance(error, HTTPException):
+                self._undo()
+        finally:
+            self._lock.release()
+
+
 class TutiStore:
     def __init__(self) -> None:
-        self.lock = threading.RLock()
+        self.lock = _UndoLock(self._undo)
         self.backend = build_backend(STATE_PATH)
         self.data: dict[str, Any] = self.backend.read() or {}
+        self._saved = json.dumps(self.data)
         if not self.data:
             self.reset()
+
+    def _undo(self) -> None:
+        self.data = json.loads(self._saved)
 
     def reset(self) -> None:
         with self.lock:
@@ -99,7 +127,9 @@ class TutiStore:
 
     def save(self) -> None:
         with self.lock:
-            self.backend.write(self.data)
+            text = json.dumps(self.data, ensure_ascii=False, allow_nan=False)
+            self.backend.write(text)
+            self._saved = text
 
     # ---- finding things -------------------------------------------------
     def _find(self, table: str, key: str, value: str) -> dict[str, Any] | None:
