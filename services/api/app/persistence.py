@@ -21,7 +21,7 @@ class Backend(Protocol):
     durable: bool
 
     def read(self) -> dict[str, Any] | None: ...
-    def write(self, data: dict[str, Any]) -> None: ...
+    def write(self, doc: str) -> None: ...  # the data as JSON text
     def put_image(self, image_id: str, content: bytes) -> None: ...
     def get_image(self, image_id: str) -> bytes | None: ...
 
@@ -38,11 +38,11 @@ class FileBackend:
             return None
         return json.loads(self.state_path.read_text(encoding="utf-8"))
 
-    def write(self, data: dict[str, Any]) -> None:
+    def write(self, doc: str) -> None:
         self.state_path.parent.mkdir(parents=True, exist_ok=True)
         # Written aside and swapped in, so a crash never leaves half a file.
         partial = self.state_path.with_suffix(".tmp")
-        partial.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        partial.write_text(doc, encoding="utf-8")
         os.replace(partial, self.state_path)
 
     def put_image(self, image_id: str, content: bytes) -> None:
@@ -84,10 +84,10 @@ class PostgresBackend:
         row = self._run("SELECT doc FROM tuti_state WHERE id = 1")
         return row[0] if row else None
 
-    def write(self, data: dict[str, Any]) -> None:
+    def write(self, doc: str) -> None:
         self._run(
             "INSERT INTO tuti_state (id, doc) VALUES (1, %s::jsonb) ON CONFLICT (id) DO UPDATE SET doc = excluded.doc",
-            (json.dumps(data, ensure_ascii=False),),
+            (doc,),
         )
 
     def put_image(self, image_id: str, content: bytes) -> None:

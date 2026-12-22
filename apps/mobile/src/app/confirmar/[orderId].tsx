@@ -25,14 +25,15 @@ export default function ConfirmScreen() {
   const { t } = useI18n();
   // While the code is on screen, this notices when the seller types it.
   const loaded = useLoad(() => api.order(orderId), [orderId], 3000);
-  const state = loaded.data?.state;
+  const { state, role } = loaded.data ?? {};
   useEffect(() => {
-    if (state && state !== "Pagado (retenido)") router.replace({ pathname: "/pedido/[orderId]", params: { orderId } });
-  }, [state, orderId]);
+    const notHere = role === "seller" || (state && state !== "Pagado (retenido)");
+    if (notHere) router.replace({ pathname: "/pedido/[orderId]", params: { orderId } });
+  }, [state, role, orderId]);
 
   return (
     <Screen title={t("confirm.title")}>
-      <Ready loaded={loaded}>{(order) => <ConfirmBody order={order} onChange={loaded.reload} />}</Ready>
+      <Ready loaded={loaded}>{(order) => order.role === "buyer" && <ConfirmBody order={order} onChange={loaded.reload} />}</Ready>
     </Screen>
   );
 }

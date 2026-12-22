@@ -7,8 +7,9 @@ import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from PIL import Image, ImageOps, UnidentifiedImageError
-from pydantic import BaseModel, Field
+from pydantic import Field
 
+from app.requests import Request
 from app.security import current_user
 from app.store import store
 
@@ -21,7 +22,7 @@ Image.MAX_IMAGE_PIXELS = 60_000_000
 PREFIX = "/api/images/"
 
 
-class UploadRequest(BaseModel):
+class UploadRequest(Request):
     data: str = Field(..., max_length=MAX_BYTES * 4 // 3 + 100)
 
 

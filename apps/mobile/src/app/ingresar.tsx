@@ -17,6 +17,7 @@ import type { Meta, SampleAccount } from "../data/types";
 import { useAction } from "../data/useAction";
 import { useLoad } from "../data/useLoad";
 import { useI18n } from "../i18n/LanguageProvider";
+import { safeNext } from "../session/safeNext";
 import { cleanPhone, formatPhone, isValidPhone, isValidPin } from "../session/phone";
 import { useSession } from "../session/SessionProvider";
 import { color } from "../theme/tokens";
@@ -27,7 +28,7 @@ export default function SignInScreen() {
   const meta = useLoad(() => api.meta(), []);
   const [mode, setMode] = useState(params.mode === "new" ? "new" : "login");
   const names = { login: t("login.have"), new: t("login.new") };
-  const goOn = () => router.replace((params.next?.startsWith("/") ? params.next : "/") as Href);
+  const goOn = () => router.replace(safeNext(params.next) as Href);
 
   return (
     <Screen title="Tuti">

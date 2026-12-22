@@ -51,7 +51,8 @@ export const api = {
   register: (data: { phone: string; pin: string; name: string; zone: string }) => send<Session>("/auth/register", data),
   me: () => call<{ user: Me; unread_notifications: number; unread_chats: number }>("/auth/me"),
   updateMe: async (data: { name: string; zone: string }) => (await call<{ user: Me }>("/auth/me", "PATCH", data)).user,
-  changePin: (pin: string, new_pin: string) => send("/auth/change-pin", { pin, new_pin }),
+  /** Closes the other sessions, so it answers with a new one for this device. */
+  changePin: (pin: string, new_pin: string) => send<Session>("/auth/change-pin", { pin, new_pin }),
   person: (handle: string) => call<{ user: Person; listings: Product[]; ratings: Rating[] }>(`/auth/users/${id(handle)}`),
   notices: async () => (await call<{ notifications: Notice[] }>("/notifications")).notifications,
   readNotices: () => send("/notifications/read-all"),

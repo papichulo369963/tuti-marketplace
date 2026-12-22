@@ -3,12 +3,13 @@
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 from app.domain import order_flow, rules
 from app.domain.accounts import own_view
 from app.domain.money import round_half_up
 from app.domain.settlement import Outcome, settlement
+from app.requests import Request
 from app.routers.products import product_view
 from app.security import arbiter_of, check_team_password, make_token, team_member, tries
 from app.store import locked, store
@@ -16,18 +17,18 @@ from app.store import locked, store
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
 
-class TeamLoginRequest(BaseModel):
+class TeamLoginRequest(Request):
     name: str = Field(..., max_length=40)
     password: str = Field(..., max_length=200)
 
 
-class DecisionRequest(BaseModel):
+class DecisionRequest(Request):
     kind: str = Field(..., pattern="^(refund|release|split)$")
     buyer_bob: float = 0
     explanation: str = Field(..., min_length=10, max_length=1000)
 
 
-class BlockRequest(BaseModel):
+class BlockRequest(Request):
     blocked: bool
 
 
@@ -36,15 +37,14 @@ def _bob(amounts) -> float:
 
 
 def _order_row(o: dict) -> dict:
-    return {k: v for k, v in o.items() if k not in ("delivery_code", "qr_payload")}
+    return {k: v for k, v in o.items() if k not in ("delivery_code", "qr_payload", "pending")}
 
 
 @router.post("/login")
 def team_login(payload: TeamLoginRequest) -> dict:
     name = payload.name.strip().lower()
-    tries.check(f"team:{name}")
+    tries.start(f"team:{name}")
     if not check_team_password(name, payload.password):
-        tries.wrong(f"team:{name}")
         raise HTTPException(status_code=400, detail="El nombre o la contraseña no coinciden.")
     tries.clear(f"team:{name}")
     with store.lock:
@@ -166,7 +166,7 @@ def people(member: str = Depends(team_member)) -> dict:
 @router.post("/people/{handle}/block")
 @locked
 def block(handle: str, payload: BlockRequest, member: str = Depends(team_member)) -> dict:
-    """A blocked person cannot enter. Their paid orders keep going."""
+    """A suspended person cannot publish, buy or write to new people; they can finish the orders they have."""
     user = store.get_user(handle)
     if not user:
         raise HTTPException(status_code=404, detail="Persona no encontrada")

@@ -3,31 +3,32 @@
 import time
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 from app.domain import rules
 from app.domain.accounts import public_of
 from app.domain.money import format_bs_card
+from app.requests import Request
 from app.routers.products import product_view
-from app.security import current_user
+from app.security import active_user, current_user
 from app.store import contains_contact_info, locked, new_id, now_label, store
 
 router = APIRouter(prefix="/api/threads", tags=["chat"])
 
 
-class StartThreadRequest(BaseModel):
+class StartThreadRequest(Request):
     product_id: str
 
 
-class SendMessageRequest(BaseModel):
+class SendMessageRequest(Request):
     text: str = Field(..., min_length=1, max_length=600)
 
 
-class OfferRequest(BaseModel):
+class OfferRequest(Request):
     amount_bob: float
 
 
-class RespondOfferRequest(BaseModel):
+class RespondOfferRequest(Request):
     action: str = Field(..., pattern="^(accept|reject)$")
 
 
@@ -91,7 +92,7 @@ def list_threads(me: str = Depends(current_user)) -> dict:
 
 @router.post("/start")
 @locked
-def start(payload: StartThreadRequest, me: str = Depends(current_user)) -> dict:
+def start(payload: StartThreadRequest, me: str = Depends(active_user)) -> dict:
     p = store.get_product(payload.product_id)
     if not p or p["status"] in ("Eliminado", "Retirado", "Pausado"):
         raise HTTPException(status_code=404, detail="Producto no encontrado")
@@ -117,6 +118,8 @@ def get_thread(thread_id: str, me: str = Depends(current_user)) -> dict:
 @locked
 def send_message(thread_id: str, payload: SendMessageRequest, me: str = Depends(current_user)) -> dict:
     t = _mine(thread_id, me)
+    if not t["paid"]:
+        active_user(me)
     text = payload.text.strip()
     if not text:
         raise HTTPException(status_code=400, detail="Escribe un mensaje.")
@@ -130,7 +133,7 @@ def send_message(thread_id: str, payload: SendMessageRequest, me: str = Depends(
 
 @router.post("/{thread_id}/offers")
 @locked
-def make_offer(thread_id: str, payload: OfferRequest, me: str = Depends(current_user)) -> dict:
+def make_offer(thread_id: str, payload: OfferRequest, me: str = Depends(active_user)) -> dict:
     """The buyer offers a price, or either side answers a pending offer with another amount."""
     t = _mine(thread_id, me)
     p = store.get_product(t["product_id"])
@@ -162,7 +165,7 @@ def make_offer(thread_id: str, payload: OfferRequest, me: str = Depends(current_
 
 @router.post("/{thread_id}/offers/{message_id}/respond")
 @locked
-def respond_offer(thread_id: str, message_id: str, payload: RespondOfferRequest, me: str = Depends(current_user)) -> dict:
+def respond_offer(thread_id: str, message_id: str, payload: RespondOfferRequest, me: str = Depends(active_user)) -> dict:
     t = _mine(thread_id, me)
     offer = next((m for m in t["messages"] if m["id"] == message_id and m["type"] == "offer"), None)
     if not offer or offer["status"] != "Pendiente":

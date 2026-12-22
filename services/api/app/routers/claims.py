@@ -2,32 +2,33 @@
 y cualquiera de los dos puede apelar una vez."""
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 from app.domain import order_flow
+from app.requests import Request
 from app.routers.images import check_uploaded
 from app.routers.orders import order_view
 from app.security import current_user
-from app.store import locked, new_id, now_label, store
+from app.store import locked, store
 
 router = APIRouter(prefix="/api/claims", tags=["claims"])
 
 REASONS = ("No es lo descrito", "No funciona", "Está dañado", "Es otro producto", "El vendedor no aparece")
 
 
-class CreateClaimRequest(BaseModel):
+class CreateClaimRequest(Request):
     order_id: str
     reason: str
     description: str = Field(..., min_length=20, max_length=1000)
     images: list[str] = Field(default=[], max_length=6)
 
 
-class AnswerRequest(BaseModel):
+class AnswerRequest(Request):
     message: str = Field(..., min_length=10, max_length=1000)
     images: list[str] = Field(default=[], max_length=6)
 
 
-class AppealRequest(BaseModel):
+class AppealRequest(Request):
     reason: str = Field(..., min_length=10, max_length=1000)
 
 
@@ -64,16 +65,7 @@ def create_claim(payload: CreateClaimRequest, me: str = Depends(current_user)) -
         if not o or o["buyer_handle"] != me:
             raise HTTPException(status_code=404, detail="Pedido no encontrado")
 
-    def make(order: dict) -> dict:
-        return {
-            "id": new_id("REC-"), "order_id": order["id"], "product_title": order["product_title"],
-            "product_image": order["product_image"], "buyer_handle": order["buyer_handle"],
-            "seller_handle": order["seller_handle"], "amount_bob": order["buyer_paid_bob"],
-            "reason": payload.reason, "description": payload.description.strip(), "buyer_images": images,
-            "seller_answer": None, "seller_images": [], "status": "Esperando al vendedor", "created_at": now_label(),
-        }
-
-    order = order_flow.open_claim(payload.order_id, make)
+    order = order_flow.open_claim(payload.order_id, payload.reason, payload.description.strip(), images)
     with store.lock:
         return _answer(order["claim_id"], me)
 

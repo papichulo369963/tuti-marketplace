@@ -4,7 +4,7 @@ import pytest
 
 from app.domain.order_flow import run_deadlines
 from app.store import store
-from tests.conftest import register, team
+from tests.conftest import publish, register, team
 
 WHY = {"explanation": "Las fotos muestran la rotura."}
 
@@ -85,6 +85,19 @@ def test_wrong_team_password():
     assert http.post("/api/admin/login", json={"name": "nadie", "password": ""}).status_code == 400
 
 
-def test_blocked_person_cannot_enter(buyer, held):
+def test_suspended_person_only_finishes_their_orders(buyer, seller, held):
+    other = publish(seller)
     team("ana").post(f"/admin/people/{buyer.handle}/block", {"blocked": True})
-    buyer.get("/auth/me", ok=401)
+    buyer.post("/orders", {"product_id": other["id"]}, ok=403)
+    buyer.post("/threads/start", {"product_id": other["id"]}, ok=403)
+    code = buyer.get(f"/orders/{held['id']}")["order"]["delivery_code"]
+    seller.post(f"/orders/{held['id']}/delivery-code", {"code": code})
+
+
+def test_a_product_with_a_claim_or_a_suspended_seller_does_not_go_back_on_sale(buyer, seller, held, claim):
+    seller.post(f"/orders/{held['id']}/refund")
+    assert seller.get(f"/products/{held['product_id']}")["product"]["status"] == "Pausado"
+    order = buyer.post("/orders", {"product_id": publish(seller)["id"]})["order"]
+    team("ana").post(f"/admin/people/{seller.handle}/block", {"blocked": True})
+    buyer.post(f"/orders/{order['id']}/cancel")
+    assert seller.get(f"/products/{order['product_id']}")["product"]["status"] == "Pausado"
