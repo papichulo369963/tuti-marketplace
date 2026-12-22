@@ -99,7 +99,7 @@ export function LogTab() {
           {rows.length === 0 && <Txt variant="body-lg">Todavía no pasó nada.</Txt>}
           {rows.map((r, i) => (
             <View key={i} style={styles.logRow}>
-              <Txt variant="label-lg">{r.action} · {r.target}</Txt>
+              <Txt variant="label-lg">{r.action}{r.target ? ` · ${r.target}` : ""}</Txt>
               <Txt variant="body-md" color={color["on-surface-variant"]}>{r.at} · {r.actor}{r.detail ? ` · ${r.detail}` : ""}</Txt>
             </View>
           ))}

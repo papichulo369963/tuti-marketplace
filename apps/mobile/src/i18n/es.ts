@@ -247,8 +247,8 @@ export const es = {
   "you.about": "Conoce Tuti",
 
   "person.new": "Sin calificaciones",
-  "person.sales": "{count} ventas",
-  "person.purchases": "{count} compras",
+  "person.sales": "Ventas: {count}",
+  "person.purchases": "Compras: {count}",
   "person.since": "en Tuti desde {date}",
   "person.listings": "Lo que vende",
 

@@ -248,8 +248,8 @@ export const en: Record<MessageKey, string> = {
   "you.about": "About Tuti",
 
   "person.new": "No ratings yet",
-  "person.sales": "{count} sales",
-  "person.purchases": "{count} purchases",
+  "person.sales": "Sales: {count}",
+  "person.purchases": "Purchases: {count}",
   "person.since": "on Tuti since {date}",
   "person.listings": "What they sell",
 

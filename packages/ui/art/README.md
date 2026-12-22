@@ -7,7 +7,6 @@ vuelto transparente para que se vean bien sobre cualquier color.
 
 La web, la app del teléfono y la página de presentación usan **estos mismos archivos**:
 
-- Web: `frontend/scripts/sync-art.mjs` los copia a `frontend/public/art/` antes de `dev` y `build`.
 - App: `apps/mobile/src/theme/illustrations.ts` y el componente `<Art />`.
 - Página de presentación: la copia `tools/landing/build.py` (pendiente en el cambio de la página).
 

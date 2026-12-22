@@ -20,13 +20,13 @@ Esto se llama **Pago protegido**. El usuario solo ve bolivianos (Bs) y estados s
 | Comprador y vendedor | **La misma cuenta.** Cualquier persona puede comprar y vender con la misma app y el mismo acceso. | Comprar, vender, chatear, reclamar, apelar |
 | Equipo de Tuti (3 personas) | Cuenta de equipo aparte, solo en la web | Revisar identidades y publicaciones, resolver reclamos y apelaciones |
 
-Para vender por primera vez, la persona confirma su identidad (carnet, selfie y cuenta bancaria). Sigue siendo la misma cuenta.
+Para vender por primera vez, más adelante la persona confirmará su identidad (carnet, selfie y cuenta bancaria; ver V7). Sigue siendo la misma cuenta.
 
 ## 1. Comprar: de abrir la app a tener el producto en la mano
 
 ```mermaid
 flowchart LR
-  A[1. Bienvenida<br/>Pago protegido] --> B[2. Entrar con el teléfono<br/>código por SMS]
+  A[1. Bienvenida<br/>Pago protegido] --> B[2. Entrar con el teléfono<br/>número y PIN]
   B --> C[3. Mirar productos<br/>Descubrir]
   C --> D[4. Producto y chat<br/>fotos, defectos, oferta]
   D --> E[5. Total<br/>entrega en mano, Bs 0<br/>+ 0,5% de comisión]
@@ -40,8 +40,8 @@ flowchart LR
 | Paso | Qué pasa | Estado |
 |---|---|---|
 | 1. Bienvenida | Pago protegido, fotos reales, entrega simple (01.1 a 01.3) | Existe |
-| 2. Entrar | Solo teléfono + código SMS (01.4 a 01.6) | Provisional (C4) |
-| 3. Mirar | La app abre en Descubrir; en Ajustes se puede elegir "Iniciar en Inicio" (02.1 a 02.5) | Provisional (C1) |
+| 2. Entrar | Teléfono + PIN de 6 dígitos; el SMS llega después | Provisional (C4) |
+| 3. Mirar | La app abre en Descubrir; Buscar está al lado (02.1 a 02.5) | Provisional (C1) |
 | 4. Producto y chat | Fotos, defectos, confianza del vendedor, oferta en el chat (03.1 a 03.4) | Existe |
 | 5. Total | Solo entrega en mano al lanzar (Bs 0) + 0,5% (04.1). El envío del vendedor queda para más adelante | Provisional (C3) |
 | 6. Pagar | QR de cualquier banco, vence en 15 minutos (04.2). Hoy hay un botón de prueba en lugar del banco real | Provisional (C5) |
@@ -64,11 +64,11 @@ flowchart LR
 
 | Paso | Qué pasa | Estado |
 |---|---|---|
-| A. Confirmar identidad | Carnet (CI), selfie y cuenta en Bs, antes de la primera venta (09.3) | Provisional (V1) |
+| A. Confirmar identidad | Carnet (CI), selfie y cuenta en Bs, antes de la primera venta (09.3) | **Falta** (V7) |
 | B. Publicar | 3 a 8 fotos, precio, estado, acepta ofertas (07.1) | Existe |
 | C. Venta | Ofertas en el chat; el comprador paga; el vendedor ve el dinero como "Retenido" (08.1) | Existe |
 | D. Encuentro | Mismo momento que el paso 8 de compra: ingresa el código del comprador. 5 días para entregar (08.2) | Provisional (C6) |
-| E. Cobrado | Transferencia automática a su banco al ingresar el código (08.3) | Existe en simulación |
+| E. Cobrado | Transferencia automática a su banco al ingresar el código (08.3) | El dinero se libera; **falta** la transferencia al banco |
 
 ## 3. Reclamo: donde se encuentran comprador, vendedor y equipo
 
@@ -108,14 +108,14 @@ flowchart LR
 
 | Paso | Qué hace | Estado |
 |---|---|---|
-| 1. Entrar | Cada uno de los 3 tiene su cuenta, creada a mano, con contraseña + código del autenticador | **Falta**: hoy el panel no tiene ingreso (E1) |
-| 2. Resumen | Dinero guardado, reclamos abiertos, revisiones pendientes (10.1) | Existe en el servidor |
-| 3. Identidades | Aprobar o rechazar carnet + selfie (10.1) | Existe en el servidor |
-| 4. Publicaciones | Revisar productos publicados (10.4) | **Falta** en el servidor |
-| 5. Pedidos y pagos QR | Lista de pedidos (10.2); cruzar los pagos con el banco | **Falta** el cruce con el banco |
+| 1. Entrar | Cada uno de los 3 tiene su cuenta, creada a mano, con contraseña + código del autenticador | **Falta**: el código del autenticador (E1). La contraseña ya existe |
+| 2. Resumen | Dinero guardado, reclamos abiertos, revisiones pendientes (10.1) | Existe |
+| 3. Identidades | Aprobar o rechazar carnet + selfie (10.1) | **Falta**: llega con la verificación (V7) |
+| 4. Publicaciones | Revisar productos publicados y los reportados (10.4) | Existe |
+| 5. Pedidos y pagos QR | Lista de pedidos (10.2); cruzar los pagos con el banco | Lista: existe. **Falta** el cruce con el banco |
 | 6. Reclamo | Ver pruebas de ambos; decidir (10.3) | Existe |
-| 7. Apelación | Paso separado, decidido por otra persona | **Falta** (E3) |
-| 8. Dinero | Comprador, vendedor o reparto; ambos reciben aviso; registro que no se borra | Registro: **falta** (E2) |
+| 7. Apelación | Paso separado, decidido por otra persona | Existe (E3) |
+| 8. Dinero | Comprador, vendedor o reparto; ambos reciben aviso; registro que no se borra | Existe (E2) |
 
 ## Para más adelante (no en el lanzamiento)
 

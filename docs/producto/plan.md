@@ -23,14 +23,14 @@ Recorridos paso a paso: [recorridos.md](recorridos.md). Puntos para que Julio Ce
 | Pago | QR del banco |
 | Lo que ve el usuario | Solo bolivianos (Bs). La moneda usada por dentro es técnica y queda escondida |
 | Comisión | 0,5% comprador + 0,5% vendedor por ahora; modelo de negocio después |
-| Idioma | Español simple; inglés como opción en Ajustes |
+| Idioma | Español simple; inglés como opción en Tú |
 | Plataformas | Android + navegador. iPhone después |
 | Cuentas | Comprador y vendedor usan la misma cuenta. El equipo tiene un panel aparte, solo web |
-| Código | Un solo código: la app Expo sirve como sitio web y como APK de Android. Las pantallas antiguas de Next.js se retiran |
+| Código | Un solo código: la app Expo sirve como sitio web y como APK de Android. Las pantallas antiguas se retiraron |
 | Servidor | Python FastAPI en `services/api`; las reglas de dinero viven ahí |
-| Pago protegido | Simulado hoy. Se construye en Solana en la red de pruebas (devnet). Dinero real solo después del abogado (ver [pagos-qr-y-legal.md](pagos-qr-y-legal.md)) |
-| Datos | Datos de prueba primero. Base de datos, SMS reales, Google Play y dominio vienen después |
-| Vista previa | Render gratis: `/` pantallas antiguas, `/app/` la app, `/conoce/` la página de presentación |
+| Pago protegido | En Solana, solo en la red de prueba (devnet), con dinero de prueba. Dinero real solo después del abogado (ver [pagos-qr-y-legal.md](pagos-qr-y-legal.md)) |
+| Datos | Cuentas, fotos y pedidos se guardan en el servidor. SMS reales, Google Play y dominio vienen después |
+| Vista previa | Render gratis: `/` la app, `/conoce/` la página de presentación, `/equipo` el panel del equipo |
 
 ## Partes del trabajo
 
@@ -40,13 +40,13 @@ Recorridos paso a paso: [recorridos.md](recorridos.md). Puntos para que Julio Ce
 | 2 | Tablero de tareas (Issues en GitHub) | Hecho, ver [../tablero.md](../tablero.md) |
 | 3 | Sistema visual: colores, letras, logo, ilustraciones, animaciones | En curso |
 | 4 | App: Descubrir, producto, idioma | Hecho |
-| 5 | App: comprar, QR, pedido, confirmar | Hecho con datos de prueba; se ajusta a los recorridos nuevos |
+| 5 | App: comprar, QR, pedido, confirmar | Hecho; el pago del banco es simulado |
 | 6 | APK de Android | Hecho (firma de prueba) |
 | 7 | Página de presentación | En curso |
-| 8 | Pago protegido en Solana, red de pruebas | En curso |
-| 9 | Pasar las demás pantallas a la app (vender, chat, reclamos, perfil, ayuda) | Pendiente |
-| 10 | Panel del equipo con ingreso propio | Pendiente |
-| 11 | Base de datos, SMS reales, Google Play, dominio | Después |
+| 8 | Pago protegido en Solana, red de prueba | Hecho y probado en un nodo local; falta la red de prueba pública |
+| 9 | Pasar las demás pantallas a la app (vender, chat, reclamos, perfil, ayuda) | Hecho |
+| 10 | Panel del equipo con ingreso propio | Hecho |
+| 11 | SMS reales, Google Play, dominio | Después |
 
 ## Lo que sigue abierto
 

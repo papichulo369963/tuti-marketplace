@@ -1,6 +1,6 @@
 // Same money rule as the server (services/api/app/domain/money.py): fee is 0.5% per
 // side, rounded half up to the cent; shipping has no fee. The server always decides the
-// real amounts; the app uses this to preview a total and in test data mode.
+// real amounts; the app uses this only to preview a total.
 // Works in whole cents so rounding is exact.
 
 export type OrderAmounts = {

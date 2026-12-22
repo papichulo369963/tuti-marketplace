@@ -32,34 +32,33 @@ Para el usuario es así de simple: paga en bolivianos, recibe el producto, el ve
 
 **Para comprar**
 - **Descubrir**: desliza hacia arriba para ver el siguiente producto, uno por pantalla.
-- **Catálogo**: busca y filtra por categoría, precio y zona.
-- **Guardados** y alertas de precio.
+- **Buscar** por palabra, categoría y precio, y **guardar** lo que te gusta.
 - **Chat con el vendedor**, con ofertas y contraofertas. Antes de pagar, el chat bloquea teléfonos, enlaces y correos para que la compra quede protegida.
-- **Pedidos**: el estado de cada compra, paso a paso.
-- **Reclamos**: si el producto no llega o no es como se describió.
+- **Pedidos**: dónde está tu dinero, paso a paso.
+- **Reclamos y apelación**: si el producto no llega o no es como se describió.
 
 **Para vender**
-- **Publicar** un producto con fotos y precio.
-- **Billetera**: lo retenido, lo que está en reclamo y lo transferido a tu banco, en bolivianos.
-- **Perfil de confianza**: verificación de identidad y reputación.
+- **Publicar** un producto con fotos y precio, cambiarlo, pausarlo o eliminarlo.
+- **Cobrar** con el código que te da el comprador al recibir el producto.
+- **Calificaciones** de quienes te compraron.
 
 **Para el equipo**
-- **Panel de reclamos**: el equipo revisa cada caso y decide liberar el pago, devolverlo o hacer un reembolso parcial.
+- **Panel propio** (`/equipo`) con una cuenta por persona: reclamos, apelaciones que decide otra persona, anuncios reportados, pedidos y un registro de cada acción.
 
 Idiomas: español (por defecto) e inglés. Plataformas: Android y navegador.
 
 ## Estado actual
 
-Tuti se construye por etapas: **primero funciona con datos de prueba, después con datos reales.**
+Tuti se construye por etapas: **primero funciona completo con dinero de prueba, después con dinero real.**
 
 | Pieza | Hoy | Después |
 | --- | --- | --- |
-| App ([`apps/mobile/`](apps/mobile/)) | Descubrir, producto, comprar, pagar con QR, pedido, confirmar recepción, pedidos y ajustes de idioma. Funciona en Android y en el navegador | El resto de las pantallas: vender, chat, reclamos, perfil |
-| Pantallas web ([`frontend/`](frontend/)) | Las 23 pantallas de la primera versión, como referencia | Se quitan cuando la app tenga todas |
-| Datos | Usuarios y productos ficticios ([`data/seed/`](data/seed/)); las compras de prueba se borran al reiniciar | Base de datos real |
-| Ingreso | Simulado | Código por SMS al teléfono |
-| Pago protegido | Simulado: un botón de prueba hace de banco | Pago real con QR bancario y retención real del dinero |
-| Publicación | Enlace de vista previa y `tuti.apk` para instalar directo en Android | Google Play y dominio propio |
+| App ([`apps/mobile/`](apps/mobile/)) | Todo el recorrido de comprar, vender, reclamar y el panel del equipo, en Android y en el navegador | Mejoras según las pruebas |
+| Ingreso | Número de celular y PIN | Confirmar el número por SMS y verificar la identidad |
+| Pago con QR | **Simulado**: un botón de prueba hace de banco | Un banco o socio con licencia |
+| Pago protegido | Programa propio en la **red de prueba** de Solana ([`chain/escrow/`](chain/escrow/)), con dinero de prueba | Dinero real, después de la revisión legal y de seguridad |
+| Datos | Se guardan en una base de datos si está conectada; si no, vuelven a los de ejemplo al reiniciar | Copias de seguridad |
+| Publicación | Sitio en Render y `tuti.apk` para instalar directo en Android | Google Play y dominio propio |
 
 El avance de cada etapa está en el [tablero de tareas](docs/tablero.md).
 
@@ -88,15 +87,16 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-**2. Las pantallas** (en otra ventana):
+**2. La app** (en otra ventana):
 
 ```powershell
-cd frontend
+cd apps\mobile
 npm.cmd install
-npm.cmd run dev
+$env:EXPO_PUBLIC_API_URL="http://127.0.0.1:8000"
+npm.cmd run web
 ```
 
-Abre <http://localhost:3000>. El panel del equipo está en <http://localhost:3000/admin>.
+El panel del equipo está en `/equipo`; las cuentas se ponen en la variable `TUTI_TEAM` del servidor (ver [`services/api/`](services/api/)).
 
 <details>
 <summary><b>Correr las pruebas automáticas</b></summary>
@@ -126,16 +126,13 @@ La app solo muestra; el servidor decide todo lo que tiene que ver con dinero.
 | Carpeta | Qué es |
 | --- | --- |
 | [`apps/mobile/`](apps/mobile/) | La app (Android y navegador) |
-| [`apps/landing/`](apps/landing/) | La página de presentación |
 | [`apps/landing/`](apps/landing/) | La página de presentación de Tuti |
-| [`frontend/`](frontend/) | Primera versión web de las pantallas, como referencia |
-| [`services/api/`](services/api/) | El servidor: comisiones, pedidos, reclamos, billetera, chat |
+| [`services/api/`](services/api/) | El servidor: comisiones, pedidos, reclamos, chat |
 | [`chain/escrow/`](chain/escrow/) | La retención del dinero del Pago protegido |
 | [`packages/ui/`](packages/ui/) | Colores, botones e ilustraciones compartidas |
 | [`tools/`](tools/) | Herramientas del equipo, como el generador de ilustraciones |
 | [`data/seed/`](data/seed/) | Datos ficticios para probar |
-| [`deploy/`](deploy/) | El enlace de vista previa en internet |
-| [`deploy/`](deploy/) | Publica el enlace de vista previa en internet |
+| [`deploy/`](deploy/) | Publica el sitio en internet |
 | [`docs/`](docs/) | Producto, diseño, decisiones y bitácora |
 
 Cada carpeta tiene un README que explica qué hace.

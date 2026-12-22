@@ -10,5 +10,5 @@ El logo completo es el cuadro, luego **TUTI** en Space Grotesk, el lema "Tu tien
 
 Dónde se usa:
 - App: `apps/mobile/src/components/Logo.tsx` (`Logo` y `LogoMark`), y los íconos de `apps/mobile/assets/` (ícono, ícono adaptable de Android, pantalla de carga, favicon).
-- Web: `frontend/src/components/TutiLogo.tsx`.
+- App y sitio: `apps/mobile/src/components/`.
 - Página de presentación: la cambia su propio trabajo.

@@ -26,9 +26,10 @@ Ejemplo con un producto de Bs 280: el comprador paga Bs 281,40; el vendedor reci
 | Paso | Quién lo pide | Lo que revisa el programa |
 | --- | --- | --- |
 | Poner el dinero | El servidor de Tuti | Que sea el servidor registrado y la moneda registrada |
-| Confirmar y pagar al vendedor | El comprador | Que sea el comprador de ese pedido y que no haya reclamo |
+| Confirmar y pagar al vendedor | El comprador | Que sea el comprador de ese pedido y que el equipo no haya decidido un reclamo |
 | Cancelar (vendedor) | El vendedor | Que sea el vendedor de ese pedido |
 | Cancelar por demora | El comprador | Que hayan pasado los 5 días |
+| Devolver o pagar durante un reclamo | El vendedor devuelve; el comprador paga | Que el equipo todavía no haya decidido |
 | Abrir reclamo | El comprador | Que el dinero siga retenido |
 | Decidir reclamo | Alguien del equipo (máx. 3) | Que esté en la lista del equipo |
 | Apelar | Comprador o vendedor | Una sola vez, dentro de 3 días |
@@ -64,26 +65,25 @@ Los cursos de Waylearn que compartió Julio ([fundamentos](https://waylearn.gitb
 
 **Probado:**
 - 15 pruebas del programa compilado de verdad, en una copia de Solana en memoria (LiteSVM): pago y confirmación, cancelaciones, reclamo, decisión, apelación, plazos, permisos, intentos de mandar el dinero a otra cuenta y redondeo de la comisión (igual que el servidor).
-- 7 pruebas del servidor contra un **nodo de Solana real corriendo localmente** (`solana-test-validator`) con el programa cargado: el servidor abre el pedido, firma por el comprador, el vendedor y el equipo, y lee los saldos de vuelta. Una de ellas recorre las mismas pantallas de siempre (pagar con QR, despachar, confirmar recepción) y comprueba que el dinero se movió en la red.
+- 11 pruebas del servidor contra un **nodo de Solana real corriendo localmente** (`solana-test-validator`) con el programa cargado: el servidor abre el pedido, firma por el comprador, el vendedor y el equipo, y lee los saldos de vuelta. Una de ellas recorre las mismas pantallas de siempre (pagar con QR, escribir el código, reclamar, apelar) y comprueba que el dinero se movió en la red.
 - Las dos cosas corren en GitHub en cada cambio (revisión "Programa de custodia (Solana)").
 
 **Todavía no probado:**
 - **devnet** (la red de prueba pública). Se intentó el 12-12-2026 desde GitHub ([ejecución](https://github.com/papichulo369963/tuti-marketplace/actions/runs/49020772290)): el programa compiló, pero devnet rechazó todos los pedidos de SOL de prueba y por eso no se publicó. La guía oficial lo explica: [la red de prueba pública ya no regala SOL por RPC](https://solana.com/developers/guides/getstarted/solana-token-airdrop-and-faucets); hay que pedirlos en una página (faucet) para una llave de prueba. La prueba ("Actions → devnet → Run workflow") ya está lista para cuando alguien del equipo guarde esa llave en GitHub; los pasos están al inicio de `.github/workflows/devnet.yml`.
-- El enlace de vista previa sigue en modo simulado: Render no tiene un nodo de Solana y devnet necesita llaves con SOL de prueba.
 - Revisión de seguridad por una persona externa (auditoría). Es obligatoria antes de usar dinero real.
 - Qué moneda usar con dinero real. En las pruebas se usa una moneda de prueba con 2 decimales, como centavos de boliviano. El pago con QR del banco se representa creando esa moneda de prueba; con dinero real lo haría un socio con licencia.
 - Dónde se guardan las llaves con dinero real. Hoy, en la red de prueba, están en un archivo del servidor que nunca se sube al repositorio. Con dinero real hace falta una bóveda de llaves.
 
-## Lo que el servidor todavía no conecta
+## Cancelar y resolver antes de tiempo
 
-- **Cancelar antes de los 5 días**: el programa solo deja cancelar al vendedor, o al comprador después del plazo. En modo Solana, si el comprador intenta cancelar antes, el servidor le dice que puede abrir un reclamo o esperar el plazo.
-- **Decisiones del equipo**: en modo Solana, "Liberar", "Devolver" o "Dividir" en el panel quedan como decisión; el dinero se mueve cuando pasan 3 días sin apelación. El servidor aún no tiene el botón "Apelar" ni el paso que paga al cerrar el plazo, y sin inicio de sesión del equipo firma todo como "miembro 1".
+- Antes de los 5 días, el comprador no puede cancelar solo: puede cancelar el vendedor (devuelve todo) o el comprador puede abrir un reclamo.
+- Con un reclamo abierto, y antes de que el equipo decida, las dos personas todavía pueden arreglarse: el vendedor puede devolver el dinero y el comprador puede pagarle. Cada quien solo puede ceder lo suyo.
 
 ## Qué existe antes del hackathon de enero
 
 Para que lo agregado durante el evento (22 al 25 de enero de 2027) se pueda mostrar aparte, esto es lo que ya existe al 12-12-2026:
-- El programa con los pasos de arriba y sus 15 pruebas.
-- La conexión del servidor (`services/api/app/domain/escrow_chain/`), activada con `TUTI_SETTLEMENT=solana`, y sus 7 pruebas contra un nodo local.
+- El programa con los pasos de arriba y sus pruebas.
+- La conexión del servidor (`services/api/app/domain/escrow_chain/`), activada con `TUTI_SETTLEMENT=solana`, y sus 11 pruebas contra un nodo local.
 - La revisión automática en GitHub y la prueba manual en devnet (lista, todavía sin SOL de prueba).
 
 Lo que se agregue después se anotará en `docs/BITACORA.md` con su fecha.
@@ -93,7 +93,7 @@ Lo que se agregue después se anotará en `docs/BITACORA.md` con su fecha.
 Necesitas Rust, Python 3.12, [Solana CLI 3.1.10 y Anchor 1.1.2](https://solana.com/docs/intro/installation/dependencies).
 
 ```bash
-# 1. El programa y sus 15 pruebas
+# 1. El programa y sus pruebas
 cd chain/escrow
 anchor build --ignore-keys
 cargo test
