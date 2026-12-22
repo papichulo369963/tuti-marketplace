@@ -1,46 +1,43 @@
-# Enlace de vista previa (deploy)
+# Publicación (deploy)
 
-Esta carpeta, junto con el `Dockerfile` de la raíz, pone Tuti en internet con un enlace que cualquiera del equipo puede abrir en el navegador para ver las pantallas y dar comentarios.
-
-## Qué hay en el enlace
+Cómo está Tuti en internet: **https://tuti-marketplace.onrender.com**
 
 | Dirección | Qué muestra |
 | --- | --- |
-| `/` | La app (`apps/mobile/`) en su versión de navegador, con sus datos de prueba |
+| `/` | La app en su versión de navegador (`apps/mobile/`) |
+| `/equipo` | El panel del equipo |
 | `/conoce/` | La página de presentación (`apps/landing/`) |
-| `/web/` | Las pantallas web anteriores (`frontend/`), con el servidor, para lo que la app aún no tiene |
-| `/app/` | Dirección antigua: lleva a `/` |
+| `/api/health` | Qué está funcionando: Pago protegido y datos |
 
-## Qué hace
+## Cómo funciona
 
-- Arma **un solo paquete** con las pantallas web (`frontend/`), el servidor (`services/api/`), la app del celular para navegador y la página de presentación. El servidor queda escondido dentro del paquete; las pantallas le hablan por la misma dirección (`/api/...`).
-- `start.sh` enciende el servidor, las pantallas anteriores y `server.mjs`, la puerta de entrada que manda cada dirección a la parte correcta.
-- Se publica en **Render**, plan gratuito.
-- Cada vez que se fusiona un cambio en `main` y las revisiones automáticas pasan, `.github/workflows/deploy-preview.yml` le pide a Render que actualice el enlace. Si el secreto `RENDER_DEPLOY_HOOK_URL` aún no existe, ese paso se salta sin fallar, y el enlace se actualiza a mano en Render: **Manual Deploy → Deploy latest commit**.
+- El `Dockerfile` de la raíz arma **un solo paquete**: el servidor (`services/api/`), que también entrega la app y la presentación.
+- Se publica en **Render**, plan gratuito. Los datos se guardan en una base de datos Postgres, también gratuita.
+- **Se actualiza solo.** Cuando un cambio llega a `main` y pasan las revisiones, `.github/workflows/update-site.yml` le avisa al sitio. El sitio comprueba que hay una versión nueva, se la pide a Render con su enlace privado, y la revisión espera hasta verla publicada.
+- `check.sh` enciende el paquete con una base de datos, lo borra, lo vuelve a crear y comprueba que las cuentas siguen ahí. Corre en cada pull request.
+
+## Ajustes en Render
+
+Los que no son secretos están en el `Dockerfile`. Los secretos van solo en Render, en **Environment**:
+
+| Nombre | Qué es |
+| --- | --- |
+| `DATABASE_URL` | La dirección interna de la base de datos |
+| `TUTI_DEPLOY_HOOK` | El enlace de **Settings → Deploy Hook**, para actualizarse solo |
+| `TUTI_SECRET` | Texto largo al azar. **Nunca se cambia:** de él salen las llaves de prueba |
+| `TUTI_TEAM` | Cuentas del panel: `nombre:contraseña,nombre:contraseña` |
 
 ## Lo que hay que saber
 
-- **Primera visita lenta:** en el plan gratuito, si nadie abre el enlace por 15 minutos, Render lo apaga. La siguiente visita tarda cerca de un minuto en encender.
-- **Los datos se reinician:** cada vez que el servicio se apaga o se actualiza, vuelve a los datos de prueba de `data/seed/`. Las compras que hagas en la vista previa no se guardan.
-- **Solo datos de prueba:** nunca poner datos reales ni secretos aquí. La dirección secreta que usa GitHub para avisar a Render vive como secreto del repo (`RENDER_DEPLOY_HOOK_URL`), nunca en un archivo.
-- Render dice que su plan gratuito no es para la versión final con usuarios reales. Antes de lanzar, el equipo decide dónde vivirá Tuti.
+- **Primera visita lenta:** si nadie abre el sitio por 15 minutos, Render lo apaga. La siguiente visita tarda cerca de un minuto.
+- **La base de datos gratuita vence a los 30 días**, con 14 días de gracia; después se borra. Antes hay que crear otra y cambiar `DATABASE_URL` (se empieza de cero) o pasar a un plan pagado.
+- **Solo dinero de prueba.** Render pide no usar el plan gratuito para usuarios reales.
 
 ## Configuración inicial (una sola vez)
 
-1. Crear una cuenta gratis en [render.com](https://render.com) (se puede entrar con GitHub).
-2. **New → Web Service → Public Git Repository**, pegar `https://github.com/papichulo369963/tuti-marketplace`, rama `main`, plan **Free**. Render encuentra el `Dockerfile` solo. Crear el servicio.
-3. En el servicio: **Settings → Deploy Hook**, copiar esa dirección.
-4. En GitHub: **Settings → Secrets and variables → Actions → New repository secret**, nombre `RENDER_DEPLOY_HOOK_URL`, pegar la dirección.
+1. En [render.com](https://render.com): **New → Web Service → Public Git Repository**, `https://github.com/papichulo369963/tuti-marketplace`, rama `main`, plan **Free**.
+2. **New → Postgres**, plan **Free**, en la **misma región** que el servicio. Copiar su **Internal Database URL**.
+3. En el servicio, **Environment**: agregar los cuatro ajustes de la tabla y guardar.
+4. **Manual Deploy → Deploy latest commit**. Desde ahí se actualiza solo.
 
-El enlace queda en la parte de arriba del servicio en Render (termina en `.onrender.com`).
-
-## Probarlo en tu computadora (opcional)
-
-Con Docker instalado, desde la raíz del repo:
-
-```
-docker build -t tuti-preview .
-docker run -p 10000:10000 tuti-preview
-```
-
-Abre http://localhost:10000.
+Fuentes (consultadas el 21-12-2026): [plan gratuito](https://render.com/docs/free), [publicaciones](https://render.com/docs/deploys), [enlace privado](https://render.com/docs/deploy-hooks), [ajustes](https://render.com/docs/configure-environment-variables).

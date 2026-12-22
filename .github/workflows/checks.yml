@@ -1,6 +1,6 @@
 # Revisiones automáticas en cada pull request y en main.
-# 1. Pruebas del servidor  2. Build web de referencia  3. App  4. Ilustraciones y página de presentación
-# 5. Programa de custodia en Solana  6. Escaneo de secretos
+# 1. Pruebas del servidor  2. App  3. Ilustraciones y página de presentación
+# 4. Programa de custodia en Solana  5. Paquete que se publica  6. Escaneo de secretos
 name: checks
 
 on:
@@ -25,20 +25,6 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python -m pytest -v
-
-  web-build:
-    name: Build web de referencia
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-      - run: npm ci
-      - run: npm run build
 
   mobile-app:
     name: App (tipos, pruebas y build web)
@@ -122,6 +108,22 @@ jobs:
           pip install -r requirements.txt
           TUTI_SOLANA_RPC=http://127.0.0.1:8899 TUTI_ESCROW_KEYS="$RUNNER_TEMP/escrow_keys.json" \
             python -m pytest -v tests/test_solana_escrow.py
+
+  site-package:
+    name: Paquete que se publica
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build -t tuti .
+      - name: Enciende, entrega el sitio y conserva los datos al reiniciar
+        run: bash deploy/check.sh tuti postgresql://postgres:test@127.0.0.1:5432/postgres
 
   secret-scan:
     name: Escaneo de secretos
