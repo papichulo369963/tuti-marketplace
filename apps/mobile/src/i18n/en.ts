@@ -214,6 +214,9 @@ export const en: Record<MessageKey, string> = {
   "error.generic": "Something went wrong. Please try again.",
   "error.needsAccount": "Sign in to see this.",
   "error.offline": "We couldn't connect. Check your internet.",
+  "notFound.title": "Page not found",
+  "notFound.body": "This address does not exist or is no longer available.",
+  "notFound.home": "Go to Discover",
 
   "report.open": "Report listing",
   "report.reason": "What is wrong with this listing?",

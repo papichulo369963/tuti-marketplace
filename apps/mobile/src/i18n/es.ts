@@ -213,6 +213,9 @@ export const es = {
   "error.generic": "Algo salió mal. Inténtalo de nuevo.",
   "error.needsAccount": "Entra con tu celular para ver esto.",
   "error.offline": "No pudimos conectarnos. Revisa tu internet.",
+  "notFound.title": "Página no encontrada",
+  "notFound.body": "Esta dirección no existe o ya no está disponible.",
+  "notFound.home": "Ir a Descubrir",
 
   "report.open": "Reportar anuncio",
   "report.reason": "¿Qué está mal en este anuncio?",
