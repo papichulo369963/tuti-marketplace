@@ -18,7 +18,7 @@ export default function NoticesScreen() {
 }
 
 function Notices() {
-  const { t } = useI18n();
+  const { t, fixed } = useI18n();
   const { refresh } = useSession();
   const loaded = useLoad(() => api.notices(), []);
   const arrived = loaded.data !== null;
@@ -34,7 +34,7 @@ function Notices() {
         ) : (
           <>
             {notices.map((n) => (
-              <ListRow key={n.id} title={n.title} detail={`${n.body}\n${n.at}`} dot={!n.read} onPress={() => router.push(n.href as Href)} />
+              <ListRow key={n.id} title={n.title} detail={`${n.body}\n${fixed(n.at)}`} dot={!n.read} onPress={() => router.push(n.href as Href)} />
             ))}
           </>
         )

@@ -4,8 +4,9 @@ Una línea por pieza terminada, lo más nuevo arriba. Formato: fecha · quién �
 
 | Fecha | Quién | Qué cambió | Enlace |
 | --- | --- | --- | --- |
-| 2026-12-21 | Equipo | Publicación: un solo paquete con el servidor, la app y la presentación; los datos sobreviven a los reinicios con una base de datos; el sitio se actualiza solo después de cada cambio en `main`. Se retiran las pantallas web anteriores (`frontend/`) | este cambio |
-| 2026-12-21 | Equipo | Tuti completo en la red de prueba: cuentas con PIN, publicar con fotos, buscar, chat y ofertas, comprar, código de entrega, reclamos, apelación, calificaciones, avisos y panel del equipo, todo conectado al servidor y al programa de Solana. El pago del banco sigue simulado | este cambio |
+| 2026-12-21 | Equipo | Arreglos de la segunda ronda de pruebas: categorías, estados y fechas en inglés; el filtro de contactos detecta usuarios de redes y teléfonos escritos con palabras; aviso claro si la base de datos no responde | este cambio |
+| 2026-12-21 | Equipo | Publicación: un solo paquete con el servidor, la app y la presentación; los datos sobreviven a los reinicios con una base de datos; el sitio se actualiza solo después de cada cambio en `main`. Se retiran las pantallas web anteriores (`frontend/`) | [PR #92](https://github.com/papichulo369963/tuti-marketplace/pull/92) |
+| 2026-12-21 | Equipo | Tuti completo en la red de prueba: cuentas con PIN, publicar con fotos, buscar, chat y ofertas, comprar, código de entrega, reclamos, apelación, calificaciones, avisos y panel del equipo, todo conectado al servidor y al programa de Solana. El pago del banco sigue simulado | [PR #91](https://github.com/papichulo369963/tuti-marketplace/pull/91) |
 | 2026-12-12 | Equipo | Página de presentación: capturas nuevas de la app (solo entrega en mano) y pasos con el código de entrega de 4 dígitos | este cambio |
 | 2026-12-12 | Equipo | Página de presentación: motivos tejidos bolivianos (río mayu k'inku antes de las preguntas, franja de aguayo arriba del pie) | [PR #86](https://github.com/papichulo369963/tuti-marketplace/pull/86) |
 | 2026-12-12 | Equipo | Guía de diseño: cada dibujo de Stitch tiene un solo significado (qué dibujo va en qué momento) | este cambio |

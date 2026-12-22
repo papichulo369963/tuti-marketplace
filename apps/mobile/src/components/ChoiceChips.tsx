@@ -4,9 +4,9 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { color, radius, space } from "../theme/tokens";
 import { Txt } from "./Txt";
 
-type Props = { options: readonly string[]; selected: string | null; onSelect: (value: string) => void; label?: string };
+type Props = { options: readonly string[]; selected: string | null; onSelect: (value: string) => void; label?: string; show?: (option: string) => string };
 
-export function ChoiceChips({ options, selected, onSelect, label }: Props) {
+export function ChoiceChips({ options, selected, onSelect, label, show = (option) => option }: Props) {
   return (
     <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel={label}>
       {options.map((option) => {
@@ -19,7 +19,7 @@ export function ChoiceChips({ options, selected, onSelect, label }: Props) {
             onPress={() => onSelect(option)}
             style={[styles.chip, active && styles.active]}
           >
-            <Txt variant="label-lg" color={active ? color["on-primary"] : color["on-surface"]}>{option}</Txt>
+            <Txt variant="label-lg" color={active ? color["on-primary"] : color["on-surface"]}>{show(option)}</Txt>
           </Pressable>
         );
       })}

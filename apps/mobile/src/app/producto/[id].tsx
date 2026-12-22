@@ -97,6 +97,7 @@ function WideProduct({ product, similar }: { product: Product; similar: Product[
 }
 
 function PriceBlock({ product }: { product: Product }) {
+  const { fixed } = useI18n();
   return (
     <View style={styles.gapSm}>
       <View style={styles.priceRow}>
@@ -105,8 +106,8 @@ function PriceBlock({ product }: { product: Product }) {
       </View>
       <Txt variant="title-lg">{product.title}</Txt>
       <View style={styles.pills}>
-        <Pill label={product.condition} background={color["secondary-container"]} foreground={color["on-secondary-container"]} />
-        <Pill label={product.category} background={color["surface-container-high"]} foreground={color["on-surface"]} />
+        <Pill label={fixed(product.condition)} background={color["secondary-container"]} foreground={color["on-secondary-container"]} />
+        <Pill label={fixed(product.category)} background={color["surface-container-high"]} foreground={color["on-surface"]} />
       </View>
     </View>
   );
@@ -137,7 +138,7 @@ function SellerCard({ product }: { product: Product }) {
 }
 
 function DeliveryCard({ product }: { product: Product }) {
-  const { t } = useI18n();
+  const { t, fixed } = useI18n();
   return (
     <Card>
       <Txt variant="label-md" color={color["on-surface-variant"]}>{t("product.delivery")}</Txt>
@@ -145,7 +146,7 @@ function DeliveryCard({ product }: { product: Product }) {
         <Icon name="pin" size={18} color={color["on-surface"]} />
         <Txt variant="body-md">{t("product.inHand", { zone: product.zone })}</Txt>
       </View>
-      <Txt variant="label-md" color={color["on-surface-variant"]}>{product.published_ago}</Txt>
+      <Txt variant="label-md" color={color["on-surface-variant"]}>{fixed(product.published_ago)}</Txt>
     </Card>
   );
 }

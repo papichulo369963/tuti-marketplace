@@ -16,7 +16,7 @@ const TYPING_PAUSE_MS = 300;
 const SORTS = { nuevos: "search.newest", precio_asc: "search.cheapest", precio_desc: "search.dearest" } as const;
 
 export default function SearchScreen() {
-  const { t } = useI18n();
+  const { t, fixed } = useI18n();
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
   const [category, setCategory] = useState<string | null>(null);
@@ -39,6 +39,7 @@ export default function SearchScreen() {
         label={t("publish.category")}
         options={[everything, ...(meta.data?.categories ?? [])]}
         selected={category ?? everything}
+        show={fixed}
         onSelect={(c) => setCategory(c === everything ? null : c)}
       />
       <ChoiceChips

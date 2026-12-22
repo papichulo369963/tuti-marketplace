@@ -15,7 +15,7 @@ import { Txt } from "./Txt";
 type Props = { product: Product; height: number; onOpen: () => void };
 
 export function FeedCard({ product, height, onOpen }: Props) {
-  const { t } = useI18n();
+  const { t, fixed } = useI18n();
   const { seller } = product;
   const meta = `${product.zone} · ${seller.short_name}${seller.rating === null ? "" : ` · ★ ${seller.rating.toFixed(1)}`}`;
   return (
@@ -25,7 +25,7 @@ export function FeedCard({ product, height, onOpen }: Props) {
         <Scrim direction="up" strength={0.96} />
         <View style={styles.pills}>
           <Pill label={t("badge.protected")} icon="shield" background={color.tertiary} foreground={color["on-tertiary"]} />
-          <Pill label={product.condition} background={color["secondary-container"]} foreground={color["on-secondary-container"]} />
+          <Pill label={fixed(product.condition)} background={color["secondary-container"]} foreground={color["on-secondary-container"]} />
           {product.status === "Reservado" && (
             <Pill label={t("badge.reserved")} background={color["inverse-surface"]} foreground={color["inverse-on-surface"]} />
           )}

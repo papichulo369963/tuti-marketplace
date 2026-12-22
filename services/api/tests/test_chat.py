@@ -3,7 +3,8 @@
 import time
 
 from app.domain.order_flow import run_deadlines
-from app.store import store
+from app.persistence import StorageUnavailable
+from app.store import contains_contact_info, store
 from tests.conftest import publish, register
 
 
@@ -60,3 +61,20 @@ def test_unpaid_offer_frees_the_product_but_a_paid_one_does_not(buyer, seller):
     buyer.post(f"/orders/{order['id']}/test-payment")
     run_deadlines(later)
     assert store.get_product(p["id"])["status"] == "Reservado"
+
+
+def test_contact_details_in_disguise():
+    spoken = "siete cero uno dos tres cuatro cinco seis"
+    for text in (f"Llámame: {spoken}", "insta: @tienda_scz", "busca @mitienda"):
+        assert contains_contact_info(text), text
+    for text in ("Tengo dos, tres o cuatro colores", "Quedamos @ las 5", "Uno para mi mamá y dos para mí"):
+        assert not contains_contact_info(text), text
+
+
+def test_a_database_that_does_not_answer_is_explained(buyer, monkeypatch):
+    def down(_doc: str) -> None:
+        raise StorageUnavailable("Tuti no pudo guardar en este momento.")
+
+    monkeypatch.setattr(store.backend, "write", down)
+    answer = buyer.post("/products/P1/save", ok=503)
+    assert "guardar" in answer["detail"]

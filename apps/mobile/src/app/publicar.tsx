@@ -45,7 +45,7 @@ export default function PublishScreen() {
 }
 
 function PublishForm({ meta: { categories, zones }, myZone }: { meta: Meta; myZone: string }) {
-  const { t } = useI18n();
+  const { t, fixed } = useI18n();
   const { busy, error, run } = useAction();
   const [photos, setPhotos] = useState<string[]>([]);
   const [title, setTitle] = useState("");
@@ -104,11 +104,11 @@ function PublishForm({ meta: { categories, zones }, myZone }: { meta: Meta; myZo
       />
 
       <Txt variant="label-lg" color={color["on-surface-variant"]}>{t("publish.category")}</Txt>
-      <ChoiceChips label={t("publish.category")} options={categories} selected={category} onSelect={setCategory} />
+      <ChoiceChips label={t("publish.category")} options={categories} selected={category} onSelect={setCategory} show={fixed} />
       {show("category") && <Txt variant="label-md" color={color.error}>{show("category")}</Txt>}
 
       <Txt variant="label-lg" color={color["on-surface-variant"]}>{t("publish.condition")}</Txt>
-      <ChoiceChips label={t("publish.condition")} options={CONDITIONS} selected={condition} onSelect={(c) => setCondition(c as Condition)} />
+      <ChoiceChips label={t("publish.condition")} options={CONDITIONS} selected={condition} show={fixed} onSelect={(c) => setCondition(c as Condition)} />
 
       {needsDefect(condition) && (
         <Field

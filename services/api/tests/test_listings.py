@@ -16,7 +16,7 @@ def test_listing_rules(seller):
     body = {"title": "Mesa", "category": "Hogar", "condition": "Nuevo", "price_bob": 100, "zone": "Sirari",
             "description": "Mesa de madera firme.", "images": good["images"]}
     for change in ({"price_bob": 501}, {"price_bob": 5}, {"category": "Nada"}, {"zone": "La Luna"}, {"images": good["images"][:1]},
-                   {"images": ["https://malo.com/x.jpg"] * 3}, {"description": "Escríbeme al 70000001 por favor"},
+                   {"images": ["https://malo.com/x.jpg"] * 3}, {"images": ["/api/images/"] * 3}, {"images": ["/api/images/" + "a" * 32] * 3}, {"description": "Escríbeme al 70000001 por favor"},
                    {"condition": "Usado · buen estado"}):
         seller.post("/products", body | change, ok=400)
 

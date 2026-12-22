@@ -89,7 +89,7 @@ Los recorridos paso a paso (comprar, vender, reclamo y panel del equipo) están 
 | T12 | En el enlace de vista previa, **`/` abre la app**, `/conoce` la presentación y `/equipo` el panel del equipo. | Un solo enlace y un solo aspecto (T1). | Provisional | |
 | T13 | Las **fotos se guardan junto con los demás datos**, reducidas de tamaño y sin la ubicación que agrega el teléfono. | No necesita otro servicio. Con muchos anuncios hará falta un almacenamiento aparte. | Provisional | |
 | T14 | Los datos de ejemplo traen **personas y productos, pero no pedidos**: cada pedido que se ve es uno que alguien hizo. | Un pedido inventado no tendría su dinero guardado en la red de prueba. | Provisional | |
-| T15 | Los avisos y errores que escribe el **servidor salen solo en español**, aunque la app esté en inglés. | Primero lo que usa casi todo el mundo. | Provisional | |
+| T15 | Los avisos y errores que escribe el **servidor salen solo en español**, aunque la app esté en inglés. Categorías, estados y fechas sí cambian de idioma. | Primero lo que usa casi todo el mundo. | Provisional | |
 | T16 | En el sitio de prueba los **plazos son cortos**: 30 min para entregar, 30 min para responder un reclamo y 10 min para apelar. Las reglas reales siguen siendo 5 días, 72 h y 72 h. | Para probar un reclamo completo de una sentada. | Provisional | |
 | T17 | El sitio **se actualiza solo** después de cada cambio aprobado. | Un solo enlace, siempre al día. | Tú | |
 
