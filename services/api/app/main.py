@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.domain.order_flow import run_deadlines
 from app.domain.settlement import SettlementRefused, SettlementUnavailable, settlement
-from app.routers import admin, auth, chat, claims, images, meta, notifications, orders, products
+from app.routers import admin, auth, chat, claims, images, meta, notifications, orders, products, site_update
 from app.website import add_website
 
 log = logging.getLogger("tuti")
@@ -66,7 +66,7 @@ async def invalid(_: Request, exc: RequestValidationError) -> JSONResponse:
     return JSONResponse(status_code=422, content={"detail": "Revisa los datos: falta algo o es demasiado corto o largo."})
 
 
-for part in (meta, auth, products, images, chat, orders, claims, notifications, admin):
+for part in (meta, auth, products, images, chat, orders, claims, notifications, admin, site_update):
     app.include_router(part.router)
 
 # Drawings of the sample listings.

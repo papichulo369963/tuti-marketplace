@@ -69,7 +69,7 @@ Los cursos de Waylearn que compartió Julio ([fundamentos](https://waylearn.gitb
 - Las dos cosas corren en GitHub en cada cambio (revisión "Programa de custodia (Solana)").
 
 **Todavía no probado:**
-- **devnet** (la red de prueba pública). Se intentó el 12-12-2026 desde GitHub ([ejecución](https://github.com/papichulo369963/tuti-marketplace/actions/runs/49020772290)): el programa compiló, pero devnet rechazó todos los pedidos de SOL de prueba y por eso no se publicó. La guía oficial lo explica: [la red de prueba pública ya no regala SOL por RPC](https://solana.com/developers/guides/getstarted/solana-token-airdrop-and-faucets); hay que pedirlos en una página (faucet) para una llave de prueba. La prueba ("Actions → devnet → Run workflow") ya está lista para cuando alguien del equipo guarde esa llave en GitHub; los pasos están al inicio de `.github/workflows/devnet.yml`.
+- **devnet** (la red de prueba pública). Falta publicar el programa allí; los pasos están en [Publicarlo en la red de prueba](#publicarlo-en-la-red-de-prueba).
 - Revisión de seguridad por una persona externa (auditoría). Es obligatoria antes de usar dinero real.
 - Qué moneda usar con dinero real. En las pruebas se usa una moneda de prueba con 2 decimales, como centavos de boliviano. El pago con QR del banco se representa creando esa moneda de prueba; con dinero real lo haría un socio con licencia.
 - Dónde se guardan las llaves con dinero real. Hoy, en la red de prueba, están en un archivo del servidor que nunca se sube al repositorio. Con dinero real hace falta una bóveda de llaves.
@@ -88,7 +88,7 @@ Cuando el servidor manda un paso y no recibe respuesta, anota que ese paso qued�
 Para que lo agregado durante el evento (22 al 25 de enero de 2027) se pueda mostrar aparte, esto es lo que ya existe al 12-12-2026:
 - El programa con los pasos de arriba y sus pruebas.
 - La conexión del servidor (`services/api/app/domain/escrow_chain/`), activada con `TUTI_SETTLEMENT=solana`, y sus 13 pruebas contra un nodo local.
-- La revisión automática en GitHub y la prueba manual en devnet (lista, todavía sin SOL de prueba).
+- La revisión automática en GitHub.
 
 Lo que se agregue después se anotará en `docs/BITACORA.md` con su fecha.
 
@@ -119,6 +119,25 @@ La primera vez, el servidor crea su propia moneda de prueba y los ajustes del pr
 
 Las librerías de Anchor están fijadas en la versión exacta 1.1.2, la misma de la herramienta, como pide la guía de instalación.
 
+## Publicarlo en la red de prueba
+
+Lo hace una vez quien guarda las dos llaves de prueba (la del programa y la de quien publica). Las llaves nunca se suben al repositorio.
+
+1. Pedir SOL de prueba (gratis, sin valor) en [faucet.solana.com](https://faucet.solana.com/) para la dirección de quien publica. Desde la terminal ya no se puede: la red pública no lo regala por RPC.
+2. Compilar y publicar. Medido el 21-12-2026: el programa pesa unos 300 KB y guardarlo cuesta menos de 0,8 SOL de prueba.
+
+```bash
+cd chain/escrow
+anchor build --ignore-keys
+solana program deploy target/deploy/tuti_escrow.so -u devnet \
+  --program-id <llave-del-programa.json> --keypair <llave-de-quien-publica.json>
+```
+
+3. Poner `TUTI_SETTLEMENT=solana` en el `Dockerfile` y fusionar.
+4. El sitio muestra en `/api/health` la dirección que paga los pasos de cada pedido (`test_sol_address`). Mandarle SOL de prueba; en menos de un minuto `protected_payment` pasa a `ready`.
+
+**Importante:** el primer servidor que se conecta queda como dueño de los ajustes del programa. Sus llaves salen de `TUTI_SECRET`: si ese texto cambia, hay que publicar un programa nuevo, y las compras en curso quedan bloqueadas en el anterior.
+
 ## Archivos
 
 | Archivo | Qué es |
@@ -129,4 +148,3 @@ Las librerías de Anchor están fijadas en la versión exacta 1.1.2, la misma de
 | `programs/tuti_escrow/tests/` | Las pruebas |
 | `idl/tuti_escrow.json` | Descripción del programa; una prueba revisa que el servidor le hable igual |
 | `../../services/api/app/domain/escrow_chain/` | La parte del servidor que habla con el programa |
-| `../../.github/workflows/devnet.yml` | La prueba manual en devnet |

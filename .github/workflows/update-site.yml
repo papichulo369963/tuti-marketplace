@@ -1,0 +1,54 @@
+# After each change merged into main, once "checks" passes: tells the site to update itself, waits
+# until the new version answers and shows what is working. The private Render link stays in Render
+# (TUTI_DEPLOY_HOOK, see deploy/README.md), so no GitHub secret is needed.
+name: update-site
+
+on:
+  workflow_run:
+    workflows: [checks]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-site
+  cancel-in-progress: true
+
+jobs:
+  update:
+    name: Actualizar el sitio
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    env:
+      SITE: https://tuti-marketplace.onrender.com
+    steps:
+      - name: Avisar al sitio y esperar la versión nueva
+        run: |
+          # The free site sleeps: the first call can take over a minute.
+          answer=$(curl -sS --max-time 120 --retry 5 --retry-delay 10 --retry-all-errors -X POST "$SITE/api/site/update" || true)
+          state=$(jq -r '.state? // "none"' <<<"$answer" 2>/dev/null || echo none)
+          echo "Respuesta: $state"
+          case "$state" in
+            requested|already_requested) ;;
+            current) curl -sS --max-time 120 "$SITE/api/health"; exit 0 ;;
+            failed) echo "::error::El sitio no pudo pedir su actualización a Render."; exit 1 ;;
+            *) echo "::notice::El sitio todavía no se actualiza solo (falta TUTI_DEPLOY_HOOK en Render)."; exit 0 ;;
+          esac
+          before=$(curl -sS --max-time 120 "$SITE/api/site/version" | jq -r .version)
+          for _ in $(seq 1 60); do
+            sleep 30
+            now=$(curl -sS --max-time 60 "$SITE/api/site/version" | jq -r '.version? // empty' 2>/dev/null || true)
+            if [ -n "$now" ] && [ "$now" != "$before" ]; then
+              echo "Versión nueva publicada: $now"
+              curl -sS --max-time 60 "$SITE/api/health"
+              exit 0
+            fi
+          done
+          echo "::error::El sitio sigue en la versión anterior después de 30 minutos. Revisa Events en Render."
+          exit 1

@@ -2,6 +2,8 @@
 
 **Fecha:** 2026-12-12 · **Estado:** aprobada (Julio Cesar eligió Render el 2026-12-12)
 
+> **Actualización 2026-12-21:** el paquete ya no lleva las pantallas web anteriores, los datos se guardan en una base de datos gratuita y el sitio se actualiza solo sin secretos en GitHub. Lo vigente está en [`deploy/`](../../deploy/).
+
 ## Decisión
 Publicar las pantallas web y el servidor juntos, en un solo paquete (`Dockerfile`), en el plan gratuito de Render. Un enlace para todo el equipo, que se actualiza solo después de cada cambio aprobado en `main`.
 

@@ -13,9 +13,12 @@ router = APIRouter(prefix="/api", tags=["meta"])
 @router.get("/health")
 def health() -> dict:
     """protected_payment: simulated, preparing or ready (on the test network)."""
-    info = settlement.describe() if settlement.network == "simulado" else {"mode": "solana", "ready": settlement.ready}
-    state = "simulated" if info["mode"] == "simulated" else "ready" if info["ready"] else "preparing"
-    return {"status": "ok", "app": "Tuti", "protected_payment": state, "data_survives_restart": store.backend.durable}
+    answer = {"status": "ok", "app": "Tuti", "protected_payment": "simulated", "data_survives_restart": store.backend.durable}
+    if settlement.network != "simulado":
+        # The address is public; whoever publishes the site sends the free test SOL there.
+        answer |= {"protected_payment": "ready" if settlement.ready else "preparing",
+                   "test_sol_address": str(settlement.chain.operator.pubkey())}
+    return answer
 
 
 @router.get("/meta")
